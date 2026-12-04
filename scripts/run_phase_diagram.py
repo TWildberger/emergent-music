@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
@@ -144,24 +146,35 @@ def compare_markov_vs_neural(duration: float, seeds: range, out: Path) -> dict:
     return comparison
 
 
+def _git_commit() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True,
+            cwd=Path(__file__).resolve().parent,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("out/phase_diagrams"))
     ap.add_argument("--duration", type=float, default=60.0)
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--seed-offset", type=int, default=0, help="first seed; lets repeated runs sample new seeds")
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--quick", action="store_true", help="fast laptop smoke sweep (~20s episodes, 2 seeds)")
     args = ap.parse_args()
 
     if args.quick:
         duration = 24.0
-        seeds = range(2)
+        seeds = range(args.seed_offset, args.seed_offset + 2)
         lambdas_c = [0.0, 1.5, 4.0]
         lambdas_n = [0.0, 1.5, 4.0]
         alphas = [1.0, 1.05, 1.10]
     else:
         duration = args.duration
-        seeds = range(args.seeds)
+        seeds = range(args.seed_offset, args.seed_offset + args.seeds)
         lambdas_c = [0.0, 0.5, 1.5, 3.0, 5.0]
         lambdas_n = [0.0, 0.5, 1.5, 3.0, 5.0]
         alphas = [0.95, 1.0, 1.05, 1.08, 1.12]
@@ -188,6 +201,16 @@ def main() -> None:
 
     comp = compare_markov_vs_neural(duration=max(duration, 45.0) if not args.quick else duration, seeds=seeds, out=args.out)
     (args.out / "sweep_rows.json").write_text(json.dumps({"coupling": rows_coup, "alpha": rows_alpha}, indent=2))
+    (args.out / "manifest.json").write_text(json.dumps({
+        "commit": _git_commit(),
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "quick": args.quick,
+        "duration": duration,
+        "seeds": list(seeds),
+        "lambdas_c": lambdas_c,
+        "lambdas_n": lambdas_n,
+        "alphas": alphas,
+    }, indent=2))
     print("Stage 1 vs Stage 2 summary:", json.dumps(comp, indent=2))
 
 
