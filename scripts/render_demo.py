@@ -62,29 +62,31 @@ def plot_run(r, summary: dict, title: str, path: Path) -> None:
 
     burn = r.config.duration / 3
     late = r.t >= burn
+    alpha = r.config.alpha
+    period = 1200.0 * alpha
     ax = fig.add_subplot(gs[1, 0], projection="polar")
-    dens = pitch_class_density(r.l[late])
+    dens = pitch_class_density(r.l[late], alpha=alpha)
     theta = np.linspace(0, 2 * np.pi, len(dens), endpoint=False)
     ax.fill(theta, dens, color="#2a78d6", alpha=0.6)
     ax.set_theta_zero_location("N")
     ax.set_theta_direction(-1)
     ax.set_xticks(np.linspace(0, 2 * np.pi, 12, endpoint=False))
-    ax.set_xticklabels([f"{c}" for c in range(0, 1200, 100)], fontsize=7)
+    ax.set_xticklabels([f"{int(round(k * period / 12))}" for k in range(12)], fontsize=7)
     ax.set_yticks([])
-    ax.set_title(f"octave-folded pitch density\nH = {summary.get('h_pitch', float('nan')):.2f} bits", fontsize=9)
+    fold_lbl = "octave" if abs(alpha - 1.0) < 1e-6 else f"2^{alpha:.2f} pseudo-octave"
+    ax.set_title(f"{fold_lbl}-folded pitch density\nH = {summary.get('h_pitch', float('nan')):.2f} bits", fontsize=9)
 
     ax = fig.add_subplot(gs[1, 1])
-    c, h = interval_histogram(r.t[late], r.l[late], max_gap=0.5)
+    c, h = interval_histogram(r.t[late], r.l[late], agent=r.agent[late], max_gap=0.5)
     ax.bar(c, h, width=10, color="#444")
-    period = 1200 * r.config.alpha
     for ratio in (1.0, 1.5, 4 / 3, 2.0):
         ax.axvline(period * np.log2(ratio), color="#eb6c2a", lw=0.8, ls=":")
     ax.set(xlim=(0, 2400), xlabel="vertical interval (cents)", ylabel="count",
-           title="sounding-together intervals (dotted: timbre's minima)")
+           title="cross-voice intervals (dotted: timbre's minima)")
     ax.title.set_fontsize(9)
 
     ax = fig.add_subplot(gs[1, 2])
-    w = windowed(r.t, r.l, r.agent)
+    w = windowed(r.t, r.l, r.agent, alpha=alpha)
     ax.plot(w["t"], w["h_pitch"], color="#2a78d6", lw=2)
     ax.set(xlabel="time (s)", ylabel="H_pitch (bits, 10 s window)", title="scale crystallisation over time")
     ax.title.set_fontsize(9)
@@ -100,7 +102,7 @@ def render(name: str, overrides: dict, out: Path, duration: float, seed: int, n_
     params = {**PRESETS[name], **overrides, "duration": duration, "seed": seed, "n_agents": n_agents}
     cfg = SimConfig(**params)
     r = Simulation(cfg).run()
-    summary = summarize(r.t, r.l, r.agent, skip=duration / 3)
+    summary = summarize(r.t, r.l, r.agent, skip=duration / 3, alpha=cfg.alpha)
     d = out / name
     d.mkdir(parents=True, exist_ok=True)
     pcm = render_events(r.t, r.l, r.d, r.a, r.agent, n_agents=cfg.n_agents,

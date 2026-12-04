@@ -21,25 +21,17 @@ from .base import (
 )
 
 
-def _kernel_smooth(p: np.ndarray, wp: float = 0.15, wr: float = 0.10) -> np.ndarray:
-    """Leak a little probability to neighbouring pitch / rhythm bins.
-
-    Similar continuations are similarly expected, which is what gives the
-    Wundt curve a graded middle ground between "certain" and "never seen".
-    """
-    g = p.reshape(N_PITCH, N_RHYTHM)
-    out = (1.0 - 2.0 * wp) * g
-    out[1:] += wp * g[:-1]
-    out[:-1] += wp * g[1:]
-    out[0] += wp * g[0]
-    out[-1] += wp * g[-1]
-    g = out
-    out = (1.0 - 2.0 * wr) * g
-    out[:, 1:] += wr * g[:, :-1]
-    out[:, :-1] += wr * g[:, 1:]
-    out[:, 0] += wr * g[:, 0]
-    out[:, -1] += wr * g[:, -1]
-    return out.ravel()
+def _smooth_1d(v: np.ndarray, w: float = 0.18, passes: int = 2) -> np.ndarray:
+    """Reflecting 3-tap smoothing on a 1D marginal. Preserves exact uniformity."""
+    out = v.copy()
+    for _ in range(passes):
+        nxt = (1.0 - 2.0 * w) * out
+        nxt[1:] += w * out[:-1]
+        nxt[:-1] += w * out[1:]
+        nxt[0] += w * out[0]
+        nxt[-1] += w * out[-1]
+        out = nxt
+    return out
 
 
 class BackoffModel:
@@ -47,15 +39,15 @@ class BackoffModel:
 
     ``P_k(z | ctx_k) = (c_k(z) + m_k * P_{k-1}(z)) / (n_k + m_k)`` with
     pseudo-count mass ``m_k = conc * (distinct continuations seen in ctx_k)``
-    (Witten-Bell-style: contexts that have been followed by many different
-    things keep more mass for novelty, so surprisal is graded rather than
-    all-or-nothing). Bottoms out in a product of (kernel-smoothed) pitch and
-    rhythm marginals and then uniform. Zero counts => uniform over the vocab.
+    (Witten-Bell-style). Bottoms out in a product of kernel-smoothed pitch and
+    rhythm marginals so nearby intervals share prior plausibility without
+    preventing repeated exact patterns from saturating toward zero surprisal.
     """
 
-    def __init__(self, max_order: int = 4, conc: float = 1.0):
+    def __init__(self, max_order: int = 4, conc: float = 1.0, prior_floor: float = 0.04):
         self.max_order = max_order
         self.conc = conc
+        self.prior_floor = prior_floor
         # tables[k]: context tuple of length k -> [ {token: count}, total ]
         self.tables: list[dict] = [dict() for _ in range(max_order + 1)]
         self.pitch = np.zeros(N_PITCH)
@@ -63,37 +55,61 @@ class BackoffModel:
         self.n = 0.0
 
     def update(self, ctx: tuple, token: int, w: float = 1.0) -> None:
-        self.pitch[token // N_RHYTHM] += w
-        self.rhythm[token % N_RHYTHM] += w
-        self.n += w
+        self.pitch[token // N_RHYTHM] = max(0.0, self.pitch[token // N_RHYTHM] + w)
+        self.rhythm[token % N_RHYTHM] = max(0.0, self.rhythm[token % N_RHYTHM] + w)
+        self.n = max(0.0, self.n + w)
         for k in range(min(len(ctx), self.max_order) + 1):
             key = ctx[len(ctx) - k:] if k else ()
             entry = self.tables[k].get(key)
             if entry is None:
+                if w <= 0.0:
+                    continue
                 entry = self.tables[k][key] = [{}, 0.0]
-            entry[0][token] = entry[0].get(token, 0.0) + w
-            entry[1] += w
+            new_cnt = entry[0].get(token, 0.0) + w
+            if new_cnt <= 1e-12:
+                entry[0].pop(token, None)
+            else:
+                entry[0][token] = new_cnt
+            entry[1] = max(0.0, entry[1] + w)
+            if entry[1] <= 1e-12:
+                self.tables[k].pop(key, None)
 
     def _base(self) -> np.ndarray:
         c = self.conc
         pp = (self.pitch + c / N_PITCH) / (self.n + c)
-        pr = (self.rhythm + c / N_RHYTHM) / (self.n + c)
+        pr = _smooth_1d((self.rhythm + c / N_RHYTHM) / (self.n + c), w=0.10, passes=1)
         return np.outer(pp, pr).ravel()
 
     def dist(self, ctx: tuple) -> np.ndarray:
         """Dense predictive distribution over the whole vocabulary."""
-        p = self._base()
+        base = self._base()
+        if self.n <= 0.0:
+            return base
+        p = base.copy()
         c = self.conc
-        for k in range(min(len(ctx), self.max_order) + 1):
-            entry = self.tables[k].get(ctx[len(ctx) - k:] if k else ())
-            if entry is None or entry[1] <= 0.0:
+        # Start at k=1 since _base() already provides the smoothed unigram prior;
+        # k=0 joint adjustments are blended lightly so unigrams are not double-discounted.
+        e0 = self.tables[0].get(())
+        if e0 is not None and e0[1] > 0.0 and e0[0]:
+            m0 = c * max(1, len(e0[0]))
+            inv0 = 1.0 / (e0[1] + m0)
+            p *= m0 * inv0
+            for tok, cnt in e0[0].items():
+                p[tok] += cnt * inv0
+        for k in range(1, min(len(ctx), self.max_order) + 1):
+            entry = self.tables[k].get(ctx[len(ctx) - k:])
+            if entry is None or entry[1] <= 0.0 or not entry[0]:
                 break
             m = c * len(entry[0])
-            p *= m / (entry[1] + m)
             inv = 1.0 / (entry[1] + m)
+            p *= m * inv
             for tok, cnt in entry[0].items():
                 p[tok] += cnt * inv
-        return _kernel_smooth(p)
+        floor = self.prior_floor * (self.n / (self.n + c))
+        if floor > 0.0:
+            escape = 0.7 * base + (0.3 / VOCAB)
+            p = (1.0 - floor) * p + floor * escape
+        return p / p.sum()
 
     def prob(self, ctx: tuple, token: int) -> float:
         return float(self.dist(ctx)[token])
@@ -195,8 +211,9 @@ class MarkovAgent:
         cdf = np.cumsum(self._p)
         toks = np.minimum(np.searchsorted(cdf, rng.random(n) * cdf[-1]), VOCAB - 1)
         dl, dr = detokenize(toks)
-        # continuous jitter inside the bin: the predictor is coarse, the
-        # acoustic terms then pick the exact tuning
-        dl = dl + rng.uniform(-0.5, 0.5, n) / PITCH_BINS_PER_OCT
-        dr = dr + rng.uniform(-0.5, 0.5, n) / RHYTHM_BINS_PER_OCT
+        # fine continuous jitter inside the bin so acoustics can tune exact consonance
+        # without random-walking off the emerging pitch set
+        jitter = np.where(rng.random(n) < 0.5, 0.0, rng.uniform(-0.35, 0.35, n))
+        dl = dl + jitter / PITCH_BINS_PER_OCT
+        dr = dr + rng.uniform(-0.35, 0.35, n) / RHYTHM_BINS_PER_OCT
         return dl, dr

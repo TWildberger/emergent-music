@@ -111,7 +111,24 @@ def test_compression_progress_rewards_learnable_structure():
     cp = a.curiosity(dl, dr)
     # continuing the half-learned figure compresses own history better than noise
     assert cp[0] > cp[1]
-    # and evaluating candidates must not have changed the model
+    # and evaluating candidates must not have changed the model or left zero-count keys
     n_before = a.self_model.n
+    keys_before = [ {k: len(v[0]) for k, v in tbl.items()} for tbl in a.self_model.tables ]
     a.curiosity(dl, dr)
     assert a.self_model.n == n_before
+    assert [ {k: len(v[0]) for k, v in tbl.items()} for tbl in a.self_model.tables ] == keys_before
+
+
+def test_drone_becomes_boring_and_unseen_stays_bounded():
+    """Repeating (0, 0) must saturate near 0 bits rather than stalling near S*,
+    neighbor jitter must not sit on S*, and unseen leaps must stay bounded."""
+    a = MarkovAgent(0, 1, s_star=2.2, sigma_s=1.2)
+    for _ in range(300):
+        a.observe(0, 0.0, 0.0)
+    a.begin_turn()
+    s_same = float(a.surprisal(0.0, 0.0))
+    s_jitter = float(a.surprisal(30.0 / 1200.0, 0.0))
+    s_leap = float(a.surprisal(700.0 / 1200.0, 0.0))
+    assert s_same < 0.2
+    assert s_jitter > 5.0
+    assert 6.0 < s_leap < 20.0

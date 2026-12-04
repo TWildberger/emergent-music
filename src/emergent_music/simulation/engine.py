@@ -19,7 +19,7 @@ from dataclasses import dataclass, field, asdict
 
 import numpy as np
 
-from ..acoustics.niche import boundary, onset_sync, spectral_crowding
+from ..acoustics.niche import boundary, onset_sync, spectral_crowding, tempo_boundary
 from ..acoustics.roughness import F_REF, candidate_roughness
 from ..agents.markov_agent import MarkovAgent
 
@@ -27,7 +27,7 @@ DT_MIN, DT_MAX = 0.08, 2.0
 L_MIN, L_MAX = 0.0, 4.0
 D_MIN, D_MAX = 0.1, 1.5
 A_MIN, A_MAX = 0.25, 1.0
-_AUDIBLE = 0.03  # residual fundamental amplitude below which a note is ignored
+_AUDIBLE = 0.003  # residual fundamental amplitude (-50 dB) below which a note is inaudible
 _HORIZON = D_MAX * float(np.log(A_MAX / _AUDIBLE))  # longest a note can matter
 
 
@@ -46,7 +46,7 @@ class SimConfig:
     K: int = 8
     rho: float = 0.75
     quad_points: int = 4
-    self_weight: float = 0.25  # how strongly a voice hears its own ringing notes as roughness
+    self_weight: float = 0.12  # echoic sensory memory on own immediately preceding note only
     # niche
     eta_sync: float = 0.5
     tau_mem: float = 1.5
@@ -54,11 +54,13 @@ class SimConfig:
     sigma_t: float = 0.035
     window: float = 4.0
     bound_k: float = 0.05
+    bound_dt_k: float = 0.08
+    center_dt: float = 0.35
     # curiosity
     agent_kind: str = "markov"  # "markov" | "neural"
-    curiosity: str = "wundt"  # "wundt" (joint token, spec) | "split" (pitch & rhythm channels) | "cp"
+    curiosity: str = "split"  # "split" (pitch & rhythm Wundt channels) | "wundt" (joint) | "cp"
     rhythm_share: float = 0.35  # "split" only: fraction of s_star assigned to rhythm
-    s_star: float = 2.2
+    s_star: float = 3.0
     sigma_s: float = 1.2
     mu: float = 0.5
     context_len: int = 4
@@ -123,12 +125,16 @@ class Simulation:
         n = cfg.n_agents
         self.rng = rng = np.random.default_rng(cfg.seed)
         self.agents = [make_agent(i, cfg, rng) for i in range(n)]
-        # per-voice state
+        # per-voice state (monophonic: only latest note per voice can still be sounding)
         self.next_onset = rng.uniform(0.0, 1.0, n)
-        self.prev_dt = np.exp(rng.uniform(np.log(0.2), np.log(1.0), n))
+        self.prev_dt = np.exp(rng.uniform(np.log(0.2), np.log(0.7), n))
         self.prev_l = np.full(n, np.nan)
         self.prev_d = rng.uniform(0.3, 1.0, n)
         self.prev_a = rng.uniform(0.5, 0.9, n)
+        self._voice_t0 = np.full(n, -np.inf)
+        self._voice_l = np.zeros(n)
+        self._voice_d = np.ones(n)
+        self._voice_a = np.zeros(n)
         self._recent: list[list[tuple[float, float]]] = [[] for _ in range(n)]
         self._scale = np.zeros((n, 3))  # EMA of each utility term's spread
         self._heap = [(float(self.next_onset[i]), i) for i in range(n)]
@@ -182,20 +188,25 @@ class Simulation:
         a[:n_exp] = rng.uniform(A_MIN, A_MAX, n_exp)
         if first:
             return l, dt, d, a
-        # multi-scale local perturbations around own recent notes
+        # multi-scale local perturbations around own recent notes (+ vocal pitch matching)
         s = slice(n_exp, n_exp + n_loc)
         rec = self._recent[i]
         pick = rng.integers(len(rec), size=n_loc)
         cl = np.array([rec[k][0] for k in pick])
         cdt = np.array([rec[k][1] for k in pick])
-        # scale 0 = replay a remembered pitch exactly (lets a pitch set persist)
-        l[s] = cl + rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.004, 0.04, 0.2), n_loc)
-        dt[s] = cdt * 2.0 ** (rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.02, 0.15, 0.5), n_loc))
-        # continuations sampled from the agent's own predictor
+        other_live = np.where((np.arange(cfg.n_agents) != i) & np.isfinite(self._voice_t0))[0]
+        if other_live.size > 0 and n_loc >= 6:
+            n_match = max(2, n_loc // 5)
+            cl[:n_match] = self._voice_l[rng.choice(other_live, size=n_match)]
+        # scale 0 = replay a remembered/heard pitch; wider scales tune & step
+        l[s] = cl + rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.0, 0.005, 0.04, 0.25), n_loc)
+        dt[s] = cdt * 2.0 ** (rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.02, 0.18, 0.45), n_loc))
+        # continuations sampled from the agent's own predictor; anchor half to remembered pitch-set
         if n_mot:
             s = slice(n_exp + n_loc, C)
             dl, dr = agent.propose(n_mot, rng)
-            l[s] = pl + dl
+            base_l = np.where(rng.random(n_mot) < 0.35, cl[:n_mot] if n_mot <= n_loc else pl, pl)
+            l[s] = base_l + dl
             dt[s] = pdt * 2.0**dr
         return _reflect(l, L_MIN, L_MAX), np.clip(dt, DT_MIN, DT_MAX), d, a
 
@@ -215,25 +226,28 @@ class Simulation:
         has_prev = not np.isnan(self.prev_l[i])
 
         n, h = self._n, self._h
-        lo = int(np.searchsorted(h["t"][:n], t - max(_HORIZON, cfg.window)))
-        ht, hl, hd, ha, hag = h["t"][lo:n], h["l"][lo:n], h["d"][lo:n], h["a"][lo:n], self._agent[lo:n]
+        lo = int(np.searchsorted(h["t"][:n], t - cfg.window))
+        ht, hl, hag = h["t"][lo:n], h["l"][lo:n], self._agent[lo:n]
 
         terms = np.zeros((3, cfg.n_cand))
-        if cfg.lambda_c != 0.0 and n > lo:
-            amp = np.where(hag == i, cfg.self_weight, 1.0) * ha
-            live = amp * np.exp(-(t - ht) / hd) > _AUDIBLE
-            terms[0] = -candidate_roughness(
-                l, d, t, hl[live], amp[live], ht[live], hd[live],
-                cfg.alpha, cfg.K, cfg.rho, cfg.quad_points, F_REF,
-            )
+        if cfg.lambda_c != 0.0:
+            w_voice = np.ones(cfg.n_agents)
+            w_voice[i] = cfg.self_weight
+            amp = w_voice * self._voice_a
+            live = np.isfinite(self._voice_t0) & (amp * np.exp(-(t - self._voice_t0) / self._voice_d) > _AUDIBLE)
+            if live.any():
+                terms[0] = -candidate_roughness(
+                    l, d, t, self._voice_l[live], amp[live], self._voice_t0[live], self._voice_d[live],
+                    cfg.alpha, cfg.K, cfg.rho, cfg.quad_points, F_REF,
+                )
         if cfg.lambda_n != 0.0:
             others = (hag != i) & (ht >= t - cfg.window)
             c_spec = spectral_crowding(
                 l, t, hl[others], ht[others], cfg.tau_mem, cfg.sigma_erb, F_REF
             )
             c_sync = onset_sync(t + dt, np.delete(self.next_onset, i), cfg.sigma_t)
-            terms[1] = -(c_spec + cfg.eta_sync * c_sync + boundary(l, cfg.bound_k))
-        surprisal = None
+            c_bound = boundary(l, cfg.bound_k) + tempo_boundary(dt, cfg.bound_dt_k, cfg.center_dt)
+            terms[1] = -(c_spec + cfg.eta_sync * c_sync + c_bound)
         if has_prev:
             dl, dr = l - self.prev_l[i], np.log2(dt / self.prev_dt[i])
             if cfg.lambda_s != 0.0:
@@ -271,6 +285,7 @@ class Simulation:
         self._append(t, l_c, d_c, a_c, i, dt_c, s_bits)
 
         self.prev_l[i], self.prev_dt[i], self.prev_d[i], self.prev_a[i] = l_c, dt_c, d_c, a_c
+        self._voice_t0[i], self._voice_l[i], self._voice_d[i], self._voice_a[i] = t, l_c, d_c, a_c
         rec = self._recent[i]
         rec.append((l_c, dt_c))
         if len(rec) > cfg.memory_notes:

@@ -39,6 +39,7 @@ LIVE = {
 LIVE_CHOICES = {"curiosity": ("wundt", "split", "cp")}
 # parameters that need a fresh ensemble
 RESET = {"n_agents": (2, 8), "seed": (0, 2**31 - 1)}
+RESET_CHOICES = {"agent_kind": ("markov", "neural")}
 
 app = FastAPI(title="Emergent Music Lab")
 
@@ -64,6 +65,8 @@ def _clean(params: dict, allow_reset: bool) -> dict:
         elif allow_reset and k in RESET and isinstance(v, (int, float)) and math.isfinite(v):
             lo, hi = RESET[k]
             out[k] = int(min(max(v, lo), hi))
+        elif allow_reset and k in RESET_CHOICES and v in RESET_CHOICES[k]:
+            out[k] = v
     return out
 
 
@@ -71,9 +74,8 @@ def _finite(x):
     return float(x) if x is not None and math.isfinite(x) else None
 
 
-def live_metrics(sim: Simulation) -> dict:
-    r = sim.result()
-    m = r.t >= sim.time - METRIC_WINDOW
+def live_metrics_from_snapshot(r, sim_time: float, alpha: float) -> dict:
+    m = r.t >= sim_time - METRIC_WINDOW
     t, l, ag = r.t[m], r.l[m], r.agent[m]
     if len(t) < 12:
         return {"type": "metrics", "n": int(len(t))}
@@ -81,8 +83,8 @@ def live_metrics(sim: Simulation) -> dict:
     return {
         "type": "metrics",
         "n": int(len(t)),
-        "h_pitch": _finite(pitch_entropy(l)),
-        "lock": _finite(interval_lock(t, l, alpha=sim.cfg.alpha)),
+        "h_pitch": _finite(pitch_entropy(l, alpha=alpha)),
+        "lock": _finite(interval_lock(t, l, agent=ag, alpha=alpha)),
         "strat_F": _finite(stratification_f(l, ag)),
         "adoption": _finite(motif_adoption(t, l, ag)[0]),
         "pulse_R": _finite(R), "pulse_T0": _finite(T0), "pulse_null": _finite(R_null),
@@ -154,7 +156,8 @@ async def ws(sock: WebSocket):
                 ]})
             if s.clock >= next_metric:
                 next_metric = s.clock + METRIC_EVERY
-                await sock.send_json(await asyncio.to_thread(live_metrics, s.sim))
+                snap, snap_t, snap_alpha = s.sim.result(), s.sim.time, s.sim.cfg.alpha
+                await sock.send_json(await asyncio.to_thread(live_metrics_from_snapshot, snap, snap_t, snap_alpha))
             await asyncio.sleep(0.03)
         task.result()
     except (WebSocketDisconnect, RuntimeError):

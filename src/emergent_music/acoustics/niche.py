@@ -64,3 +64,8 @@ def onset_sync(cand_t: np.ndarray, other_t: np.ndarray, sigma_t: float) -> np.nd
 def boundary(cand_l: np.ndarray, k: float = 0.05, center: float = 2.0) -> np.ndarray:
     """C_bound: gentle quadratic pull toward the middle of the audible range."""
     return k * (cand_l - center) ** 2
+
+
+def tempo_boundary(cand_dt: np.ndarray, k: float = 0.08, center_dt: float = 0.35) -> np.ndarray:
+    """Gentle quadratic pull in log-IOI space preventing boundary pinning at DT_MIN/DT_MAX."""
+    return k * np.log2(cand_dt / center_dt) ** 2

@@ -80,7 +80,13 @@
       </select>
       <div id="s-cur"></div>
     </div>
-    <div><h2>Ensemble</h2><div id="s-ens"></div></div>
+    <div><h2>Ensemble</h2>
+      <select id="agent_kind" style="width:100%; margin-bottom:8px">
+        <option value="markov">Stage 1 — Markov context tree</option>
+        <option value="neural">Stage 2 — Online neural GRU</option>
+      </select>
+      <div id="s-ens"></div>
+    </div>
     <div id="legend"></div>
     <div id="status">connecting…</div>
   </aside>
@@ -116,7 +122,7 @@ const SLIDERS = {
 };
 
 let cfg = {}, ws = null, paused = false;
-let audio = null, master = null, panners = [], timeOffset = null;
+let audio = null, master = null, panners = [], voiceNodes = [], timeOffset = null;
 let notes = [];           // {t, l, d, a, agent}
 let simClock = 0, clockAt = performance.now();
 let metrics = {};
@@ -153,6 +159,7 @@ function syncControls() {
     $(`out-${key}`).textContent = fmt(cfg[key], step);
   }
   $("curiosity").value = cfg.curiosity;
+  if (cfg.agent_kind) $("agent_kind").value = cfg.agent_kind;
   markTimbre();
   $("legend").innerHTML = Array.from({ length: cfg.n_agents }, (_, i) =>
     `<span style="--c:${COLORS[i]}">agent ${i}</span>`).join("");
@@ -175,7 +182,7 @@ function connect() {
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === "reset") {
-      cfg = msg.config; notes = []; panners = []; timeOffset = null; metrics = {}; simClock = 0; clockAt = performance.now();
+      cfg = msg.config; notes = []; panners = []; voiceNodes = []; timeOffset = null; metrics = {}; simClock = 0; clockAt = performance.now();
       syncControls(); drawMetrics();
     } else if (msg.type === "events") {
       simClock = msg.clock; clockAt = performance.now();
@@ -213,6 +220,17 @@ function play(e, alpha) {
   const ideal = audio.currentTime + LATENCY - simClock;
   if (timeOffset === null || Math.abs(timeOffset - ideal) > 0.5) timeOffset = ideal;
   const t0 = Math.max(e.t + timeOffset, audio.currentTime + 0.005);
+  // monophonic voice articulation: gently release previous note of the same voice
+  if (voiceNodes[e.agent]) {
+    for (const prev of voiceNodes[e.agent]) {
+      try {
+        prev.g.gain.cancelScheduledValues(t0);
+        prev.g.gain.setTargetAtTime(0, t0, 0.006);
+        prev.osc.stop(t0 + 0.035);
+      } catch (_) {}
+    }
+  }
+  const active = [];
   const f0 = F_REF * Math.pow(2, e.l), out = panner(e.agent);
   for (let k = 1; k <= K; k++) {
     const f = f0 * Math.pow(k, alpha);
@@ -224,8 +242,10 @@ function play(e, alpha) {
     g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
     g.gain.setTargetAtTime(0, t0 + 0.004, tau);
     osc.connect(g); g.connect(out);
-    osc.start(t0); osc.stop(t0 + 0.004 + 7 * tau);
+    osc.start(t0); osc.stop(t0 + 0.004 + 5 * tau);
+    active.push({ osc, g });
   }
+  voiceNodes[e.agent] = active;
 }
 
 // ---------- drawing ----------
@@ -339,6 +359,10 @@ $("preset").addEventListener("change", (e) => {
   if (e.target.value) send({ type: "reset", preset: e.target.value, params: { seed: newSeed() } });
 });
 $("curiosity").addEventListener("change", (e) => { cfg.curiosity = e.target.value; send({ type: "set", params: { curiosity: e.target.value } }); });
+$("agent_kind").addEventListener("change", (e) => {
+  panners = []; voiceNodes = [];
+  send({ type: "reset", params: { agent_kind: e.target.value, seed: newSeed() } });
+});
 $("start").addEventListener("click", startAudio);
 $("pause").addEventListener("click", () => {
   const t = nowSim(); paused = !paused; simClock = t; clockAt = performance.now();

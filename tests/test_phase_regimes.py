@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from emergent_music.metrics.emergence import (
-    interval_lock, motif_adoption, pitch_entropy, stratification_f, summarize,
+    interval_histogram, interval_lock, motif_adoption, pitch_entropy, stratification_f, summarize,
 )
 from emergent_music.simulation.engine import SimConfig, Simulation, simulate
 
@@ -50,7 +50,7 @@ def test_pure_consonance_locks_to_octaves_and_fifths(consonance, noise):
     h_cons = _med(consonance, lambda t, l, ag: pitch_entropy(l))
     h_noise = _med(noise, lambda t, l, ag: pitch_entropy(l))
     assert h_cons < h_noise - 1.5
-    lock = _med(consonance, lambda t, l, ag: interval_lock(t, l))
+    lock = _med(consonance, lambda t, l, ag: interval_lock(t, l, agent=ag))
     # chance is 0.125; nobody told the agents what a fifth is
     assert lock > 0.6
 
@@ -58,7 +58,7 @@ def test_pure_consonance_locks_to_octaves_and_fifths(consonance, noise):
 def test_pure_high_surprisal_stays_near_uniform(noise):
     h = _med(noise, lambda t, l, ag: pitch_entropy(l))
     assert h > 0.95 * np.log2(1200)
-    assert _med(noise, lambda t, l, ag: interval_lock(t, l)) < 0.3
+    assert _med(noise, lambda t, l, ag: interval_lock(t, l, agent=ag)) < 0.3
 
 
 def test_balanced_regime_stratifies_and_shares_motifs(balanced, noise):
@@ -76,9 +76,24 @@ def test_stretched_timbre_moves_the_lock():
     for seed in SEEDS:
         r = simulate(seed=seed, lambda_c=5.0, lambda_n=0.0, lambda_s=0.0, alpha=alpha)
         m = r.t >= BURN
-        runs.append((r.t[m], r.l[m]))
-    stretched = float(np.median([interval_lock(t, l, alpha=alpha) for t, l in runs]))
+        runs.append((r.t[m], r.l[m], r.agent[m]))
+    stretched = float(np.median([interval_lock(t, l, agent=ag, alpha=alpha) for t, l, ag in runs]))
     assert stretched > 0.6
+
+
+def test_interval_histogram_excludes_same_voice_and_alpha_folds_cleanly():
+    """Rapid repeated notes on one voice must not be counted as vertical unisons,
+    and stretched octaves must collapse to low entropy under alpha-folded KDE."""
+    t = np.array([0.0, 0.05, 0.10, 0.12])
+    l = np.array([1.0, 1.0, 1.0, 1.0 + 702.0 / 1200.0])
+    ag = np.array([0, 0, 0, 1])
+    centers, hist = interval_histogram(t, l, agent=ag, max_gap=0.2)
+    assert hist[centers < 50.0].sum() == 0
+    assert hist[(centers > 680.0) & (centers < 725.0)].sum() == 3
+
+    alpha = 1.08
+    stretched_octaves = np.array([0.2, 0.2 + alpha, 0.2 + 2 * alpha, 0.2 + 3 * alpha] * 25)
+    assert pitch_entropy(stretched_octaves, alpha=alpha) < pitch_entropy(stretched_octaves, alpha=1.0) - 1.2
 
 
 def test_events_respect_bounds_and_never_go_silent():

@@ -39,3 +39,9 @@ def test_stream_hot_swap_and_reset():
         cfg = _until(ws, "reset")["config"]
         assert cfg["n_agents"] == 6 and cfg["lambda_n"] == 0.0 and cfg["lambda_c"] == 5.0
         assert max(x["agent"] for _ in range(8) for x in _until(ws, "events")["events"]) <= 5
+
+        ws.send_json({"type": "reset", "params": {"agent_kind": "neural", "n_agents": 3, "seed": 2}})
+        cfg_n = _until(ws, "reset")["config"]
+        assert cfg_n["agent_kind"] == "neural" and cfg_n["n_agents"] == 3
+        ev_n = _until(ws, "events")
+        assert len(ev_n["events"]) >= 1
