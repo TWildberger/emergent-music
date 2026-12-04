@@ -1,0 +1,317 @@
+"""Quantitative emergence metrics (spec section 4).
+
+Everything takes plain arrays (onset ``t``, log-pitch ``l`` in octaves,
+``agent`` ids) so it works on any event source, not just the engine.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+
+import numpy as np
+
+from ..agents.base import pitch_bin
+
+# ---------------------------------------------------------------------------
+# 1. Scale crystallisation
+
+
+def pitch_class_density(l, sigma_cents: float = 15.0, n_bins: int = 1200) -> np.ndarray:
+    """Circular Gaussian KDE over octave-folded pitch; sums to 1 over ``n_bins``."""
+    l = np.asarray(l, dtype=float)
+    hist = np.bincount((np.mod(l, 1.0) * n_bins).astype(int) % n_bins, minlength=n_bins).astype(float)
+    if hist.sum() == 0:
+        return np.full(n_bins, 1.0 / n_bins)
+    k = np.arange(n_bins)
+    dist = np.minimum(k, n_bins - k) * (1200.0 / n_bins)
+    kern = np.exp(-0.5 * (dist / sigma_cents) ** 2)
+    dens = np.fft.irfft(np.fft.rfft(hist) * np.fft.rfft(kern), n_bins)
+    dens = np.clip(dens, 0.0, None)
+    return dens / dens.sum()
+
+
+def entropy_bits(p) -> float:
+    p = np.asarray(p, dtype=float)
+    p = p[p > 0]
+    return float(-(p * np.log2(p)).sum())
+
+
+def pitch_entropy(l, sigma_cents: float = 15.0, n_bins: int = 1200) -> float:
+    """H_pitch in bits. Uniform (no scale) = log2(n_bins) = 10.23 for 1200 bins."""
+    return entropy_bits(pitch_class_density(l, sigma_cents, n_bins))
+
+
+def scale_degrees(l, k: int = 7, sigma_cents: float = 15.0, min_sep_cents: float = 40.0):
+    """Top-k peaks of the folded pitch density: [(cents in [0,1200), weight)].
+
+    Cents are relative to the arbitrary reference l=0; only the *intervals*
+    between degrees are meaningful.
+    """
+    dens = pitch_class_density(l, sigma_cents)
+    n = len(dens)
+    peaks = np.where((dens > np.roll(dens, 1)) & (dens >= np.roll(dens, -1)))[0]
+    peaks = peaks[np.argsort(dens[peaks])[::-1]]
+    chosen: list[int] = []
+    for p in peaks:
+        if all(min(abs(p - q), n - abs(p - q)) * 1200.0 / n >= min_sep_cents for q in chosen):
+            chosen.append(int(p))
+        if len(chosen) == k:
+            break
+    half = int(round(2 * sigma_cents * n / 1200.0))
+    out = []
+    for p in chosen:
+        idx = np.arange(p - half, p + half + 1) % n
+        out.append((p * 1200.0 / n, float(dens[idx].sum())))
+    return out
+
+
+def interval_histogram(t, l, max_gap: float = 0.25, bin_cents: float = 10.0, span_cents: float = 2400.0):
+    """Histogram of |pitch interval| between notes of *different* voices whose
+    onsets are within ``max_gap`` seconds -- the vertical sonorities used."""
+    t, l = np.asarray(t), np.asarray(l)
+    order = np.argsort(t)
+    t, l = t[order], l[order]
+    vals = []
+    for i in range(len(t)):
+        j = i + 1
+        while j < len(t) and t[j] - t[i] <= max_gap:
+            vals.append(abs(l[j] - l[i]) * 1200.0)
+            j += 1
+    edges = np.arange(0.0, span_cents + bin_cents, bin_cents)
+    hist, _ = np.histogram(vals, bins=edges)
+    return edges[:-1] + bin_cents / 2, hist
+
+
+def interval_lock(t, l, alpha: float = 1.0, ratios=((1, 1), (3, 2), (4, 3)),
+                  tol_cents: float = 25.0, max_gap: float = 0.5) -> float:
+    """Fraction of near-simultaneous cross-note intervals that sit on the
+    dissonance minima of an ``f0 * k**alpha`` timbre: ``(p/q)**alpha`` modulo
+    the pseudo-octave ``2**alpha``. With alpha=1 these are unison/octave,
+    fifth and fourth. Chance level is ``len(ratios) * 2 * tol / (1200 * alpha)``.
+    """
+    centers, hist = interval_histogram(t, l, max_gap=max_gap, bin_cents=5.0, span_cents=4800.0)
+    if hist.sum() == 0:
+        return float("nan")
+    period = 1200.0 * alpha
+    folded = np.mod(centers, period)
+    hit = np.zeros(len(centers), dtype=bool)
+    for p_, q_ in ratios:
+        target = np.mod(1200.0 * alpha * np.log2(p_ / q_), period)
+        dist = np.abs(folded - target)
+        hit |= np.minimum(dist, period - dist) <= tol_cents
+    return float(hist[hit].sum() / hist.sum())
+
+
+# ---------------------------------------------------------------------------
+# 2. Groove & meter
+
+
+def _per_voice(t, agent):
+    t, agent = np.asarray(t), np.asarray(agent)
+    for i in np.unique(agent):
+        idx = np.where(agent == i)[0]
+        yield int(i), idx[np.argsort(t[idx])]
+
+
+def ioi_ratio_entropy(t, agent, bin_width: float = 0.25, span: float = 2.5) -> float:
+    """Entropy (bits) of within-voice log2 IOI ratios. 0 = perfectly even pulse."""
+    ratios = []
+    for _, idx in _per_voice(t, agent):
+        ioi = np.diff(np.asarray(t)[idx])
+        ioi = ioi[ioi > 1e-6]
+        if len(ioi) > 1:
+            ratios.append(np.log2(ioi[1:] / ioi[:-1]))
+    if not ratios:
+        return float("nan")
+    r = np.clip(np.concatenate(ratios), -span, span)
+    hist, _ = np.histogram(r, bins=np.arange(-span - bin_width / 2, span + bin_width, bin_width))
+    return entropy_bits(hist / hist.sum())
+
+
+def pulse_coherence(t, periods=None, m: int = 1, n_null: int = 20, seed: int = 0):
+    """Circular phase coherence R_m maximised over pulse period T0.
+
+    Returns ``(R, T0, R_null)`` where ``R_null`` is the same statistic for
+    uniformly random onsets of the same count and span (the max over many
+    periods is biased upward, so R is only meaningful relative to it).
+    """
+    t = np.asarray(t, dtype=float)
+    if periods is None:
+        periods = np.exp(np.linspace(np.log(0.1), np.log(2.0), 400))
+    if len(t) < 4:
+        return float("nan"), float("nan"), float("nan")
+
+    def best(ts):
+        ph = np.exp(2j * np.pi * m * ts[None, :] / periods[:, None])
+        r = np.abs(ph.mean(axis=1))
+        k = int(r.argmax())
+        return float(r[k]), float(periods[k])
+
+    R, T0 = best(t)
+    rng = np.random.default_rng(seed)
+    lo, hi = t.min(), t.max()
+    null = np.mean([best(rng.uniform(lo, hi, len(t)))[0] for _ in range(n_null)])
+    return R, T0, float(null)
+
+
+# ---------------------------------------------------------------------------
+# 3. Transfer entropy (leader / follower)
+
+
+def _contour_symbols(l, thresh: float = 0.25 / 12):
+    """Down / same / up melodic contour (same = within a quarter-tone)."""
+    dl = np.diff(l)
+    return np.where(dl > thresh, 2, np.where(dl < -thresh, 0, 1))
+
+
+def _plug_in_te(y_next, y_prev, x_prev) -> float:
+    n = len(y_next)
+    if n == 0:
+        return 0.0
+    c_xyz = Counter(zip(y_next, y_prev, x_prev))
+    c_yz = Counter(zip(y_next, y_prev))
+    c_zx = Counter(zip(y_prev, x_prev))
+    c_z = Counter(y_prev)
+    te = 0.0
+    for (yn, yp, xp), c in c_xyz.items():
+        te += c / n * np.log2(c * c_z[yp] / (c_zx[(yp, xp)] * c_yz[(yn, yp)]))
+    return te
+
+
+def transfer_entropy_matrix(t, l, agent, n_surrogates: int = 30, seed: int = 0) -> np.ndarray:
+    """T[i, j]: surrogate-corrected symbolic transfer entropy i -> j (bits).
+
+    Symbols are each voice's melodic contour. For every note of j we ask
+    whether i's most recent contour symbol helps predict j's next symbol
+    beyond j's own previous symbol. The mean TE under shuffled source
+    symbols is subtracted to remove small-sample bias (so values can be
+    slightly negative; ~0 means no detectable influence).
+    """
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    ids = np.unique(agent)
+    voices = {}
+    for i, idx in _per_voice(t, agent):
+        if len(idx) >= 3:
+            voices[i] = (t[idx][1:], _contour_symbols(l[idx]))
+    rng = np.random.default_rng(seed)
+    n = int(ids.max()) + 1 if len(ids) else 0
+    T = np.zeros((n, n))
+    for j, (tj, sj) in voices.items():
+        y_next, y_prev, t_next = sj[1:], sj[:-1], tj[1:]
+        for i, (ti, si) in voices.items():
+            if i == j:
+                continue
+            k = np.searchsorted(ti, t_next, side="left") - 1
+            ok = k >= 0
+            if ok.sum() < 8:
+                continue
+            x = si[k[ok]]
+            yn, yp = y_next[ok], y_prev[ok]
+            raw = _plug_in_te(yn, yp, x)
+            null = np.mean([_plug_in_te(yn, yp, rng.permutation(x)) for _ in range(n_surrogates)])
+            T[i, j] = raw - null
+    return T
+
+
+# ---------------------------------------------------------------------------
+# 4. Cross-agent motif adoption
+
+
+def motif_adoption(t, l, agent, window: float = 8.0, order: int = 3, skip_static: bool = True):
+    """Fraction of ``order``-interval contours first introduced by one voice
+    that another voice echoes within ``window`` seconds.
+
+    Returns ``(rate, n_introduced)``. With ``skip_static`` the all-repeat
+    contour (a drone) does not count as a motif.
+    """
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    occ = []  # (completion time, voice, contour)
+    for i, idx in _per_voice(t, agent):
+        bins = pitch_bin(np.diff(l[idx]))
+        tt = t[idx]
+        for k in range(len(bins) - order + 1):
+            occ.append((tt[k + order], i, tuple(int(b) for b in bins[k:k + order])))
+    occ.sort()
+    static = tuple([int(pitch_bin(0.0))] * order)
+    intro: dict = {}
+    echoed: set = set()
+    for tc, v, c in occ:
+        if skip_static and c == static:
+            continue
+        if c not in intro:
+            intro[c] = (tc, v)
+        elif c not in echoed and v != intro[c][1] and tc - intro[c][0] <= window:
+            echoed.add(c)
+    if not intro:
+        return 0.0, 0
+    return len(echoed) / len(intro), len(intro)
+
+
+# ---------------------------------------------------------------------------
+# 5. Voice stratification
+
+
+def stratification_f(l, agent) -> float:
+    """One-way ANOVA F: between-voice over within-voice pitch variance."""
+    l, agent = np.asarray(l, dtype=float), np.asarray(agent)
+    groups = [l[agent == i] for i in np.unique(agent)]
+    groups = [g for g in groups if len(g) > 1]
+    k, n = len(groups), sum(len(g) for g in groups)
+    if k < 2 or n <= k:
+        return float("nan")
+    grand = np.concatenate(groups).mean()
+    ssb = sum(len(g) * (g.mean() - grand) ** 2 for g in groups)
+    ssw = sum(((g - g.mean()) ** 2).sum() for g in groups)
+    if ssw <= 0:
+        return float("inf")
+    return float((ssb / (k - 1)) / (ssw / (n - k)))
+
+
+# ---------------------------------------------------------------------------
+# Summaries
+
+
+def summarize(t, l, agent, skip: float = 0.0) -> dict:
+    """All summary metrics for events with onset >= ``skip`` (burn-in)."""
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    m = t >= skip
+    t, l, agent = t[m], l[m], agent[m]
+    if len(t) < 8:
+        return {"n_events": int(len(t))}
+    R, T0, R_null = pulse_coherence(t)
+    te = transfer_entropy_matrix(t, l, agent)
+    rate, n_intro = motif_adoption(t, l, agent)
+    within = np.concatenate([np.diff(l[idx]) for _, idx in _per_voice(t, agent)] or [np.zeros(0)])
+    return {
+        "n_events": int(len(t)),
+        "h_pitch": pitch_entropy(l),
+        "h_ioi": ioi_ratio_entropy(t, agent),
+        "pulse_R": R,
+        "pulse_T0": T0,
+        "pulse_R_null": R_null,
+        "te_max": float(te.max()) if te.size else 0.0,
+        "te_asym": float(np.abs(te - te.T).max()) if te.size else 0.0,
+        "motif_adoption": rate,
+        "motifs_introduced": n_intro,
+        "strat_F": stratification_f(l, agent),
+        "interval_lock": interval_lock(t, l),
+        "step_cents": float(np.median(np.abs(within)) * 1200.0) if len(within) else 0.0,
+        "scale": scale_degrees(l),
+    }
+
+
+def windowed(t, l, agent, win: float = 10.0, hop: float = 5.0) -> dict:
+    """Sliding-window time series of H_pitch and stratification F."""
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    centers, h, f = [], [], []
+    if len(t) == 0:
+        return {"t": np.empty(0), "h_pitch": np.empty(0), "strat_F": np.empty(0)}
+    start = 0.0
+    while start + win <= t.max() + 1e-9:
+        m = (t >= start) & (t < start + win)
+        if m.sum() >= 8:
+            centers.append(start + win / 2)
+            h.append(pitch_entropy(l[m]))
+            f.append(stratification_f(l[m], agent[m]))
+        start += hop
+    return {"t": np.array(centers), "h_pitch": np.array(h), "strat_F": np.array(f)}

@@ -1,0 +1,41 @@
+from fastapi.testclient import TestClient
+
+from emergent_music.lab.server import app
+
+
+def _until(ws, kind, limit=200):
+    for _ in range(limit):
+        msg = ws.receive_json()
+        if msg["type"] == kind:
+            return msg
+    raise AssertionError(f"no {kind!r} message")
+
+
+def test_index_and_presets():
+    c = TestClient(app)
+    assert "Emergent Music Lab" in c.get("/").text
+    body = c.get("/api/presets").json()
+    assert "drone" in body["presets"] and "lambda_c" in body["live"]
+
+
+def test_stream_hot_swap_and_reset():
+    with TestClient(app).websocket_connect("/ws") as ws:
+        first = ws.receive_json()
+        assert first["type"] == "reset" and first["config"]["n_agents"] == 4
+        ev = _until(ws, "events")
+        e = ev["events"][0]
+        assert {"t", "l", "d", "a", "agent", "dt"} <= set(e) and 0.0 <= e["l"] <= 4.0
+
+        # live change: applied without a restart, clamped to the allowed range
+        ws.send_json({"type": "set", "params": {"alpha": 1.08, "lambda_c": 999, "n_agents": 7, "bogus": 1}})
+        assert _until(ws, "events")["alpha"] in (1.0, 1.08)
+        for _ in range(20):
+            if _until(ws, "events")["alpha"] == 1.08:
+                break
+        else:
+            raise AssertionError("alpha never hot-swapped")
+
+        ws.send_json({"type": "reset", "preset": "drone", "params": {"n_agents": 6, "seed": 5}})
+        cfg = _until(ws, "reset")["config"]
+        assert cfg["n_agents"] == 6 and cfg["lambda_n"] == 0.0 and cfg["lambda_c"] == 5.0
+        assert max(x["agent"] for _ in range(8) for x in _until(ws, "events")["events"]) <= 5

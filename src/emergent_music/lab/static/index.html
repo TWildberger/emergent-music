@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergent Music Lab</title>
+<style>
+  :root {
+    --bg: #0e1014; --panel: #161a21; --line: #272d38; --ink: #e7eaf0; --dim: #8b94a5;
+    --accent: #f2b34a; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  #app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 16px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 15px; margin: 0; letter-spacing: .02em; }
+  h1 small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-top: 2px; }
+  h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
+    margin: 0 0 6px; font-weight: 600; }
+  button, select { background: #1f2530; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  button:hover, select:hover { border-color: #4a5466; }
+  button.on { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #start { width: 100%; padding: 10px; font-size: 14px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  .slider { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: baseline; margin-bottom: 8px; }
+  .slider label { color: var(--ink); }
+  .slider label span { color: var(--dim); font-size: 11px; margin-left: 4px; }
+  .slider output { font-family: var(--mono); color: var(--accent); font-size: 12px; }
+  .slider input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
+  main { display: grid; grid-template-rows: 1fr 210px; min-width: 0; min-height: 0; }
+  #top { display: grid; grid-template-columns: 1fr 1fr 230px; min-height: 0; }
+  .view { position: relative; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); min-width: 0; min-height: 0; }
+  .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .view .cap { position: absolute; top: 10px; left: 12px; z-index: 1; pointer-events: none; }
+  .view .cap b { display: block; font-size: 12px; }
+  .view .cap i { font-style: normal; color: var(--dim); font-size: 11px; }
+  #metrics { padding: 14px; border-bottom: 1px solid var(--line); overflow-y: auto; }
+  .metric { margin-bottom: 11px; }
+  .metric .k { color: var(--dim); font-size: 11px; }
+  .metric .v { font-family: var(--mono); font-size: 18px; }
+  .metric .h { color: var(--dim); font-size: 10px; }
+  #status { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  #legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--dim); }
+  #legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c); margin-right: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <h1>Emergent Music Lab<small>no scales, no grid — only physics, niches, surprise</small></h1>
+    <button id="start" class="on">▶ Start audio</button>
+    <div class="row">
+      <button id="pause">Pause</button>
+      <button id="reset">New ensemble</button>
+    </div>
+    <div>
+      <h2>Preset</h2>
+      <select id="preset" style="width:100%"></select>
+    </div>
+    <div>
+      <h2>Instrument physics</h2>
+      <div class="row" style="margin-bottom:8px">
+        <button id="harm">Harmonic strings</button>
+        <button id="bell">Inharmonic bell</button>
+      </div>
+      <div id="s-phys"></div>
+    </div>
+    <div><h2>Coupling weights</h2><div id="s-coup"></div></div>
+    <div><h2>Curiosity</h2>
+      <select id="curiosity" style="width:100%; margin-bottom:8px">
+        <option value="wundt">Wundt — joint pitch+rhythm token</option>
+        <option value="split">Wundt — separate pitch / rhythm</option>
+        <option value="cp">Compression progress</option>
+      </select>
+      <div id="s-cur"></div>
+    </div>
+    <div><h2>Ensemble</h2><div id="s-ens"></div></div>
+    <div id="legend"></div>
+    <div id="status">connecting…</div>
+  </aside>
+  <main>
+    <div id="top">
+      <div class="view"><div class="cap"><b>Pitch circle</b><i id="cap-circle">one turn = one octave · radius = register</i></div><canvas id="circle"></canvas></div>
+      <div class="view"><div class="cap"><b>Groove ring</b><i id="cap-ring">onset phase against detected pulse</i></div><canvas id="ring"></canvas></div>
+      <div id="metrics"></div>
+    </div>
+    <div class="view" style="border-bottom:0"><div class="cap"><b>Score</b><i>last 20 s · continuous pitch</i></div><canvas id="roll"></canvas></div>
+  </main>
+</div>
+<script>
+"use strict";
+const COLORS = ["#5aa9f5", "#f2b34a", "#6fd08c", "#ef6f6c", "#b58df1", "#4fd1c5", "#f58fc0", "#c9d15a"];
+const F_REF = 65.406, K = 8, RHO = 0.75, ROLL_SPAN = 20, LATENCY = 0.12;
+const $ = (id) => document.getElementById(id);
+
+const SLIDERS = {
+  "s-phys": [["alpha", "α", "overtone stretch f₀·kᵅ", 0.85, 1.25, 0.005]],
+  "s-coup": [
+    ["lambda_c", "λc", "consonance", 0, 10, 0.1],
+    ["lambda_n", "λn", "niche", 0, 10, 0.1],
+    ["lambda_s", "λs", "curiosity", 0, 10, 0.1],
+    ["eta_sync", "ηsync", "− stabs · hocket +", -0.5, 1, 0.05],
+    ["t_choice", "T", "choice temperature", 0.05, 3, 0.05],
+  ],
+  "s-cur": [
+    ["s_star", "S*", "target surprisal (bits)", 0, 9, 0.1],
+    ["mu", "μ", "ensemble ← → self", 0, 1, 0.05],
+  ],
+  "s-ens": [["n_agents", "N", "agents (restarts)", 2, 8, 1]],
+};
+
+let cfg = {}, ws = null, paused = false;
+let audio = null, master = null, panners = [], timeOffset = null;
+let notes = [];           // {t, l, d, a, agent}
+let simClock = 0, clockAt = performance.now();
+let metrics = {};
+
+// ---------- controls ----------
+function buildSliders() {
+  for (const [host, defs] of Object.entries(SLIDERS)) {
+    for (const [key, sym, hint, lo, hi, step] of defs) {
+      const div = document.createElement("div");
+      div.className = "slider";
+      div.innerHTML = `<label for="in-${key}">${sym}<span>${hint}</span></label><output id="out-${key}"></output>
+        <input id="in-${key}" type="range" min="${lo}" max="${hi}" step="${step}">`;
+      $(host).appendChild(div);
+      const input = div.querySelector("input");
+      input.addEventListener("input", () => {
+        const v = parseFloat(input.value);
+        $(`out-${key}`).textContent = fmt(v, step);
+        if (key === "n_agents") return;
+        cfg[key] = v;
+        send({ type: "set", params: { [key]: v } });
+        if (key === "alpha") markTimbre();
+      });
+      if (key === "n_agents") input.addEventListener("change", () =>
+        send({ type: "reset", params: { n_agents: parseInt(input.value), seed: newSeed() } }));
+    }
+  }
+}
+const fmt = (v, step) => step >= 1 ? String(v) : v.toFixed(step < 0.01 ? 3 : 2);
+const newSeed = () => Math.floor(Math.random() * 1e9);
+function syncControls() {
+  for (const defs of Object.values(SLIDERS)) for (const [key, , , , , step] of defs) {
+    if (!(key in cfg)) continue;
+    $(`in-${key}`).value = cfg[key];
+    $(`out-${key}`).textContent = fmt(cfg[key], step);
+  }
+  $("curiosity").value = cfg.curiosity;
+  markTimbre();
+  $("legend").innerHTML = Array.from({ length: cfg.n_agents }, (_, i) =>
+    `<span style="--c:${COLORS[i]}">agent ${i}</span>`).join("");
+}
+function markTimbre() {
+  $("harm").classList.toggle("on", Math.abs(cfg.alpha - 1.0) < 1e-6);
+  $("bell").classList.toggle("on", Math.abs(cfg.alpha - 1.08) < 1e-6);
+  $("cap-circle").textContent = Math.abs(cfg.alpha - 1) < 1e-6
+    ? "one turn = one octave (2:1) · radius = register"
+    : `one turn = stretched octave (2^${cfg.alpha.toFixed(3)}:1) · radius = register`;
+}
+function setAlpha(a) { cfg.alpha = a; send({ type: "set", params: { alpha: a } }); syncControls(); }
+
+// ---------- websocket ----------
+function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
+function connect() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onopen = () => { $("status").textContent = "connected"; };
+  ws.onclose = () => { $("status").textContent = "disconnected — retrying"; setTimeout(connect, 1500); };
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === "reset") {
+      cfg = msg.config; notes = []; panners = []; timeOffset = null; metrics = {}; simClock = 0; clockAt = performance.now();
+      syncControls(); drawMetrics();
+    } else if (msg.type === "events") {
+      simClock = msg.clock; clockAt = performance.now();
+      for (const e of msg.events) { notes.push(e); play(e, msg.alpha); }
+      const cut = simClock - 60;
+      if (notes.length > 4000 || (notes.length && notes[0].t < cut - 30)) notes = notes.filter(n => n.t >= cut);
+    } else if (msg.type === "metrics") { metrics = msg; drawMetrics(); }
+  };
+}
+const nowSim = () => simClock + (paused ? 0 : (performance.now() - clockAt) / 1000);
+
+// ---------- audio: the same additive model the agents optimise against ----------
+function startAudio() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = audio.createDynamicsCompressor();
+    master = audio.createGain(); master.gain.value = 0.22;
+    master.connect(comp); comp.connect(audio.destination);
+  }
+  audio.resume(); timeOffset = null;
+  $("start").textContent = "♪ Audio on"; $("start").classList.remove("on");
+}
+function panner(agent) {
+  if (!panners[agent]) {
+    const p = audio.createStereoPanner();
+    const n = Math.max(cfg.n_agents || 4, 2);
+    p.pan.value = -0.8 + 1.6 * agent / (n - 1);
+    p.connect(master); panners[agent] = p;
+  }
+  return panners[agent];
+}
+function play(e, alpha) {
+  if (!audio || audio.state !== "running") return;
+  // map simulated time to the audio clock; re-anchor if we drift or stall
+  const ideal = audio.currentTime + LATENCY - simClock;
+  if (timeOffset === null || Math.abs(timeOffset - ideal) > 0.5) timeOffset = ideal;
+  const t0 = Math.max(e.t + timeOffset, audio.currentTime + 0.005);
+  const f0 = F_REF * Math.pow(2, e.l), out = panner(e.agent);
+  for (let k = 1; k <= K; k++) {
+    const f = f0 * Math.pow(k, alpha);
+    if (f > 0.45 * audio.sampleRate) break;
+    const tau = e.d / Math.sqrt(k), amp = e.a * Math.pow(RHO, k - 1);
+    const osc = audio.createOscillator(), g = audio.createGain();
+    osc.frequency.value = f;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
+    g.gain.setTargetAtTime(0, t0 + 0.004, tau);
+    osc.connect(g); g.connect(out);
+    osc.start(t0); osc.stop(t0 + 0.004 + 7 * tau);
+  }
+}
+
+// ---------- drawing ----------
+function fit(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) {
+    c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+  }
+  const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  g.clearRect(0, 0, r.width, r.height);
+  return [g, r.width, r.height];
+}
+function drawCircle(now) {
+  const [g, w, h] = fit($("circle"));
+  const cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 40) / 2 - 14, r0 = R * 0.28;
+  const period = cfg.alpha || 1;   // fold by the timbre's own (pseudo-)octave
+  g.strokeStyle = "#272d38"; g.lineWidth = 1;
+  for (const rr of [r0, (r0 + R) / 2, R]) { g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
+  // accumulated density: where the ensemble's pitch classes have condensed
+  const B = 240, dens = new Float32Array(B);
+  for (const n of notes) {
+    const age = now - n.t; if (age < 0 || age > 45) continue;
+    const x = ((n.l / period) % 1 + 1) % 1, wgt = Math.exp(-age / 20);
+    const b = x * B, i = Math.floor(b);
+    dens[i % B] += wgt * (1 - (b - i)); dens[(i + 1) % B] += wgt * (b - i);
+  }
+  let mx = 1e-6; for (const v of dens) mx = Math.max(mx, v);
+  g.beginPath();
+  for (let i = 0; i <= B; i++) {
+    const a = 2 * Math.PI * i / B - Math.PI / 2, rr = R + 4 + 22 * dens[i % B] / mx;
+    g.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a));
+  }
+  g.strokeStyle = "#f2b34a"; g.lineWidth = 1.5; g.stroke();
+  for (const n of notes) {
+    const age = now - n.t; if (age < 0 || age > 12) continue;
+    const a = 2 * Math.PI * (n.l / period) - Math.PI / 2, rr = r0 + (R - r0) * n.l / 4;
+    const fresh = Math.exp(-age / Math.max(n.d, 0.2));
+    g.globalAlpha = 0.15 + 0.85 * Math.exp(-age / 4);
+    g.fillStyle = COLORS[n.agent % 8];
+    g.beginPath(); g.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), 2.5 + 7 * n.a * fresh, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+}
+function drawRing(now) {
+  const [g, w, h] = fit($("ring"));
+  const cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 40) / 2 - 14;
+  const T0 = metrics.pulse_T0;
+  const N = cfg.n_agents || 4;
+  g.strokeStyle = "#272d38"; g.lineWidth = 1;
+  for (let i = 0; i < N; i++) { g.beginPath(); g.arc(cx, cy, R * (0.35 + 0.65 * (i + 1) / N), 0, 7); g.stroke(); }
+  if (!T0) { g.fillStyle = "#8b94a5"; g.textAlign = "center"; g.fillText("listening for a pulse…", cx, cy); return; }
+  const bar = T0 * 4;   // show four detected pulses per revolution
+  for (let q = 0; q < 4; q++) {
+    const a = Math.PI / 2 * q - Math.PI / 2;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.stroke();
+  }
+  for (const n of notes) {
+    const age = now - n.t; if (age < 0 || age > 16) continue;
+    const a = 2 * Math.PI * (n.t / bar) - Math.PI / 2, rr = R * (0.35 + 0.65 * (n.agent + 1) / N);
+    g.globalAlpha = 0.12 + 0.88 * Math.exp(-age / 5);
+    g.fillStyle = COLORS[n.agent % 8];
+    g.beginPath(); g.arc(cx + rr * Math.cos(a), cy + rr * Math.sin(a), 2 + 5 * n.a, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  const a = 2 * Math.PI * (now / bar) - Math.PI / 2;
+  g.strokeStyle = "#e7eaf0"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.stroke();
+  $("cap-ring").textContent = `one turn = 4 × detected pulse (${(T0 * 1000).toFixed(0)} ms)`;
+}
+function drawRoll(now) {
+  const [g, w, h] = fit($("roll"));
+  const top = 34, bot = h - 8, x = (t) => w - 30 - (now - t) / ROLL_SPAN * (w - 30), y = (l) => bot - (l / 4) * (bot - top);
+  g.strokeStyle = "#1c212a"; g.fillStyle = "#566074"; g.font = "10px ui-monospace, Menlo, monospace"; g.textAlign = "left";
+  for (let o = 0; o <= 4; o++) {
+    g.beginPath(); g.moveTo(0, y(o)); g.lineTo(w, y(o)); g.stroke();
+    g.fillText(`${Math.round(F_REF * 2 ** o)} Hz`, w - 46, y(o) - 3);
+  }
+  for (const n of notes) {
+    if (n.t > now || now - n.t > ROLL_SPAN + 2) continue;
+    g.fillStyle = COLORS[n.agent % 8]; g.globalAlpha = 0.35 + 0.65 * n.a;
+    const len = Math.max(3, n.d * 1.5 / ROLL_SPAN * (w - 30));
+    g.fillRect(x(n.t), y(n.l) - 2, len, 4);
+  }
+  g.globalAlpha = 1;
+}
+function drawMetrics() {
+  const m = metrics, f = (v, d = 2) => v == null ? "—" : v.toFixed(d);
+  const rows = [
+    ["Scale entropy H", f(m.h_pitch), "bits · 10.2 = no scale, lower = crystallised"],
+    ["Interval lock", m.lock == null ? "—" : (100 * m.lock).toFixed(0) + "%", "sounding intervals on this timbre's minima · chance ≈ 12%"],
+    ["Stratification F", m.strat_F == null ? "—" : m.strat_F > 9999 ? m.strat_F.toExponential(1) : f(m.strat_F, 1), "between / within voice pitch variance"],
+    ["Motif adoption", m.adoption == null ? "—" : (100 * m.adoption).toFixed(0) + "%", "figures echoed by another voice within 8 s"],
+    ["Pulse coherence", `${f(m.pulse_R)} <span style="font-size:11px;color:#8b94a5">vs ${f(m.pulse_null)} random</span>`, "phase-locking to the best common pulse"],
+    ["Mean surprisal", f(m.surprisal), `bits · target S* = ${f(cfg.s_star, 1)}`],
+  ];
+  $("metrics").innerHTML = `<h2>Emergence · last 30 s</h2>` + rows.map(([k, v, hint]) =>
+    `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${hint}</div></div>`).join("");
+}
+function frame() {
+  const now = nowSim() - 0.3 + LATENCY;   // events arrive ~0.3 s early; draw them as they sound
+  drawCircle(now); drawRing(now); drawRoll(now);
+  requestAnimationFrame(frame);
+}
+
+// ---------- wiring ----------
+buildSliders();
+fetch("/api/presets").then(r => r.json()).then(({ presets }) => {
+  $("preset").innerHTML = `<option value="">choose…</option>` +
+    Object.keys(presets).map(p => `<option>${p}</option>`).join("");
+});
+$("preset").addEventListener("change", (e) => {
+  if (e.target.value) send({ type: "reset", preset: e.target.value, params: { seed: newSeed() } });
+});
+$("curiosity").addEventListener("change", (e) => { cfg.curiosity = e.target.value; send({ type: "set", params: { curiosity: e.target.value } }); });
+$("start").addEventListener("click", startAudio);
+$("pause").addEventListener("click", () => {
+  const t = nowSim(); paused = !paused; simClock = t; clockAt = performance.now();
+  $("pause").textContent = paused ? "Resume" : "Pause"; $("pause").classList.toggle("on", paused);
+  send({ type: "pause", paused });
+});
+$("reset").addEventListener("click", () => { panners = []; send({ type: "reset", params: { seed: newSeed() } }); });
+$("harm").addEventListener("click", () => setAlpha(1.0));
+$("bell").addEventListener("click", () => setAlpha(1.08));
+connect(); drawMetrics(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
