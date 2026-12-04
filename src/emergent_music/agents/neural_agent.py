@@ -119,7 +119,6 @@ class _TwoLayerGRU:
         dWx = x.T @ dgx
         dWh = h_prev.T @ dgh
         db = dgx.sum(axis=0)
-        dx = dgx @ Wh.shape[0] if False else None  # computed below with Wx
         dh_prev = dh * z + dgh @ Wh.T
         return dgx, dWx, dWh, db, dh_prev
 
@@ -262,6 +261,7 @@ class NeuralAgent:
         lr: float = 0.02,
         replay_size: int = 128,
         batch_size: int = 6,
+        hidden_log_max: int = 20_000,
         seed: int = 0,
     ):
         self.idx = idx
@@ -284,7 +284,8 @@ class NeuralAgent:
         # Episode-local replay ring buffer of (seq_x, seq_target_tok, is_self)
         self._replay: deque = deque(maxlen=replay_size)
         # Logged hidden representations for PCA topology probing
-        self.hidden_log: list[tuple[np.ndarray, float, float, int]] = []
+        # (bounded: keeps the most recent states so long live sessions don't grow without limit)
+        self.hidden_log: deque[tuple[np.ndarray, float, float, int]] = deque(maxlen=hidden_log_max)
         self._p: np.ndarray | None = None
 
     def _ctx_array(self, voice: int, as_self: bool) -> np.ndarray:
@@ -376,7 +377,8 @@ class NeuralAgent:
             return wundt(s_p, (1.0 - r) * self.s_star, self.sigma_s, self.wundt_clip) + wundt(
                 s_r, r * self.s_star, self.sigma_s, self.wundt_clip
             )
-        # Joint Wundt (also graceful fallback if mode="cp" is selected on neural agents)
+        # Joint Wundt. Compression progress ("cp") is not implemented for neural agents;
+        # make_agent and the lab reject it, so this branch is only reached with mode="wundt".
         return wundt(self.surprisal(dl, dr), self.s_star, self.sigma_s, clip_sigmas=self.wundt_clip)
 
     def propose(self, n: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:

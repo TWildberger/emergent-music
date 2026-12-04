@@ -51,7 +51,7 @@ def test_pure_consonance_locks_to_octaves_and_fifths(consonance, noise):
     h_noise = _med(noise, lambda t, l, ag: pitch_entropy(l))
     assert h_cons < h_noise - 1.5
     lock = _med(consonance, lambda t, l, ag: interval_lock(t, l, agent=ag))
-    # chance is 0.125; nobody told the agents what a fifth is
+    # chance is ~0.167 (4 targets x 50 cents / 1200); nobody told the agents what a fifth is
     assert lock > 0.6
 
 

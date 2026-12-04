@@ -105,6 +105,8 @@ class Session:
         kind = msg.get("type")
         if kind == "set":
             for k, v in _clean(msg.get("params"), allow_reset=False).items():
+                if k == "curiosity" and v == "cp" and self.sim.cfg.agent_kind == "neural":
+                    continue  # compression progress exists only for Markov agents
                 setattr(self.sim.cfg, k, v)
         elif kind == "reset":
             base = self.sim.cfg.to_dict()
@@ -113,6 +115,8 @@ class Session:
                 base = {**SimConfig().to_dict(), **keep, **PRESETS[msg["preset"]]}
             base.update(_clean(msg.get("params"), allow_reset=True))
             base["duration"] = math.inf
+            if base.get("agent_kind") == "neural" and base.get("curiosity") == "cp":
+                base["curiosity"] = "split"
             self.new(SimConfig(**base))
             return {"type": "reset", "config": self._config()}
         elif kind == "pause":

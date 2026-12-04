@@ -160,6 +160,7 @@ function syncControls() {
   }
   $("curiosity").value = cfg.curiosity;
   if (cfg.agent_kind) $("agent_kind").value = cfg.agent_kind;
+  $("curiosity").querySelector('option[value="cp"]').disabled = cfg.agent_kind === "neural";
   markTimbre();
   $("legend").innerHTML = Array.from({ length: cfg.n_agents }, (_, i) =>
     `<span style="--c:${COLORS[i]}">agent ${i}</span>`).join("");
@@ -334,7 +335,7 @@ function drawMetrics() {
   const m = metrics, f = (v, d = 2) => v == null ? "—" : v.toFixed(d);
   const rows = [
     ["Scale entropy H", f(m.h_pitch), "bits · 10.2 = no scale, lower = crystallised"],
-    ["Interval lock", m.lock == null ? "—" : (100 * m.lock).toFixed(0) + "%", "sounding intervals on this timbre's minima · chance ≈ 12%"],
+    ["Interval lock", m.lock == null ? "—" : (100 * m.lock).toFixed(0) + "%", "sounding intervals on this timbre's minima · chance ≈ 17%"],
     ["Stratification F", m.strat_F == null ? "—" : m.strat_F > 9999 ? m.strat_F.toExponential(1) : f(m.strat_F, 1), "between / within voice pitch variance"],
     ["Motif adoption", m.adoption == null ? "—" : (100 * m.adoption).toFixed(0) + "%", "figures echoed by another voice within 8 s"],
     ["Pulse coherence", `${f(m.pulse_R)} <span style="font-size:11px;color:#8b94a5">vs ${f(m.pulse_null)} random</span>`, "phase-locking to the best common pulse"],

@@ -63,7 +63,7 @@ class SimConfig:
     s_star: float = 3.0
     sigma_s: float = 1.2
     mu: float = 0.5
-    context_len: int = 4
+    context_len: int | None = None  # None = agent default (markov 4, neural 8)
     wundt_clip: float = 1.5  # saturate the Wundt penalty beyond this many sigma_s
     # proposals
     n_cand: int = 64
@@ -104,14 +104,17 @@ def _reflect(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
 def make_agent(i: int, cfg: SimConfig, rng: np.random.Generator):
     if cfg.agent_kind == "markov":
         return MarkovAgent(
-            i, cfg.n_agents, context_len=cfg.context_len, mu=cfg.mu,
+            i, cfg.n_agents, context_len=cfg.context_len or 4, mu=cfg.mu,
             s_star=cfg.s_star, sigma_s=cfg.sigma_s, mode=cfg.curiosity,
         )
     if cfg.agent_kind == "neural":
         from ..agents.neural_agent import NeuralAgent
 
+        if cfg.curiosity == "cp":
+            raise ValueError('curiosity="cp" is only implemented for agent_kind="markov"')
         return NeuralAgent(
-            i, cfg.n_agents, s_star=cfg.s_star, sigma_s=cfg.sigma_s,
+            i, cfg.n_agents, context_len=cfg.context_len or 8, mu=cfg.mu,
+            s_star=cfg.s_star, sigma_s=cfg.sigma_s, mode=cfg.curiosity,
             seed=int(rng.integers(2**31)),
         )
     raise ValueError(f"unknown agent_kind {cfg.agent_kind!r}")
