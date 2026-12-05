@@ -9,10 +9,22 @@ import time
 import numpy as np
 import pytest
 
+from emergent_music.acoustics.niche import self_habituation, spectral_crowding
+from emergent_music.acoustics.roughness import F_REF
 from emergent_music.metrics.emergence import (
-    interval_histogram, interval_lock, motif_adoption, pitch_entropy, stratification_f, summarize,
+    interval_histogram,
+    interval_lock,
+    motif_adoption,
+    motif_adoption_surrogate,
+    pitch_entropy,
+    pulse_coherence,
+    stratification_f,
+    summarize,
+    tonal_drift_and_return,
 )
+from emergent_music.presets import PRESETS
 from emergent_music.simulation.engine import SimConfig, Simulation, simulate
+from emergent_music.simulation.sweep import run_point
 
 SEEDS = range(5)
 BURN = 20.0
@@ -116,8 +128,72 @@ def test_runs_are_reproducible():
 def test_summary_has_all_metrics():
     r = simulate(seed=0, duration=30.0)
     s = summarize(r.t, r.l, r.agent)
-    for key in ("h_pitch", "h_ioi", "pulse_R", "te_max", "motif_adoption", "strat_F", "scale"):
+    for key in (
+        "h_pitch",
+        "h_ioi",
+        "pulse_R",
+        "pulse_excess",
+        "te_max",
+        "motif_adoption",
+        "motif_adoption_null",
+        "motif_adoption_excess",
+        "strat_F",
+        "tonal_drift",
+        "phrase_return",
+        "scale",
+    ):
         assert key in s
+    row = run_point({"seed": 0, "duration": 20.0})
+    for key in ("pulse_excess", "motif_adoption_null", "motif_adoption_excess", "tonal_drift", "phrase_return"):
+        assert key in row and np.isfinite(row[key])
+
+
+def test_groove_and_hocket_develop_positive_pulse_excess():
+    """Shared echoic pulse entrainment yields positive pulse_R - pulse_R_null."""
+    for preset_name in ("balanced", "hocket", "stabs", "melodic"):
+        excess = []
+        for seed in range(3):
+            r = simulate(seed=seed, duration=60.0, **PRESETS[preset_name])
+            m = r.t >= BURN
+            R, _, R_null = pulse_coherence(r.t[m])
+            excess.append(R - R_null)
+        assert float(np.median(excess)) > 0.04, (preset_name, excess)
+
+
+def test_surrogate_motif_adoption_and_tonal_return(noise):
+    """Random leaps in cacophony must not produce spurious motif_adoption_excess,
+    while true cross-voice echoing and A-B-A' tonal return score positively."""
+    noise_excess = _med(noise, lambda t, l, ag: motif_adoption_surrogate(t, l, ag)[2])
+    assert abs(noise_excess) < 0.08
+
+    # Synthetic cross-voice echo vs clipped +-2.0-octave leaps
+    t_clip = np.linspace(0.0, 4.0, 12)
+    l_clip = np.array([0.0, 3.0, 0.0, 3.0, 0.0, 3.0, 0.1, 3.1, 0.1, 3.1, 0.1, 3.1])
+    ag_clip = np.array([0] * 6 + [1] * 6)
+    assert motif_adoption(t_clip, l_clip, ag_clip, skip_clipped=True)[0] == 0.0
+    assert motif_adoption(t_clip, l_clip, ag_clip, skip_clipped=False)[0] == 1.0
+
+    # Synthetic A-B-A' tonal trajectory: early ~ 1.0, middle ~ 1.5, late ~ 1.0
+    t_aba = np.linspace(0.0, 30.0, 90)
+    l_aba = np.concatenate([np.full(30, 1.0), np.full(30, 1.45), np.full(30, 1.0)])
+    drift, ret = tonal_drift_and_return(t_aba, l_aba)
+    assert drift > 0.5 and ret > 0.5
+
+
+def test_overtone_crowding_and_self_habituation_physics():
+    """Upper-partial crowding shifts with stretched alpha, and self-habituation decays with tau_hab."""
+    cand = np.array([2.0, 2.08])
+    win_l = np.array([1.0])
+    win_t = np.array([0.0])
+    c_harm = spectral_crowding(cand, 0.1, win_l, win_t, 1.5, 0.5, F_REF, alpha=1.0, K_crowd=4)
+    c_stretch = spectral_crowding(cand, 0.1, win_l, win_t, 1.5, 0.5, F_REF, alpha=1.08, K_crowd=4)
+    assert c_harm[0] > c_harm[1]
+    assert c_stretch[1] > c_stretch[0]
+
+    h_recent = self_habituation(np.array([2.0, 2.5]), 1.0, np.array([2.0, 2.0]), np.array([0.5, 0.9]), 6.0, 0.15, F_REF)
+    h_decayed = self_habituation(np.array([2.0, 2.5]), 30.0, np.array([2.0, 2.0]), np.array([0.5, 0.9]), 6.0, 0.15, F_REF)
+    assert h_recent[0] > h_recent[1] + 0.3
+    assert h_decayed[0] < h_recent[0] * 0.1
 
 
 def test_speed_budget():

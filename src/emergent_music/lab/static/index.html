@@ -12,21 +12,31 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     font: 13px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
-  #app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+  #app { display: grid; grid-template-columns: 310px 1fr; height: 100vh; }
   aside { background: var(--panel); border-right: 1px solid var(--line); padding: 16px;
     overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
   h1 { font-size: 15px; margin: 0; letter-spacing: .02em; }
   h1 small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-top: 2px; }
   h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
     margin: 0 0 6px; font-weight: 600; }
-  button, select { background: #1f2530; color: var(--ink); border: 1px solid var(--line);
-    border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  button, select, input[type="text"] { background: #1f2530; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 10px; font: inherit; }
+  button, select { cursor: pointer; }
   button:hover, select:hover { border-color: #4a5466; }
   button.on { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #start { width: 100%; padding: 10px; font-size: 14px; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   .row > * { flex: 1; }
+  .patchbay { background: #12161d; border: 1px solid var(--line); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 7px; }
+  .patch-form { display: flex; gap: 5px; }
+  .patch-form input[type="text"] { flex: 1; min-width: 0; font-size: 12px; padding: 5px 8px; }
+  .patch-form button { padding: 5px 9px; font-size: 12px; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 10.5px; padding: 3px 7px; border-radius: 999px; background: #1c222d; color: var(--dim); border: 1px solid var(--line); }
+  .chip:hover { color: var(--ink); border-color: var(--accent); }
+  #dir-out { font-size: 11px; color: var(--dim); line-height: 1.35; display: none; border-top: 1px solid var(--line); padding-top: 6px; }
+  #dir-out code { font-family: var(--mono); color: var(--accent); font-size: 10.5px; }
   .slider { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: baseline; margin-bottom: 8px; }
   .slider label { color: var(--ink); }
   .slider label span { color: var(--dim); font-size: 11px; margin-left: 4px; }
@@ -58,6 +68,19 @@
     <div class="row">
       <button id="pause">Pause</button>
       <button id="reset">New ensemble</button>
+    </div>
+    <div class="patchbay">
+      <h2>Physics Patchbay (ScaleDown CDM)</h2>
+      <form id="dir-form" class="patch-form">
+        <input id="dir-in" type="text" placeholder="e.g. Morph to Javanese bell over 10s…" autocomplete="off">
+        <button type="submit">Steer</button>
+      </form>
+      <div class="chips">
+        <button type="button" class="chip" data-prompt="Morph to Javanese bell over 10s">Javanese bell 10s</button>
+        <button type="button" class="chip" data-prompt="Shift into tight interlocking hocket">Tight hocket</button>
+        <button type="button" class="chip" data-prompt="Gradually morph into imitative polyphony over 8s">Polyphony 8s</button>
+      </div>
+      <div id="dir-out"></div>
     </div>
     <div>
       <h2>Preset</h2>
@@ -165,13 +188,31 @@ function syncControls() {
     `<span style="--c:${COLORS[i]}">agent ${i}</span>`).join("");
 }
 function markTimbre() {
-  $("harm").classList.toggle("on", Math.abs(cfg.alpha - 1.0) < 1e-6);
-  $("bell").classList.toggle("on", Math.abs(cfg.alpha - 1.08) < 1e-6);
-  $("cap-circle").textContent = Math.abs(cfg.alpha - 1) < 1e-6
+  $("harm").classList.toggle("on", Math.abs(cfg.alpha - 1.0) < 1e-3);
+  $("bell").classList.toggle("on", Math.abs(cfg.alpha - 1.08) < 1e-3);
+  $("cap-circle").textContent = Math.abs(cfg.alpha - 1) < 1e-3
     ? "one turn = one octave (2:1) · radius = register"
     : `one turn = stretched octave (2^${cfg.alpha.toFixed(3)}:1) · radius = register`;
 }
 function setAlpha(a) { cfg.alpha = a; send({ type: "set", params: { alpha: a } }); syncControls(); }
+
+function renderDirective(d) {
+  const box = $("dir-out");
+  const tags = [];
+  for (const [k, v] of Object.entries(d.immediate || {})) tags.push(`<code>${k}=${typeof v === "number" ? v.toFixed(2) : v}</code>`);
+  for (const r of (d.ramps || [])) tags.push(`<code>${r.param}→${r.target.toFixed(2)} (${r.duration_s}s)</code>`);
+  if (d.reset) for (const [k, v] of Object.entries(d.reset)) tags.push(`<code>reset:${k}=${v}</code>`);
+  box.style.display = "block";
+  box.innerHTML = (tags.length ? `<div style="margin-bottom:4px">${tags.join(" · ")}</div>` : "") +
+    `<div>${(d.rationale || "").replace(/</g, "&lt;")}</div>`;
+}
+function submitPatchbay(promptText) {
+  const p = (promptText || "").trim();
+  if (!p) return;
+  $("dir-out").style.display = "block";
+  $("dir-out").textContent = "translating physics directive…";
+  send({ type: "direct", prompt: p });
+}
 
 // ---------- websocket ----------
 function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
@@ -184,6 +225,12 @@ function connect() {
     if (msg.type === "reset") {
       cfg = msg.config; notes = []; panners = []; voiceNodes = []; timeOffset = null; metrics = {}; simClock = 0; clockAt = performance.now();
       syncControls(); drawMetrics();
+    } else if (msg.type === "config_sync") {
+      cfg = { ...cfg, ...msg.config };
+      syncControls();
+    } else if (msg.type === "director") {
+      if (msg.config) { cfg = { ...cfg, ...msg.config }; syncControls(); }
+      if (msg.directive) renderDirective(msg.directive);
     } else if (msg.type === "events") {
       simClock = msg.clock; clockAt = performance.now();
       for (const e of msg.events) { notes.push(e); play(e, msg.alpha); }
@@ -363,6 +410,16 @@ $("agent_kind").addEventListener("change", (e) => {
   panners = []; voiceNodes = [];
   send({ type: "reset", params: { agent_kind: e.target.value, seed: newSeed() } });
 });
+$("dir-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  submitPatchbay($("dir-in").value);
+});
+for (const btn of document.querySelectorAll(".chip")) {
+  btn.addEventListener("click", () => {
+    $("dir-in").value = btn.dataset.prompt;
+    submitPatchbay(btn.dataset.prompt);
+  });
+}
 $("start").addEventListener("click", startAudio);
 $("pause").addEventListener("click", () => {
   const t = nowSim(); paused = !paused; simClock = t; clockAt = performance.now();

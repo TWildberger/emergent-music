@@ -50,16 +50,24 @@ def detokenize(token):
     )
 
 
-def wundt(surprisal, s_star: float, sigma_s: float, clip_sigmas: float | None = None):
+def wundt(
+    surprisal,
+    s_star: float,
+    sigma_s: float,
+    clip_sigmas: float | None = None,
+    boredom_weight: float = 1.0,
+):
     """Inverted-U hedonic value of surprisal (bits), peaking at ``s_star``.
 
     ``clip_sigmas`` saturates the penalty beyond that many ``sigma_s`` from the
-    target. Agents use it so that wildly improbable candidates (30+ bits) do
-    not inflate the term's spread and flatten the choice near the peak.
+    target. When ``boredom_weight > 1.0``, deep low-surprisal stasis (``z < -1.1``)
+    is penalised down to a deeper floor ``-clip_sigmas * boredom_weight`` than
+    novel intervals while preserving the reward plateau of multi-note motifs.
     """
     z = (np.asarray(surprisal) - s_star) / sigma_s
     if clip_sigmas is not None:
-        z = np.clip(z, -clip_sigmas, clip_sigmas)
+        lo = -clip_sigmas * max(1.0, boredom_weight)
+        z = np.clip(z, lo, clip_sigmas)
     return -0.5 * z * z
 
 

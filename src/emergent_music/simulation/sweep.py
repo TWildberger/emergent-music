@@ -21,6 +21,14 @@ def run_point(params: dict) -> dict:
     burn = cfg.duration / 3 if burn is None else burn
     s = summarize(r.t, r.l, r.agent, skip=burn, alpha=cfg.alpha)
     s.pop("scale", None)
+    for k in (
+        "pulse_excess",
+        "motif_adoption_null",
+        "motif_adoption_excess",
+        "tonal_drift",
+        "phrase_return",
+    ):
+        s.setdefault(k, float("nan"))
     m = r.t >= burn
     # lock measured against *this* timbre's minima and against harmonic ones
     s["lock_alpha"] = s.pop("interval_lock", float("nan"))

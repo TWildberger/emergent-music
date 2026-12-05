@@ -132,3 +132,17 @@ def test_drone_becomes_boring_and_unseen_stays_bounded():
     assert s_same < 0.2
     assert s_jitter > 5.0
     assert 6.0 < s_leap < 20.0
+
+
+def test_asymmetric_boredom_weight_breaks_stasis_tie():
+    """With boredom_weight > 1, 0-bit repetition is penalised strictly deeper than novel leaps."""
+    w_low = float(wundt(0.0, 3.0, 1.2, clip_sigmas=1.5, boredom_weight=1.6))
+    w_high = float(wundt(10.0, 3.0, 1.2, clip_sigmas=1.5, boredom_weight=1.6))
+    assert w_low < w_high - 1.0
+
+    a = MarkovAgent(0, 1, s_star=3.0, sigma_s=1.2, mode="wundt", boredom_weight=1.6)
+    for _ in range(150):
+        a.observe(0, 0.0, 0.0)
+    a.begin_turn()
+    c = a.curiosity(np.array([0.0, 7 / 12]), np.array([0.0, 0.0]))
+    assert c[1] > c[0] + 0.8

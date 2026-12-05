@@ -10,7 +10,7 @@ from collections import Counter
 
 import numpy as np
 
-from ..agents.base import pitch_bin
+from ..agents.base import N_PITCH, pitch_bin
 
 # ---------------------------------------------------------------------------
 # 1. Scale crystallisation
@@ -19,15 +19,20 @@ from ..agents.base import pitch_bin
 def pitch_class_density(
     l, sigma_cents: float = 15.0, n_bins: int = 1200, alpha: float = 1.0
 ) -> np.ndarray:
-    """Circular Gaussian KDE over (pseudo-)octave-folded pitch; sums to 1 over ``n_bins``."""
+    """Circular Gaussian KDE over (pseudo-)octave-folded pitch; sums to 1 over ``n_bins``.
+
+    Bandwidth scales as ``sigma_cents * alpha`` so ``pitch_entropy`` has identical
+    angular resolution across stretched and compressed pseudo-octaves ``alpha != 1``.
+    """
     l = np.asarray(l, dtype=float)
     period_cents = 1200.0 * alpha
+    eff_sigma = sigma_cents * alpha
     hist = np.bincount((np.mod(l / alpha, 1.0) * n_bins).astype(int) % n_bins, minlength=n_bins).astype(float)
     if hist.sum() == 0:
         return np.full(n_bins, 1.0 / n_bins)
     k = np.arange(n_bins)
     dist = np.minimum(k, n_bins - k) * (period_cents / n_bins)
-    kern = np.exp(-0.5 * (dist / sigma_cents) ** 2)
+    kern = np.exp(-0.5 * (dist / eff_sigma) ** 2)
     dens = np.fft.irfft(np.fft.rfft(hist) * np.fft.rfft(kern), n_bins)
     dens = np.clip(dens, 0.0, None)
     return dens / dens.sum()
@@ -56,6 +61,7 @@ def scale_degrees(
     """
     dens = pitch_class_density(l, sigma_cents, alpha=alpha)
     period_cents = 1200.0 * alpha
+    eff_sigma = sigma_cents * alpha
     n = len(dens)
     peaks = np.where((dens > np.roll(dens, 1)) & (dens >= np.roll(dens, -1)))[0]
     peaks = peaks[np.argsort(dens[peaks])[::-1]]
@@ -65,7 +71,7 @@ def scale_degrees(
             chosen.append(int(p))
         if len(chosen) == k:
             break
-    half = int(round(2 * sigma_cents * n / period_cents))
+    half = int(round(2 * eff_sigma * n / period_cents))
     out = []
     for p in chosen:
         idx = np.arange(p - half, p + half + 1) % n
@@ -243,35 +249,28 @@ def transfer_entropy_matrix(t, l, agent, n_surrogates: int = 30, seed: int = 0) 
 # 4. Cross-agent motif adoption
 
 
-def motif_adoption(
-    t,
-    l,
-    agent,
-    window: float = 8.0,
-    order: int = 3,
-    skip_static: bool = True,
-    min_step_bins: int = 2,
-):
-    """Fraction of ``order``-interval contours first introduced by one voice
-    that another voice echoes within ``window`` seconds.
-
-    Returns ``(rate, n_introduced)``. With ``skip_static`` contours made solely
-    of sub-semitone micro-jitter (``|step| < min_step_bins``) do not count as motifs.
-    """
-    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
-    occ = []  # (completion time, voice, contour)
-    for i, idx in _per_voice(t, agent):
-        bins = pitch_bin(np.diff(l[idx]))
-        tt = t[idx]
+def _score_voice_contours(
+    voice_bins: list[tuple[int, np.ndarray, np.ndarray]],
+    window: float,
+    order: int,
+    skip_static: bool,
+    min_step_bins: int,
+    skip_clipped: bool,
+) -> tuple[float, int]:
+    occ = []
+    for i, tt, bins in voice_bins:
         for k in range(len(bins) - order + 1):
-            occ.append((tt[k + order], i, tuple(int(b) for b in bins[k:k + order])))
+            occ.append((float(tt[k + order]), i, tuple(int(b) for b in bins[k : k + order])))
     occ.sort()
     zero_bin = int(pitch_bin(0.0))
+    hi_clip = N_PITCH - 1
     introduced: set = set()
     last_time: dict[tuple, dict[int, float]] = {}
     echoed: set = set()
     for tc, v, c in occ:
         if skip_static and max(abs(b - zero_bin) for b in c) < min_step_bins:
+            continue
+        if skip_clipped and any(b == 0 or b == hi_clip for b in c):
             continue
         introduced.add(c)
         prev = last_time.setdefault(c, {})
@@ -283,8 +282,75 @@ def motif_adoption(
     return len(echoed) / len(introduced), len(introduced)
 
 
+def motif_adoption(
+    t,
+    l,
+    agent,
+    window: float = 8.0,
+    order: int = 3,
+    skip_static: bool = True,
+    min_step_bins: int = 2,
+    skip_clipped: bool = True,
+):
+    """Fraction of ``order``-interval contours first introduced by one voice
+    that another voice echoes within ``window`` seconds.
+
+    Returns ``(rate, n_introduced)``. With ``skip_static`` contours made solely
+    of sub-semitone micro-jitter (``|step| < min_step_bins``) do not count as
+    motifs; with ``skip_clipped`` contours hitting +-2-octave saturation bins
+    (``0`` or ``N_PITCH - 1``) are excluded to avoid random leap-clipping collisions.
+    """
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    voice_bins = [
+        (i, t[idx], pitch_bin(np.diff(l[idx])))
+        for i, idx in _per_voice(t, agent)
+        if len(idx) >= order + 1
+    ]
+    return _score_voice_contours(voice_bins, window, order, skip_static, min_step_bins, skip_clipped)
+
+
+def motif_adoption_surrogate(
+    t,
+    l,
+    agent,
+    window: float = 8.0,
+    order: int = 3,
+    n_surrogates: int = 12,
+    seed: int = 0,
+    skip_static: bool = True,
+    min_step_bins: int = 2,
+    skip_clipped: bool = True,
+) -> tuple[float, float, float]:
+    """Surrogate-corrected motif adoption ``(raw_rate, null_rate, excess_rate)``.
+
+    Permutes within-voice interval order independently for each voice while
+    preserving exact onset times and each voice's marginal step distribution.
+    """
+    t, l, agent = np.asarray(t), np.asarray(l), np.asarray(agent)
+    voice_bins = [
+        (i, t[idx], pitch_bin(np.diff(l[idx])))
+        for i, idx in _per_voice(t, agent)
+        if len(idx) >= order + 1
+    ]
+    raw_rate, _ = _score_voice_contours(
+        voice_bins, window, order, skip_static, min_step_bins, skip_clipped
+    )
+    if n_surrogates <= 0 or not voice_bins:
+        return float(raw_rate), 0.0, float(raw_rate)
+    rng = np.random.default_rng(seed)
+    nulls = []
+    for _ in range(n_surrogates):
+        shuf = [(i, tt, rng.permutation(bins)) for i, tt, bins in voice_bins]
+        r_null, _ = _score_voice_contours(
+            shuf, window, order, skip_static, min_step_bins, skip_clipped
+        )
+        nulls.append(r_null)
+    null_rate = float(np.mean(nulls))
+    return float(raw_rate), null_rate, float(raw_rate - null_rate)
+
+
 # ---------------------------------------------------------------------------
-# 5. Voice stratification
+# 5. Voice stratification & macro-level tonal trajectory
 
 
 def stratification_f(l, agent) -> float:
@@ -303,6 +369,48 @@ def stratification_f(l, agent) -> float:
     return float((ssb / (k - 1)) / (ssw / (n - k)))
 
 
+def tonal_drift_and_return(
+    t, l, alpha: float = 1.0, sigma_cents: float = 20.0
+) -> tuple[float, float]:
+    """Macro-harmonic motion and A-B-A' return across early/middle/late thirds.
+
+    Returns ``(tonal_drift, phrase_return)`` where ``tonal_drift = 1 - cos(early, mid)``
+    measures pitch-class density shift from the first to second third, and
+    ``phrase_return = cos(early, late) - cos(early, mid)`` measures recovery toward
+    the initial tonal distribution in the final third.
+    """
+    t, l = np.asarray(t, dtype=float), np.asarray(l, dtype=float)
+    if len(t) < 9:
+        return 0.0, 0.0
+    order = np.argsort(t)
+    t, l = t[order], l[order]
+    t0, t1 = float(t[0]), float(t[-1])
+    span = t1 - t0
+    if span <= 1e-9:
+        n3 = len(l) // 3
+        segs = [l[:n3], l[n3 : 2 * n3], l[2 * n3 :]]
+    else:
+        b1, b2 = t0 + span / 3.0, t0 + 2.0 * span / 3.0
+        segs = [l[t < b1], l[(t >= b1) & (t < b2)], l[t >= b2]]
+        if any(len(s) == 0 for s in segs):
+            n3 = len(l) // 3
+            segs = [l[:n3], l[n3 : 2 * n3], l[2 * n3 :]]
+
+    def _cos(a: np.ndarray, b: np.ndarray) -> float:
+        na = float(np.linalg.norm(a))
+        nb = float(np.linalg.norm(b))
+        if na <= 1e-15 or nb <= 1e-15:
+            return 0.0
+        return float(np.dot(a, b) / (na * nb))
+
+    p_early = pitch_class_density(segs[0], sigma_cents=sigma_cents, alpha=alpha)
+    p_mid = pitch_class_density(segs[1], sigma_cents=sigma_cents, alpha=alpha)
+    p_late = pitch_class_density(segs[2], sigma_cents=sigma_cents, alpha=alpha)
+    sim_em = _cos(p_early, p_mid)
+    sim_el = _cos(p_early, p_late)
+    return float(1.0 - sim_em), float(sim_el - sim_em)
+
+
 # ---------------------------------------------------------------------------
 # Summaries
 
@@ -317,6 +425,8 @@ def summarize(t, l, agent, skip: float = 0.0, alpha: float = 1.0) -> dict:
     R, T0, R_null = pulse_coherence(t)
     te = transfer_entropy_matrix(t, l, agent)
     rate, n_intro = motif_adoption(t, l, agent)
+    _, motif_null, motif_excess = motif_adoption_surrogate(t, l, agent)
+    t_drift, p_return = tonal_drift_and_return(t, l, alpha=alpha)
     within = np.concatenate([np.diff(l[idx]) for _, idx in _per_voice(t, agent)] or [np.zeros(0)])
     return {
         "n_events": int(len(t)),
@@ -325,13 +435,18 @@ def summarize(t, l, agent, skip: float = 0.0, alpha: float = 1.0) -> dict:
         "pulse_R": R,
         "pulse_T0": T0,
         "pulse_R_null": R_null,
+        "pulse_excess": float(R - R_null),
         "te_max": float(te.max()) if te.size else 0.0,
         "te_asym": float(np.abs(te - te.T).max()) if te.size else 0.0,
         "motif_adoption": rate,
+        "motif_adoption_null": motif_null,
+        "motif_adoption_excess": motif_excess,
         "motifs_introduced": n_intro,
         "strat_F": stratification_f(l, agent),
         "interval_lock": interval_lock(t, l, agent=agent, alpha=alpha),
         "step_cents": float(np.median(np.abs(within)) * 1200.0) if len(within) else 0.0,
+        "tonal_drift": t_drift,
+        "phrase_return": p_return,
         "scale": scale_degrees(l, alpha=alpha),
     }
 

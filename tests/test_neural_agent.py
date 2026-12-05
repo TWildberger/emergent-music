@@ -1,7 +1,9 @@
+import time
+
 import numpy as np
 
 from emergent_music.agents.base import VOCAB
-from emergent_music.agents.neural_agent import IN_DIM, NeuralAgent, _TwoLayerGRU
+from emergent_music.agents.neural_agent import IN_DIM, NeuralAgent, _TwoLayerGRU, _embed_event
 from emergent_music.metrics.emergence import summarize
 from emergent_music.simulation.engine import simulate
 
@@ -81,3 +83,45 @@ def test_neural_simulation_and_pca_probe():
     assert probe["coords"].shape == (15, 2)
     assert probe["explained_variance_ratio"].shape == (2,)
     assert 0.0 < probe["explained_variance_ratio"].sum() <= 1.0001
+
+
+def test_embed_event_has_zero_harmonic_octave_bias():
+    """Feature embedding must not wrap dl=1.0 back onto dl=0.0 (no 2:1 harmonic prior)."""
+    e0 = _embed_event(0.0, 0.0, 0.5, 0.7, 1.0)
+    assert e0.shape == (IN_DIM,) and IN_DIM == 9
+    dists = [
+        float(np.linalg.norm(_embed_event(dl, 0.0, 0.5, 0.7, 1.0) - e0))
+        for dl in (0.25, 0.6, 0.9, 1.0, 1.08, 1.5)
+    ]
+    # Distance from unison must grow strictly monotonically right past dl=1.0 and stretched octaves
+    assert all(dists[i] < dists[i + 1] for i in range(len(dists) - 1)), dists
+
+
+def test_cross_voice_imitation_when_other_voice_moved_on():
+    """Voice 0 must predict MOTIF[3] from its own MOTIF[:3] prefix even after voice 1 moves to a different step."""
+    b = NeuralAgent(0, 2, d_model=32, mu=0.2, lr=0.03, seed=21)
+    before = float(b.surprisal(*MOTIF[3]))
+    for _ in range(18):
+        for dl, dr in MOTIF:
+            b.observe(1, dl, dr)
+    # Voice 1 now advances to MOTIF[0], MOTIF[1] (so voice 1's own context expects MOTIF[2], NOT MOTIF[3])
+    b.observe(1, *MOTIF[0])
+    b.observe(1, *MOTIF[1])
+    # Voice 0 plays MOTIF[:3]; its ensemble continuation must condition on voice 0's prefix -> MOTIF[3]
+    for dl, dr in MOTIF[:3]:
+        b.observe(0, dl, dr)
+    b.begin_turn()
+    s_m3 = float(b.surprisal(*MOTIF[3]))
+    s_m2 = float(b.surprisal(*MOTIF[2]))
+    assert s_m3 < before - 2.0
+    assert s_m3 < s_m2 - 1.0
+
+
+def test_neural_60s_speed_budget():
+    """60 s of N=4 neural multi-agent simulation runs in < 2.5 s."""
+    simulate(agent_kind="neural", duration=3.0, seed=0)  # warm-up
+    t0 = time.perf_counter()
+    r = simulate(agent_kind="neural", duration=60.0, seed=1)
+    elapsed = time.perf_counter() - t0
+    assert len(r) > 80
+    assert elapsed < 2.5, f"60s neural simulation took {elapsed:.2f}s"

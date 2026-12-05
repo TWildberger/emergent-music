@@ -128,6 +128,7 @@ class MarkovAgent:
         mode: str = "wundt",
         conc: float = 1.0,
         cp_span: int = 6,
+        boredom_weight: float = 1.0,
     ):
         self.idx = idx
         self.mu = mu
@@ -136,6 +137,7 @@ class MarkovAgent:
         self.mode = mode
         self.cp_span = cp_span
         self.wundt_clip = 1.5
+        self.boredom_weight = boredom_weight
         self.rhythm_share = 0.35
         self.self_model = BackoffModel(context_len, conc)
         self.ens_model = BackoffModel(context_len, conc)
@@ -179,10 +181,17 @@ class MarkovAgent:
             s_p = -np.log2(g.sum(axis=1)[pitch_bin(dl)])
             s_r = -np.log2(g.sum(axis=0)[rhythm_bin(dr)])
             r = self.rhythm_share
-            return wundt(s_p, (1.0 - r) * self.s_star, self.sigma_s, self.wundt_clip) + wundt(
-                s_r, r * self.s_star, self.sigma_s, self.wundt_clip
+            bw = self.boredom_weight
+            return wundt(s_p, (1.0 - r) * self.s_star, self.sigma_s, self.wundt_clip, bw) + wundt(
+                s_r, r * self.s_star, self.sigma_s, self.wundt_clip, bw
             )
-        return wundt(self.surprisal(dl, dr), self.s_star, self.sigma_s, clip_sigmas=self.wundt_clip)
+        return wundt(
+            self.surprisal(dl, dr),
+            self.s_star,
+            self.sigma_s,
+            clip_sigmas=self.wundt_clip,
+            boredom_weight=self.boredom_weight,
+        )
 
     def _recent_logp(self) -> float:
         return sum(np.log2(self._mixture(c)[z]) for c, z in self._recent)
@@ -215,5 +224,6 @@ class MarkovAgent:
         # without random-walking off the emerging pitch set
         jitter = np.where(rng.random(n) < 0.5, 0.0, rng.uniform(-0.35, 0.35, n))
         dl = dl + jitter / PITCH_BINS_PER_OCT
-        dr = dr + rng.uniform(-0.35, 0.35, n) / RHYTHM_BINS_PER_OCT
+        r_jitter = np.where(rng.random(n) < 0.45, 0.0, rng.uniform(-0.30, 0.30, n))
+        dr = dr + r_jitter / RHYTHM_BINS_PER_OCT
         return dl, dr

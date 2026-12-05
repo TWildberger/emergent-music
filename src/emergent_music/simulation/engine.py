@@ -19,7 +19,14 @@ from dataclasses import dataclass, field, asdict
 
 import numpy as np
 
-from ..acoustics.niche import boundary, onset_sync, spectral_crowding, tempo_boundary
+from ..acoustics.niche import (
+    boundary,
+    onset_sync,
+    pulse_entrainment,
+    self_habituation,
+    spectral_crowding,
+    tempo_boundary,
+)
 from ..acoustics.roughness import F_REF, candidate_roughness
 from ..agents.markov_agent import MarkovAgent
 
@@ -47,12 +54,19 @@ class SimConfig:
     rho: float = 0.75
     quad_points: int = 4
     self_weight: float = 0.12  # echoic sensory memory on own immediately preceding note only
-    # niche
+    # niche & acoustic pulse entrainment
+    K_crowd: int = 4
     eta_sync: float = 0.5
     tau_mem: float = 1.5
     sigma_erb: float = 1.5
     sigma_t: float = 0.035
     window: float = 4.0
+    pulse_weight: float = 0.55
+    tau_pulse: float = 6.0
+    sigma_pulse: float = 0.025
+    habituation_weight: float = 0.35
+    tau_hab: float = 6.0
+    sigma_erb_self: float = 0.12
     bound_k: float = 0.05
     bound_dt_k: float = 0.08
     center_dt: float = 0.35
@@ -65,6 +79,7 @@ class SimConfig:
     mu: float = 0.5
     context_len: int = 4
     wundt_clip: float = 1.5  # saturate the Wundt penalty beyond this many sigma_s
+    boredom_weight: float = 1.6  # extra low-surprisal penalty breaking 0-bit stasis ties
     # proposals
     n_cand: int = 64
     explore_frac: float = 0.15
@@ -106,12 +121,15 @@ def make_agent(i: int, cfg: SimConfig, rng: np.random.Generator):
         return MarkovAgent(
             i, cfg.n_agents, context_len=cfg.context_len, mu=cfg.mu,
             s_star=cfg.s_star, sigma_s=cfg.sigma_s, mode=cfg.curiosity,
+            boredom_weight=cfg.boredom_weight,
         )
     if cfg.agent_kind == "neural":
         from ..agents.neural_agent import NeuralAgent
 
         return NeuralAgent(
-            i, cfg.n_agents, s_star=cfg.s_star, sigma_s=cfg.sigma_s,
+            i, cfg.n_agents, d_model=40, mu=cfg.mu, s_star=cfg.s_star, sigma_s=cfg.sigma_s,
+            mode=cfg.curiosity, lr=0.008, replay_size=384, batch_size=4,
+            train_every=max(1, cfg.n_agents), boredom_weight=cfg.boredom_weight,
             seed=int(rng.integers(2**31)),
         )
     raise ValueError(f"unknown agent_kind {cfg.agent_kind!r}")
@@ -194,13 +212,41 @@ class Simulation:
         pick = rng.integers(len(rec), size=n_loc)
         cl = np.array([rec[k][0] for k in pick])
         cdt = np.array([rec[k][1] for k in pick])
+        sig_l = rng.choice((0.0, 0.005, 0.04, 0.16, 0.35), n_loc)
+        if cfg.lambda_s > 0.0 and len(rec) >= 2:
+            distinct = [r[0] for r in rec if abs(r[0] - pl) > 0.035]
+            if distinct:
+                n_alt = n_loc // 2
+                cl[:n_alt] = rng.choice(distinct, size=n_alt)
+                sig_l[:n_alt] = rng.choice((0.0, 0.004), n_alt)
         other_live = np.where((np.arange(cfg.n_agents) != i) & np.isfinite(self._voice_t0))[0]
         if other_live.size > 0 and n_loc >= 6:
             n_match = max(2, n_loc // 5)
-            cl[:n_match] = self._voice_l[rng.choice(other_live, size=n_match)]
+            cl[-n_match:] = self._voice_l[rng.choice(other_live, size=n_match)]
         # scale 0 = replay a remembered/heard pitch; wider scales tune & step
-        l[s] = cl + rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.0, 0.005, 0.04, 0.25), n_loc)
-        dt[s] = cdt * 2.0 ** (rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.02, 0.18, 0.45), n_loc))
+        l[s] = cl + rng.normal(0.0, 1.0, n_loc) * sig_l
+        dt_loc = cdt * 2.0 ** (rng.normal(0.0, 1.0, n_loc) * rng.choice((0.0, 0.02, 0.07, 0.20, 0.45), n_loc))
+        # sensorimotor timing imitation: echo recent heard ensemble intervals (parallel to pitch matching)
+        n_hist = self._n
+        if n_hist >= 4 and n_loc >= 8 and cfg.lambda_n > 0.0 and cfg.pulse_weight > 0.0:
+            n_beat = max(6, n_loc // 2)
+            ht = self._h["t"][max(0, n_hist - 24) : n_hist]
+            nh = len(ht)
+            if nh >= 3:
+                m_idx = rng.integers(1, nh, size=n_beat)
+                k_lo = np.maximum(0, m_idx - 8)
+                k_idx = k_lo + (rng.integers(0, 8, size=n_beat) % np.maximum(1, m_idx - k_lo))
+                ioi = ht[m_idx] - ht[k_idx]
+                mult = rng.choice((0.5, 1.0, 1.0, 2.0), size=n_beat)
+                per = ioi * mult
+                ok = (ioi >= 0.14) & (ioi <= 1.20) & (per >= 0.12)
+                if ok.any():
+                    rem = self.time + 0.09 - ht[m_idx]
+                    n_cyc = np.maximum(1.0, np.ceil(rem / np.maximum(per, 0.12)) + rng.choice((0.0, 0.0, 1.0, 2.0), size=n_beat))
+                    cand_dt = (ht[m_idx] + n_cyc * per) - self.time + rng.normal(0.0, 0.004, size=n_beat)
+                    ok &= (cand_dt >= DT_MIN) & (cand_dt <= DT_MAX)
+                    dt_loc[-n_beat:] = np.where(ok, cand_dt, dt_loc[-n_beat:])
+        dt[s] = dt_loc
         # continuations sampled from the agent's own predictor; anchor half to remembered pitch-set
         if n_mot:
             s = slice(n_exp + n_loc, C)
@@ -219,6 +265,8 @@ class Simulation:
         # live-tunable agent parameters
         agent.s_star, agent.sigma_s = cfg.s_star, cfg.sigma_s
         agent.wundt_clip = cfg.wundt_clip
+        if hasattr(agent, "boredom_weight"):
+            agent.boredom_weight = cfg.boredom_weight
         if hasattr(agent, "mu"):
             agent.mu, agent.mode, agent.rhythm_share = cfg.mu, cfg.curiosity, cfg.rhythm_share
         agent.begin_turn()
@@ -226,7 +274,12 @@ class Simulation:
         has_prev = not np.isnan(self.prev_l[i])
 
         n, h = self._n, self._h
-        lo = int(np.searchsorted(h["t"][:n], t - cfg.window))
+        lookback = max(
+            cfg.window,
+            2.0 * cfg.tau_hab if cfg.habituation_weight != 0.0 else 0.0,
+            2.0 * cfg.tau_pulse if cfg.pulse_weight != 0.0 else 0.0,
+        )
+        lo = int(np.searchsorted(h["t"][:n], t - lookback))
         ht, hl, hag = h["t"][lo:n], h["l"][lo:n], self._agent[lo:n]
 
         terms = np.zeros((3, cfg.n_cand))
@@ -241,13 +294,28 @@ class Simulation:
                     cfg.alpha, cfg.K, cfg.rho, cfg.quad_points, F_REF,
                 )
         if cfg.lambda_n != 0.0:
-            others = (hag != i) & (ht >= t - cfg.window)
+            in_win = ht >= t - cfg.window
+            others = (hag != i) & in_win
             c_spec = spectral_crowding(
-                l, t, hl[others], ht[others], cfg.tau_mem, cfg.sigma_erb, F_REF
+                l, t, hl[others], ht[others], cfg.tau_mem, cfg.sigma_erb, F_REF,
+                cfg.alpha, cfg.K_crowd, cfg.rho,
             )
             c_sync = onset_sync(t + dt, np.delete(self.next_onset, i), cfg.sigma_t)
             c_bound = boundary(l, cfg.bound_k) + tempo_boundary(dt, cfg.bound_dt_k, cfg.center_dt)
-            terms[1] = -(c_spec + cfg.eta_sync * c_sync + c_bound)
+            c_hab = (
+                self_habituation(l, t, hl[hag == i], ht[hag == i], cfg.tau_hab, cfg.sigma_erb_self, F_REF)
+                if cfg.habituation_weight != 0.0
+                else 0.0
+            )
+            pulse_win = ht >= t - max(cfg.window, 2.0 * cfg.tau_pulse)
+            pulse_res = (
+                pulse_entrainment(t + dt, ht[pulse_win], cfg.tau_pulse, cfg.sigma_pulse, cfg.eta_sync, t)
+                if cfg.pulse_weight != 0.0
+                else 0.0
+            )
+            terms[1] = -(
+                c_spec + cfg.eta_sync * c_sync + c_bound + cfg.habituation_weight * c_hab
+            ) + cfg.pulse_weight * pulse_res
         if has_prev:
             dl, dr = l - self.prev_l[i], np.log2(dt / self.prev_dt[i])
             if cfg.lambda_s != 0.0:
