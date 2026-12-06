@@ -27,6 +27,7 @@ DIRECTOR_LIVE_BOUNDS: dict[str, tuple[float, float]] = {
     "sigma_s": (0.2, 4.0),
     "eta_sync": (-0.5, 1.0),
     "alpha": (0.85, 1.25),
+    "rho": (0.25, 0.95),
     "t_choice": (0.05, 3.0),
     "mu": (0.0, 1.0),
     "rhythm_share": (0.0, 1.0),

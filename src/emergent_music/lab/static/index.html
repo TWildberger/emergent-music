@@ -7,36 +7,56 @@
 <style>
   :root {
     --bg: #0e1014; --panel: #161a21; --line: #272d38; --ink: #e7eaf0; --dim: #8b94a5;
-    --accent: #f2b34a; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --accent: #f2b34a; --ok: #6fd08c; --warn: #ef6f6c;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
     font: 13px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; }
-  #app { display: grid; grid-template-columns: 310px 1fr; height: 100vh; }
-  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 16px;
-    overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  #app { display: grid; grid-template-columns: 332px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 14px;
+    overflow-y: auto; display: flex; flex-direction: column; gap: 13px; }
   h1 { font-size: 15px; margin: 0; letter-spacing: .02em; }
   h1 small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-top: 2px; }
   h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim);
     margin: 0 0 6px; font-weight: 600; }
   button, select, input[type="text"] { background: #1f2530; color: var(--ink); border: 1px solid var(--line);
-    border-radius: 6px; padding: 6px 10px; font: inherit; }
+    border-radius: 6px; padding: 6px 9px; font: inherit; }
   button, select { cursor: pointer; }
   button:hover, select:hover { border-color: #4a5466; }
   button.on { background: var(--accent); color: #1a1408; border-color: var(--accent); font-weight: 600; }
+  button.ok { background: var(--ok); color: #0b1c11; border-color: var(--ok); font-weight: 600; }
+  button.danger:hover { border-color: var(--warn); color: var(--warn); }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #start { width: 100%; padding: 10px; font-size: 14px; }
+  #start { width: 100%; padding: 9px; font-size: 14px; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   .row > * { flex: 1; }
-  .patchbay { background: #12161d; border: 1px solid var(--line); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 7px; }
+  .patchbay, .midi-box { background: #12161d; border: 1px solid var(--line); border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 7px; }
   .patch-form { display: flex; gap: 5px; }
   .patch-form input[type="text"] { flex: 1; min-width: 0; font-size: 12px; padding: 5px 8px; }
   .patch-form button { padding: 5px 9px; font-size: 12px; font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; }
   .chip { font-size: 10.5px; padding: 3px 7px; border-radius: 999px; background: #1c222d; color: var(--dim); border: 1px solid var(--line); }
   .chip:hover { color: var(--ink); border-color: var(--accent); }
-  #dir-out { font-size: 11px; color: var(--dim); line-height: 1.35; display: none; border-top: 1px solid var(--line); padding-top: 6px; }
-  #dir-out code { font-family: var(--mono); color: var(--accent); font-size: 10.5px; }
+  #dir-out, #cal-out { font-size: 11px; color: var(--dim); line-height: 1.35; display: none; border-top: 1px solid var(--line); padding-top: 6px; }
+  #dir-out code, #cal-out code { font-family: var(--mono); color: var(--accent); font-size: 10.5px; }
+  .midi-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .midi-head h2 { margin: 0; }
+  .midi-badge { font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .midi-mini { display: flex; gap: 4px; flex-wrap: wrap; }
+  .midi-mini button { font-size: 11px; padding: 4px 7px; flex: 1; white-space: nowrap; }
+  details.midi-adv > summary { font-size: 11px; color: var(--dim); cursor: pointer; user-select: none; padding: 2px 0; }
+  details.midi-adv > summary:hover { color: var(--ink); }
+  .route-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+  .route-row { display: grid; grid-template-columns: 16px 1fr 56px 26px; gap: 4px; align-items: center; }
+  .route-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; justify-self: center; }
+  .route-row select { font-size: 11px; padding: 3px 5px; min-width: 0; width: 100%; }
+  .route-row button { font-size: 11px; padding: 3px 0; text-align: center; }
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+  .kv-grid label { font-size: 10.5px; color: var(--dim); display: flex; flex-direction: column; gap: 2px; }
+  .kv-grid select { font-size: 11px; padding: 3px 5px; width: 100%; }
+  .chk-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--dim); margin-top: 4px; gap: 6px; }
+  .chk-row input[type="checkbox"] { accent-color: var(--accent); }
   .slider { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: baseline; margin-bottom: 8px; }
   .slider label { color: var(--ink); }
   .slider label span { color: var(--dim); font-size: 11px; margin-left: 4px; }
@@ -69,6 +89,70 @@
       <button id="pause">Pause</button>
       <button id="reset">New ensemble</button>
     </div>
+
+    <div class="midi-box" id="midi-panel">
+      <div class="midi-head">
+        <h2>Outboard MIDI · USB &amp; MOTU</h2>
+        <span class="midi-badge" id="midi-badge">CoreMIDI ready</span>
+      </div>
+      <div class="midi-mini">
+        <button type="button" id="midi-toggle">MIDI Out: Off</button>
+        <button type="button" id="midi-mute" title="Mute internal WebAudio synth so only hardware synths sound">Mute Web</button>
+        <button type="button" id="midi-panic" class="danger" title="Send All Notes Off (CC123) + Center Pitch Bend">Panic</button>
+      </div>
+      <div class="midi-mini">
+        <button type="button" id="midi-scan" title="Rescan USB &amp; MOTU MIDI Express ports">↻ Ports</button>
+        <button type="button" id="midi-spread" title="Auto-route across MOTU Express ports or Ch 1..N">Auto 1..N</button>
+        <button type="button" id="midi-rpn" title="Send RPN (0,0) Pitch Bend Range to hardware synths">Sync RPN</button>
+        <button type="button" id="midi-dl" title="Download last 60s as multi-track microtonal .mid file">.mid ↓</button>
+      </div>
+      <details class="midi-adv" id="midi-details" open>
+        <summary>Voice routing, 14-bit bend, CCs &amp; synth calibrator</summary>
+        <div class="route-grid" id="midi-routes"></div>
+        <div class="kv-grid">
+          <label>Pitch Bend Mode
+            <select id="midi-bend">
+              <option value="2">±2 st (14-bit micro)</option>
+              <option value="12">±12 st (wide bend)</option>
+              <option value="24">±24 st (2-oct)</option>
+              <option value="48">±48 st (MPE)</option>
+              <option value="12tet">12-TET Snap (ablation)</option>
+            </select>
+          </label>
+          <label>Surprisal → CC
+            <select id="midi-cc-surp">
+              <option value="74">CC 74 (Cutoff/MPE)</option>
+              <option value="1">CC 1 (Mod Wheel)</option>
+              <option value="11">CC 11 (Expression)</option>
+              <option value="-1">Off</option>
+            </select>
+          </label>
+          <label>Decay → Release CC
+            <select id="midi-cc-dec">
+              <option value="72">CC 72 (Release)</option>
+              <option value="75">CC 75 (Decay)</option>
+              <option value="-1">Gate only</option>
+            </select>
+          </label>
+          <label>α Stretch → Timbre
+            <select id="midi-cc-alpha">
+              <option value="71">CC 71 (FM / Reso)</option>
+              <option value="70">CC 70 (Variation)</option>
+              <option value="-1">Off</option>
+            </select>
+          </label>
+        </div>
+        <label class="chk-row">
+          <span>24-PPQN MIDI Clock from emergent pulse <i id="midi-bpm" style="font-style:normal;color:var(--accent)"></i></span>
+          <input type="checkbox" id="midi-clock">
+        </label>
+        <div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px;display:flex;gap:5px;align-items:center">
+          <button type="button" id="midi-cal" style="flex:1;font-size:11px;padding:5px 7px" title="Ping C3 to Agent 0's synth &amp; fit real overtone stretch α + rolloff ρ from audio input">🎙 Calibrate Synth α/ρ (C3)</button>
+        </div>
+        <div id="cal-out"></div>
+      </details>
+    </div>
+
     <div class="patchbay">
       <h2>Physics Patchbay (ScaleDown CDM)</h2>
       <form id="dir-form" class="patch-form">
@@ -125,7 +209,7 @@
 <script>
 "use strict";
 const COLORS = ["#5aa9f5", "#f2b34a", "#6fd08c", "#ef6f6c", "#b58df1", "#4fd1c5", "#f58fc0", "#c9d15a"];
-const F_REF = 65.406, K = 8, RHO = 0.75, ROLL_SPAN = 20, LATENCY = 0.12;
+const F_REF = 65.406, K = 8, ROLL_SPAN = 20, LATENCY = 0.12;
 const $ = (id) => document.getElementById(id);
 
 const SLIDERS = {
@@ -149,6 +233,239 @@ let audio = null, master = null, panners = [], voiceNodes = [], timeOffset = nul
 let notes = [];           // {t, l, d, a, agent}
 let simClock = 0, clockAt = performance.now();
 let metrics = {};
+
+// ---------- MIDI state (macOS CoreMIDI + optional Browser WebMIDI fallback) ----------
+let midiState = { coremidi_available: false, ports: [], config: { enabled: false, mute_internal_audio: false, bend_range_semitones: 2, quantize_12tet: false, cc_surprisal: 74, cc_decay: 72, cc_alpha: 71, clock_enabled: false, routes: [] }, sent_packets: 0 };
+let webMidiOutputs = new Map();  // "web:" + id -> MIDIOutput
+let webActiveNotes = new Map();  // agent -> {out, ch, note, timer}
+
+async function initWebMidi() {
+  if (!navigator.requestMIDIAccess) return;
+  try {
+    const access = await navigator.requestMIDIAccess({ sysex: false });
+    const syncWeb = () => {
+      webMidiOutputs.clear();
+      for (const [id, out] of access.outputs.entries()) {
+        if ((out.name || "").includes("Emergent Music Lab Out")) continue;
+        webMidiOutputs.set(`web:${id}`, out);
+      }
+      renderMidiUI();
+    };
+    access.onstatechange = syncWeb;
+    syncWeb();
+  } catch (_) {}
+}
+
+function allMidiPorts() {
+  const list = [...(midiState.ports || [])];
+  const coreNames = new Set(list.map(p => (p.name || "").toLowerCase()));
+  for (const [wid, out] of webMidiOutputs.entries()) {
+    if (!coreNames.has((out.name || "").toLowerCase())) {
+      const hay = `${out.name || ""} ${out.manufacturer || ""}`.toLowerCase();
+      list.push({ id: wid, name: `${out.name || wid} (WebMIDI)`, is_web: true, is_motu: hay.includes("motu") || hay.includes("express") });
+    }
+  }
+  if (!list.length) list.push({ id: "virtual:emergent_music_out", name: "Emergent Music Lab Out (Virtual Bus)", is_virtual: true });
+  return list;
+}
+
+function renderMidiUI() {
+  const mc = midiState.config || {};
+  const ports = allMidiPorts();
+  const hwCount = ports.filter(p => !p.is_virtual).length;
+  const motuCount = ports.filter(p => p.is_motu).length;
+  $("midi-badge").textContent = mc.enabled
+    ? `${midiState.sent_packets || 0} pkts${motuCount ? ` · ${motuCount} MOTU` : ""}`
+    : (hwCount ? `${hwCount} hw port${hwCount > 1 ? "s" : ""}` : (midiState.coremidi_available ? "Virtual bus" : "Standby"));
+  $("midi-toggle").textContent = mc.enabled ? "● MIDI Out: ON" : "MIDI Out: Off";
+  $("midi-toggle").classList.toggle("ok", !!mc.enabled);
+  $("midi-mute").classList.toggle("on", !!mc.mute_internal_audio);
+  if (master) master.gain.value = mc.mute_internal_audio ? 0.0 : 0.22;
+
+  $("midi-bend").value = mc.quantize_12tet ? "12tet" : String(Math.round(mc.bend_range_semitones || 2));
+  $("midi-cc-surp").value = String(mc.cc_surprisal ?? 74);
+  $("midi-cc-dec").value = String(mc.cc_decay ?? 72);
+  $("midi-cc-alpha").value = String(mc.cc_alpha ?? 71);
+  $("midi-clock").checked = !!mc.clock_enabled;
+  $("midi-bpm").textContent = midiState.clock_bpm ? `(${midiState.clock_bpm} BPM)` : "";
+
+  const n = cfg.n_agents || (mc.routes || []).length || 4;
+  const routes = mc.routes || [];
+  const host = $("midi-routes");
+  host.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const r = routes[i] || { port_id: ports[0].id, channel: i % 16, enabled: true };
+    const row = document.createElement("div");
+    row.className = "route-row";
+    const opts = ports.map(p => {
+      const tag = p.is_motu ? "★ " : "";
+      const sel = p.id === r.port_id ? " selected" : "";
+      return `<option value="${p.id}"${sel}>${tag}${p.name}</option>`;
+    }).join("");
+    const chOpts = Array.from({ length: 16 }, (_, c) =>
+      `<option value="${c}"${c === r.channel ? " selected" : ""}>Ch ${c + 1}</option>`
+    ).join("");
+    row.innerHTML = `<span class="route-dot" style="background:${COLORS[i % 8]}" title="Agent ${i}"></span>
+      <select data-ag="${i}" class="r-port" aria-label="Agent ${i} MIDI port">${opts}</select>
+      <select data-ag="${i}" class="r-ch" aria-label="Agent ${i} MIDI channel">${chOpts}</select>
+      <button type="button" data-ag="${i}" class="r-ping" title="Send test C3 note to Agent ${i}">♪</button>`;
+    host.appendChild(row);
+  }
+  for (const el of host.querySelectorAll(".r-port, .r-ch")) {
+    el.addEventListener("change", pushRouteTable);
+  }
+  for (const btn of host.querySelectorAll(".r-ping")) {
+    btn.addEventListener("click", () => pingVoice(parseInt(btn.dataset.ag)));
+  }
+}
+
+function collectRoutes() {
+  const rows = $("midi-routes").querySelectorAll(".route-row");
+  return Array.from(rows).map((row, idx) => ({
+    port_id: row.querySelector(".r-port").value,
+    channel: parseInt(row.querySelector(".r-ch").value),
+    enabled: true,
+    transpose: (midiState.config.routes?.[idx]?.transpose) || 0,
+  }));
+}
+
+async function patchMidi(patch) {
+  const n = cfg.n_agents || 4;
+  try {
+    const r = await fetch("/api/midi/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ patch, n_agents: n }),
+    });
+    if (r.ok) { midiState = await r.json(); renderMidiUI(); }
+  } catch (_) {
+    send({ type: "midi_config", patch });
+  }
+}
+function pushRouteTable() { patchMidi({ routes: collectRoutes() }); }
+
+async function refreshMidiPorts() {
+  await initWebMidi();
+  const r = await fetch(`/api/midi?n_agents=${cfg.n_agents || 4}`);
+  if (r.ok) { midiState = await r.json(); renderMidiUI(); }
+}
+
+function autoSpreadRoutes() {
+  const ports = allMidiPorts();
+  const motu = ports.filter(p => p.is_motu && !p.offline);
+  const hw = ports.filter(p => !p.is_virtual && !p.offline);
+  const n = cfg.n_agents || 4;
+  const routes = [];
+  for (let i = 0; i < n; i++) {
+    if (motu.length >= 2) {
+      // Multi-port MOTU MIDI Express rig: spread agents across distinct hardware ports on Ch 1
+      routes.push({ port_id: motu[i % motu.length].id, channel: Math.floor(i / motu.length) % 16, enabled: true, transpose: 0 });
+    } else {
+      const target = (hw[0] || ports[0]).id;
+      routes.push({ port_id: target, channel: i % 16, enabled: true, transpose: 0 });
+    }
+  }
+  patchMidi({ routes });
+}
+
+async function pingVoice(ag) {
+  const routes = collectRoutes();
+  const r = routes[ag];
+  if (!r) return;
+  if (r.port_id.startsWith("web:")) {
+    const out = webMidiOutputs.get(r.port_id);
+    if (out) {
+      const t = performance.now();
+      out.send([0xE0 | r.channel, 0x00, 0x40], t);
+      out.send([0x90 | r.channel, 48, 100], t + 1);
+      out.send([0x80 | r.channel, 48, 0], t + 750);
+    }
+    return;
+  }
+  await fetch("/api/midi/test_note", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ port_id: r.port_id, channel: r.channel, midi_note: 48, velocity: 100, duration_s: 0.75 }),
+  });
+}
+
+function playWebMidiPacket(pkt, evTimeSim) {
+  if (!midiState.config?.enabled || !pkt || !String(pkt.port_id).startsWith("web:")) return;
+  const out = webMidiOutputs.get(pkt.port_id);
+  if (!out) return;
+  const delayMs = Math.max(2, (evTimeSim - simClock) * 1000);
+  const tOn = performance.now() + delayMs;
+  const ch = pkt.channel & 0x0F;
+  const prev = webActiveNotes.get(pkt.agent);
+  if (prev) {
+    clearTimeout(prev.timer);
+    try { out.send([0x80 | prev.ch, prev.note, 0], Math.max(performance.now(), tOn - 1.5)); } catch (_) {}
+  }
+  const b = pkt.bend_14bit;
+  out.send([0xE0 | ch, b & 0x7F, (b >> 7) & 0x7F], tOn);
+  for (const [ccNum, ccVal] of (pkt.ccs || [])) out.send([0xB0 | ch, ccNum & 0x7F, ccVal & 0x7F], tOn);
+  out.send([0x90 | ch, pkt.note & 0x7F, pkt.velocity & 0x7F], tOn + 0.8);
+  const timer = setTimeout(() => {
+    try { out.send([0x80 | ch, pkt.note & 0x7F, 0]); } catch (_) {}
+    webActiveNotes.delete(pkt.agent);
+  }, delayMs + pkt.gate_s * 1000);
+  webActiveNotes.set(pkt.agent, { out, ch, note: pkt.note & 0x7F, timer });
+}
+
+function panicWebMidi() {
+  for (const [, prev] of webActiveNotes.entries()) {
+    clearTimeout(prev.timer);
+    try { prev.out.send([0x80 | prev.ch, prev.note, 0]); } catch (_) {}
+  }
+  webActiveNotes.clear();
+  for (const [, out] of webMidiOutputs.entries()) {
+    for (let ch = 0; ch < 16; ch++) {
+      try { out.send([0xB0 | ch, 123, 0]); out.send([0xE0 | ch, 0x00, 0x40]); } catch (_) {}
+    }
+  }
+}
+
+async function calibrateFromSynthAudio() {
+  const box = $("cal-out");
+  box.style.display = "block";
+  box.textContent = "Triggering C3 (130.8 Hz) & sampling 1.0s from audio input…";
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = (e) => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+    src.connect(proc); proc.connect(ctx.destination);
+    await pingVoice(0);
+    await new Promise(res => setTimeout(res, 1050));
+    proc.disconnect(); src.disconnect();
+    stream.getTracks().forEach(t => t.stop());
+    const sr = ctx.sampleRate;
+    await ctx.close();
+
+    const total = chunks.reduce((s, c) => s + c.length, 0);
+    const pcm = new Float32Array(total);
+    let off = 0;
+    for (const c of chunks) { pcm.set(c, off); off += c.length; }
+
+    const res = await fetch("/api/midi/calibrate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pcm: Array.from(pcm), sr, expected_f0: 130.8128 }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Calibration failed");
+    cfg.alpha = data.alpha; cfg.rho = data.rho;
+    send({ type: "set", params: { alpha: data.alpha, rho: data.rho } });
+    syncControls();
+    box.innerHTML = `<div>Applied <code>α=${data.alpha.toFixed(3)}</code> · <code>ρ=${data.rho.toFixed(2)}</code> (${data.n_partials_detected} partials @ ${data.f0_hz.toFixed(1)} Hz)</div>`;
+  } catch (err) {
+    box.textContent = `Calibration error: ${err.message || err}`;
+  }
+}
 
 // ---------- controls ----------
 function buildSliders() {
@@ -219,12 +536,16 @@ function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg))
 function connect() {
   ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   ws.onopen = () => { $("status").textContent = "connected"; };
-  ws.onclose = () => { $("status").textContent = "disconnected — retrying"; setTimeout(connect, 1500); };
+  ws.onclose = () => { $("status").textContent = "disconnected — retrying"; panicWebMidi(); setTimeout(connect, 1500); };
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === "reset") {
       cfg = msg.config; notes = []; panners = []; voiceNodes = []; timeOffset = null; metrics = {}; simClock = 0; clockAt = performance.now();
-      syncControls(); drawMetrics();
+      panicWebMidi();
+      if (msg.midi) midiState = msg.midi;
+      syncControls(); renderMidiUI(); drawMetrics();
+    } else if (msg.type === "midi_status") {
+      if (msg.midi) { midiState = msg.midi; renderMidiUI(); }
     } else if (msg.type === "config_sync") {
       cfg = { ...cfg, ...msg.config };
       syncControls();
@@ -233,10 +554,26 @@ function connect() {
       if (msg.directive) renderDirective(msg.directive);
     } else if (msg.type === "events") {
       simClock = msg.clock; clockAt = performance.now();
-      for (const e of msg.events) { notes.push(e); play(e, msg.alpha); }
+      if (msg.midi_sent != null) {
+        midiState.sent_packets = msg.midi_sent;
+        if (midiState.config?.enabled) $("midi-badge").textContent = `${msg.midi_sent} pkts`;
+      }
+      const pkts = msg.midi_packets || [];
+      for (let i = 0; i < msg.events.length; i++) {
+        const e = msg.events[i];
+        notes.push(e);
+        play(e, msg.alpha);
+        if (pkts[i]) playWebMidiPacket(pkts[i], e.t);
+      }
       const cut = simClock - 60;
       if (notes.length > 4000 || (notes.length && notes[0].t < cut - 30)) notes = notes.filter(n => n.t >= cut);
-    } else if (msg.type === "metrics") { metrics = msg; drawMetrics(); }
+    } else if (msg.type === "metrics") {
+      metrics = msg;
+      if (msg.midi_clock_bpm != null) midiState.clock_bpm = msg.midi_clock_bpm;
+      if (msg.midi_sent != null) midiState.sent_packets = msg.midi_sent;
+      $("midi-bpm").textContent = midiState.clock_bpm ? `(${midiState.clock_bpm} BPM)` : "";
+      drawMetrics();
+    }
   };
 }
 const nowSim = () => simClock + (paused ? 0 : (performance.now() - clockAt) / 1000);
@@ -246,7 +583,8 @@ function startAudio() {
   if (!audio) {
     audio = new (window.AudioContext || window.webkitAudioContext)();
     const comp = audio.createDynamicsCompressor();
-    master = audio.createGain(); master.gain.value = 0.22;
+    master = audio.createGain();
+    master.gain.value = midiState.config?.mute_internal_audio ? 0.0 : 0.22;
     master.connect(comp); comp.connect(audio.destination);
   }
   audio.resume(); timeOffset = null;
@@ -262,7 +600,8 @@ function panner(agent) {
   return panners[agent];
 }
 function play(e, alpha) {
-  if (!audio || audio.state !== "running") return;
+  if (!audio || audio.state !== "running" || midiState.config?.mute_internal_audio) return;
+  const rho = cfg.rho || 0.75;
   // map simulated time to the audio clock; re-anchor if we drift or stall
   const ideal = audio.currentTime + LATENCY - simClock;
   if (timeOffset === null || Math.abs(timeOffset - ideal) > 0.5) timeOffset = ideal;
@@ -282,7 +621,7 @@ function play(e, alpha) {
   for (let k = 1; k <= K; k++) {
     const f = f0 * Math.pow(k, alpha);
     if (f > 0.45 * audio.sampleRate) break;
-    const tau = e.d / Math.sqrt(k), amp = e.a * Math.pow(RHO, k - 1);
+    const tau = e.d / Math.sqrt(k), amp = e.a * Math.pow(rho, k - 1);
     const osc = audio.createOscillator(), g = audio.createGain();
     osc.frequency.value = f;
     g.gain.setValueAtTime(0, t0);
@@ -308,6 +647,7 @@ function fit(c) {
 function drawCircle(now) {
   const [g, w, h] = fit($("circle"));
   const cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 40) / 2 - 14, r0 = R * 0.28;
+  if (R <= 8) return;
   const period = cfg.alpha || 1;   // fold by the timbre's own (pseudo-)octave
   g.strokeStyle = "#272d38"; g.lineWidth = 1;
   for (const rr of [r0, (r0 + R) / 2, R]) { g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
@@ -339,6 +679,7 @@ function drawCircle(now) {
 function drawRing(now) {
   const [g, w, h] = fit($("ring"));
   const cx = w / 2, cy = h / 2 + 12, R = Math.min(w, h - 40) / 2 - 14;
+  if (R <= 8) return;
   const T0 = metrics.pulse_T0;
   const N = cfg.n_agents || 4;
   g.strokeStyle = "#272d38"; g.lineWidth = 1;
@@ -391,9 +732,9 @@ function drawMetrics() {
     `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${hint}</div></div>`).join("");
 }
 function frame() {
+  requestAnimationFrame(frame);
   const now = nowSim() - 0.3 + LATENCY;   // events arrive ~0.3 s early; draw them as they sound
   drawCircle(now); drawRing(now); drawRoll(now);
-  requestAnimationFrame(frame);
 }
 
 // ---------- wiring ----------
@@ -420,16 +761,47 @@ for (const btn of document.querySelectorAll(".chip")) {
     submitPatchbay(btn.dataset.prompt);
   });
 }
+$("midi-toggle").addEventListener("click", () => {
+  const next = !midiState.config?.enabled;
+  if (!next) panicWebMidi();
+  patchMidi({ enabled: next });
+});
+$("midi-mute").addEventListener("click", () => {
+  patchMidi({ mute_internal_audio: !midiState.config?.mute_internal_audio });
+});
+$("midi-panic").addEventListener("click", async () => {
+  panicWebMidi();
+  const r = await fetch(`/api/midi/panic?n_agents=${cfg.n_agents || 4}`, { method: "POST" });
+  if (r.ok) { const b = await r.json(); midiState = b.status; renderMidiUI(); }
+});
+$("midi-scan").addEventListener("click", refreshMidiPorts);
+$("midi-spread").addEventListener("click", autoSpreadRoutes);
+$("midi-rpn").addEventListener("click", async () => {
+  await fetch(`/api/midi/rpn_sync?n_agents=${cfg.n_agents || 4}`, { method: "POST" });
+});
+$("midi-dl").addEventListener("click", () => { window.location.href = "/api/midi/export?seconds=60"; });
+$("midi-bend").addEventListener("change", (e) => {
+  const v = e.target.value;
+  if (v === "12tet") patchMidi({ quantize_12tet: true });
+  else patchMidi({ quantize_12tet: false, bend_range_semitones: parseFloat(v) });
+});
+$("midi-cc-surp").addEventListener("change", (e) => patchMidi({ cc_surprisal: parseInt(e.target.value) }));
+$("midi-cc-dec").addEventListener("change", (e) => patchMidi({ cc_decay: parseInt(e.target.value) }));
+$("midi-cc-alpha").addEventListener("change", (e) => patchMidi({ cc_alpha: parseInt(e.target.value) }));
+$("midi-clock").addEventListener("change", (e) => patchMidi({ clock_enabled: e.target.checked }));
+$("midi-cal").addEventListener("click", calibrateFromSynthAudio);
+
 $("start").addEventListener("click", startAudio);
 $("pause").addEventListener("click", () => {
   const t = nowSim(); paused = !paused; simClock = t; clockAt = performance.now();
+  if (paused) panicWebMidi();
   $("pause").textContent = paused ? "Resume" : "Pause"; $("pause").classList.toggle("on", paused);
   send({ type: "pause", paused });
 });
-$("reset").addEventListener("click", () => { panners = []; send({ type: "reset", params: { seed: newSeed() } }); });
+$("reset").addEventListener("click", () => { panners = []; panicWebMidi(); send({ type: "reset", params: { seed: newSeed() } }); });
 $("harm").addEventListener("click", () => setAlpha(1.0));
 $("bell").addEventListener("click", () => setAlpha(1.08));
-connect(); drawMetrics(); requestAnimationFrame(frame);
+initWebMidi(); connect(); drawMetrics(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

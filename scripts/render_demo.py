@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from emergent_music.acoustics.midi import fold_pulse_to_bpm, write_midi
 from emergent_music.acoustics.roughness import dissonance_curve, local_minima
 from emergent_music.acoustics.synth import render_events, write_wav
 from emergent_music.metrics.emergence import (
@@ -108,6 +109,11 @@ def render(name: str, overrides: dict, out: Path, duration: float, seed: int, n_
     pcm = render_events(r.t, r.l, r.d, r.a, r.agent, n_agents=cfg.n_agents,
                         alpha=cfg.alpha, K=cfg.K, rho=cfg.rho)
     write_wav(d / f"{name}.wav", pcm)
+    bpm = fold_pulse_to_bpm(summary.get("pulse_T0")) or 120.0
+    write_midi(
+        d / f"{name}.mid", r.t, r.l, r.d, r.a, r.agent,
+        surprisal=r.surprisal, alpha=cfg.alpha, bpm=bpm,
+    )
     plot_run(r, summary, f"{name}  " + "  ".join(f"{k}={v}" for k, v in {**PRESETS[name], **overrides}.items()),
              d / f"{name}.png")
     np.savez(d / "events.npz", t=r.t, l=r.l, d=r.d, a=r.a, agent=r.agent)
