@@ -254,6 +254,8 @@ class Session:
         midi = get_midi_engine()
         if kind == "set":
             for k, v in _clean(msg.get("params"), allow_reset=False).items():
+                if k == "curiosity" and v == "cp" and self.sim.cfg.agent_kind == "neural":
+                    continue  # compression progress exists only for Markov agents
                 setattr(self.sim.cfg, k, v)
                 self.ramps.pop(k, None)
         elif kind == "reset":
@@ -265,6 +267,8 @@ class Session:
                 base = {**SimConfig().to_dict(), **keep, **PRESETS[msg["preset"]]}
             base.update(_clean(msg.get("params"), allow_reset=True))
             base["duration"] = math.inf
+            if base.get("agent_kind") == "neural" and base.get("curiosity") == "cp":
+                base["curiosity"] = "split"
             self.new(SimConfig(**base))
             return {"type": "reset", "config": self._config(), "midi": midi.status(self.sim.cfg.n_agents)}
         elif kind == "pause":

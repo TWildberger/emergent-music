@@ -1,0 +1,51 @@
+name: Scheduled sweep
+
+# Full phase-diagram sweep on fresh seeds each week, so results accumulate
+# across runs instead of repeating. Download the artifacts to pool them.
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays 07:00 UTC
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: Seeds per grid point
+        default: "5"
+      duration:
+        description: Episode length in seconds
+        default: "60"
+      seed_offset:
+        description: First seed (blank = derive from run number)
+        default: ""
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libsndfile
+        run: sudo apt-get update && sudo apt-get install -y libsndfile1
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Tests
+        run: uv run pytest -q
+      - name: Full sweep
+        env:
+          SEEDS: ${{ inputs.seeds || '5' }}
+          DURATION: ${{ inputs.duration || '60' }}
+          SEED_OFFSET: ${{ inputs.seed_offset }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          # Non-overlapping seed block per run unless given explicitly.
+          offset="${SEED_OFFSET:-$((RUN_NUMBER * 100))}"
+          uv run python scripts/run_phase_diagram.py \
+            --seeds "$SEEDS" --duration "$DURATION" --seed-offset "$offset" \
+            --out out/phase_diagrams
+          cat out/phase_diagrams/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ github.run_number }}-${{ github.sha }}
+          path: out/phase_diagrams
+          retention-days: 90

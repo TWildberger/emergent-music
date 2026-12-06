@@ -77,7 +77,7 @@ class SimConfig:
     s_star: float = 3.0
     sigma_s: float = 1.2
     mu: float = 0.5
-    context_len: int = 4
+    context_len: int | None = None  # None = agent default (markov 4, neural 8)
     wundt_clip: float = 1.5  # saturate the Wundt penalty beyond this many sigma_s
     boredom_weight: float = 1.6  # extra low-surprisal penalty breaking 0-bit stasis ties
     # proposals
@@ -119,15 +119,18 @@ def _reflect(x: np.ndarray, lo: float, hi: float) -> np.ndarray:
 def make_agent(i: int, cfg: SimConfig, rng: np.random.Generator):
     if cfg.agent_kind == "markov":
         return MarkovAgent(
-            i, cfg.n_agents, context_len=cfg.context_len, mu=cfg.mu,
+            i, cfg.n_agents, context_len=cfg.context_len or 4, mu=cfg.mu,
             s_star=cfg.s_star, sigma_s=cfg.sigma_s, mode=cfg.curiosity,
             boredom_weight=cfg.boredom_weight,
         )
     if cfg.agent_kind == "neural":
         from ..agents.neural_agent import NeuralAgent
 
+        if cfg.curiosity == "cp":
+            raise ValueError('curiosity="cp" is only implemented for agent_kind="markov"')
         return NeuralAgent(
-            i, cfg.n_agents, d_model=40, mu=cfg.mu, s_star=cfg.s_star, sigma_s=cfg.sigma_s,
+            i, cfg.n_agents, d_model=40, context_len=cfg.context_len or 8,
+            mu=cfg.mu, s_star=cfg.s_star, sigma_s=cfg.sigma_s,
             mode=cfg.curiosity, lr=0.008, replay_size=384, batch_size=4,
             train_every=max(1, cfg.n_agents), boredom_weight=cfg.boredom_weight,
             seed=int(rng.integers(2**31)),

@@ -125,3 +125,22 @@ def test_neural_60s_speed_budget():
     elapsed = time.perf_counter() - t0
     assert len(r) > 80
     assert elapsed < 2.5, f"60s neural simulation took {elapsed:.2f}s"
+
+
+def test_neural_config_plumbing_and_bounded_hidden_log():
+    import pytest
+
+    from emergent_music.simulation.engine import SimConfig, Simulation
+
+    assert Simulation(SimConfig(agent_kind="neural")).agents[0].context_len == 8
+    sim = Simulation(SimConfig(agent_kind="neural", context_len=5, curiosity="wundt", mu=0.3))
+    ag = sim.agents[0]
+    assert (ag.context_len, ag.mode, ag.mu) == (5, "wundt", 0.3)
+    with pytest.raises(ValueError):
+        Simulation(SimConfig(agent_kind="neural", curiosity="cp"))
+
+    a = NeuralAgent(0, 2, d_model=8, hidden_log_max=10, seed=1)
+    for k in range(25):
+        a.observe(k % 2, (k % 5 - 2) * 0.1, 0.0)
+    assert len(a.hidden_log) == 10
+    assert a.representation_pca(2)["coords"].shape == (10, 2)

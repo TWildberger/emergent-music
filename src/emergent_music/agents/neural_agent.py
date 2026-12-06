@@ -474,6 +474,7 @@ class NeuralAgent:
         batch_size: int = 6,
         train_every: int = 1,
         boredom_weight: float = 1.0,
+        hidden_log_max: int = 20_000,
         seed: int = 0,
     ):
         self.idx = idx
@@ -503,7 +504,7 @@ class NeuralAgent:
         self._rep_self = np.zeros(self._rep_cap, dtype=bool)
         self._rep_head = 0
         self._rep_len = 0
-        self.hidden_log: list[tuple[np.ndarray, float, float, int]] = []
+        self.hidden_log: deque[tuple[np.ndarray, float, float, int]] = deque(maxlen=hidden_log_max)
         self._p: np.ndarray | None = None
 
     def _ctx_array(self, voice: int, as_self: bool) -> np.ndarray:
@@ -625,6 +626,8 @@ class NeuralAgent:
             return wundt(s_p, (1.0 - r) * self.s_star, self.sigma_s, self.wundt_clip, bw) + wundt(
                 s_r, r * self.s_star, self.sigma_s, self.wundt_clip, bw
             )
+        # Joint Wundt. Compression progress ("cp") is not implemented for neural agents;
+        # make_agent and the lab reject it, so this branch is only reached with mode="wundt".
         return wundt(
             self.surprisal(dl, dr),
             self.s_star,

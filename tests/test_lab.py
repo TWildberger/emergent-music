@@ -50,6 +50,17 @@ def test_stream_hot_swap_and_reset():
         ev_n = _until(ws, "events")
         assert len(ev_n["events"]) >= 1
 
+        # compression progress is Markov-only: ignored live on a neural ensemble...
+        ws.send_json({"type": "set", "params": {"curiosity": "cp"}})
+        ws.send_json({"type": "reset", "params": {"seed": 3}})
+        assert _until(ws, "reset")["config"]["curiosity"] != "cp"
+        # ...and coerced when switching a cp Markov ensemble to neural
+        ws.send_json({"type": "reset", "params": {"agent_kind": "markov", "curiosity": "cp"}})
+        assert _until(ws, "reset")["config"]["curiosity"] == "cp"
+        ws.send_json({"type": "reset", "params": {"agent_kind": "neural"}})
+        assert _until(ws, "reset")["config"]["curiosity"] == "split"
+        assert len(_until(ws, "events")["events"]) >= 1
+
 
 def test_session_ramp_interpolation_and_manual_override():
     s = Session()
