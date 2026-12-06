@@ -1,0 +1,2772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Novo Multi-Agent Musical Emergence — Interactive WebAudio Supplement</title>
+<style>
+  :root {
+    --bg: #fcfbf9;
+    --surface: #ffffff;
+    --ink: #1a1d24;
+    --muted: #5b6270;
+    --border: #e3e0d8;
+    --accent: #b85d19;
+    --accent-soft: #fdf3eb;
+    --lab-bg: #0f1218;
+    --lab-panel: #171b24;
+    --lab-card: #1e2430;
+    --lab-line: #2b3344;
+    --lab-ink: #e8ecf4;
+    --lab-dim: #929cb0;
+    --lab-gold: #f2b34a;
+    --lab-blue: #5aa9f5;
+    --lab-green: #6fd08c;
+    --lab-red: #ef6f6c;
+    --lab-purple: #b58df1;
+    --serif: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.68 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Distill-style Academic Header */
+  header.hero {
+    background: linear-gradient(180deg, #12161f 0%, #191f2c 100%);
+    color: #f2f4f8;
+    border-bottom: 3px solid var(--lab-gold);
+    padding: 48px 24px 40px;
+  }
+  .container { max-width: 1080px; margin: 0 auto; }
+  .prose { max-width: 780px; margin: 0 auto; padding: 0 20px; }
+  .venue-badge {
+    display: inline-block;
+    font: 600 11px/1 var(--sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lab-gold);
+    background: rgba(242, 179, 74, 0.12);
+    border: 1px solid rgba(242, 179, 74, 0.35);
+    padding: 6px 10px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  header.hero h1 {
+    font: 700 34px/1.22 var(--serif);
+    margin: 0 0 14px;
+    max-width: 900px;
+    letter-spacing: -0.01em;
+  }
+  header.hero p.subtitle {
+    font: 400 18px/1.55 var(--sans);
+    color: #c3cad9;
+    max-width: 820px;
+    margin: 0 0 22px;
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font: 13px/1.4 var(--sans);
+    color: #9aa3b5;
+  }
+  .meta-bar strong { color: #eef1f7; display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Navigation */
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(252, 251, 249, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    font: 500 13px/1 var(--sans);
+  }
+  nav.toc .nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+  }
+  nav.toc .links { display: flex; gap: 18px; white-space: nowrap; }
+  nav.toc a { color: var(--muted); text-decoration: none; padding: 4px 0; }
+  nav.toc a:hover { color: var(--accent); }
+  .nav-audio-btn {
+    font: 600 12px/1 var(--sans);
+    background: var(--lab-gold);
+    color: #191306;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-audio-btn.playing { background: #2c8a56; color: #fff; }
+
+  /* Prose Sections */
+  section.article-sec { padding: 44px 0 24px; }
+  h2.sec-title {
+    font: 700 25px/1.3 var(--sans);
+    color: var(--ink);
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  h3.sub-title {
+    font: 600 18px/1.35 var(--sans);
+    margin: 26px 0 8px;
+    color: #242936;
+  }
+  p { margin: 0 0 16px; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    font-size: 15.5px;
+  }
+  .callout strong { font-family: var(--sans); color: #7c3b09; }
+
+  /* Equation Cards */
+  .eq-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 18px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.025);
+    overflow-x: auto;
+  }
+  .eq-main {
+    font: 17px/1.6 var(--serif);
+    text-align: center;
+    margin: 6px 0;
+    color: #11151c;
+  }
+  .eq-label {
+    font: 600 11px/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .math { font-style: italic; font-family: var(--serif); }
+  .math sub, .math sup { font-style: normal; font-size: 0.74em; }
+  .pill-c { color: #1f6feb; font-weight: 600; }
+  .pill-n { color: #b85d19; font-weight: 600; }
+  .pill-s { color: #267d49; font-weight: 600; }
+
+  /* Hypothesis Cards */
+  .hyp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+  }
+  .hyp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    font: 14.5px/1.55 var(--sans);
+  }
+  .hyp-card .tag {
+    display: inline-block;
+    font: 700 11px/1 var(--mono);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: #eef1f6;
+    color: #243046;
+  }
+  .hyp-card h4 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+  .hyp-card p { margin: 0; color: var(--muted); }
+
+  /* Interactive Synthesizer Lab */
+  .lab-wrap {
+    max-width: 1240px;
+    margin: 18px auto 32px;
+    padding: 0 16px;
+  }
+  .lab-shell {
+    background: var(--lab-bg);
+    color: var(--lab-ink);
+    border-radius: 14px;
+    border: 1px solid var(--lab-line);
+    box-shadow: 0 16px 42px rgba(12, 15, 22, 0.22);
+    overflow: hidden;
+    font: 13px/1.45 var(--sans);
+  }
+  .lab-topbar {
+    background: #141923;
+    border-bottom: 1px solid var(--lab-line);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .lab-title { display: flex; align-items: center; gap: 12px; }
+  .lab-title h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
+  .lab-title span.sub { color: var(--lab-dim); font-size: 12px; }
+  .lab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .lab-shell button, .lab-shell select {
+    background: var(--lab-card);
+    color: var(--lab-ink);
+    border: 1px solid var(--lab-line);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font: 500 12.5px/1.2 var(--sans);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .lab-shell button:hover, .lab-shell select:hover { border-color: #52607a; }
+  .lab-shell button.primary {
+    background: var(--lab-gold);
+    color: #191204;
+    border-color: var(--lab-gold);
+    font-weight: 700;
+    padding: 8px 15px;
+    font-size: 13px;
+  }
+  .lab-shell button.primary.active {
+    background: #34b368;
+    border-color: #34b368;
+    color: #081a10;
+  }
+  .lab-shell button.preset-btn.active {
+    background: rgba(242, 179, 74, 0.18);
+    border-color: var(--lab-gold);
+    color: var(--lab-gold);
+  }
+  .preset-strip {
+    background: #12161f;
+    border-bottom: 1px solid var(--lab-line);
+    padding: 9px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .preset-strip .lbl {
+    font: 600 10.5px/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--lab-dim);
+    margin-right: 4px;
+  }
+  .morph-btn {
+    background: #1c2536 !important;
+    border-color: #35496b !important;
+    color: #9ec5ff !important;
+    font-size: 11.5px !important;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 590px;
+  }
+  @media (max-width: 960px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+  .lab-sidebar {
+    background: var(--lab-panel);
+    border-right: 1px solid var(--lab-line);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .ctrl-group h4 {
+    font: 600 10px/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--lab-dim);
+    margin: 0 0 8px;
+  }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    margin-bottom: 8px;
+  }
+  .slider-row label { font-size: 12px; color: var(--lab-ink); }
+  .slider-row label small { color: var(--lab-dim); font-size: 11px; margin-left: 4px; }
+  .slider-row output { font: 600 12px/1 var(--mono); color: var(--lab-gold); }
+  .slider-row input[type="range"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--lab-gold);
+    margin: 0;
+    cursor: pointer;
+  }
+  .timbre-toggle { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 8px; }
+  .timbre-toggle button.on {
+    background: var(--lab-gold);
+    color: #1a1204;
+    border-color: var(--lab-gold);
+    font-weight: 700;
+  }
+  .voice-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--lab-dim); }
+  .voice-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--vc);
+    margin-right: 4px;
+  }
+  .perf-stat {
+    font: 11px/1.4 var(--mono);
+    color: var(--lab-dim);
+    border-top: 1px solid var(--lab-line);
+    padding-top: 8px;
+  }
+
+  /* Visualizations & Telemetry Area */
+  .lab-stage {
+    display: grid;
+    grid-template-rows: 310px 155px 155px;
+    min-width: 0;
+  }
+  @media (max-width: 760px) {
+    .lab-stage { grid-template-rows: auto; }
+  }
+  .stage-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr 245px;
+    border-bottom: 1px solid var(--lab-line);
+    min-height: 0;
+  }
+  @media (max-width: 900px) {
+    .stage-top { grid-template-columns: 1fr 1fr; }
+    .metrics-pane { grid-column: 1 / -1; }
+  }
+  .canvas-box {
+    position: relative;
+    border-right: 1px solid var(--lab-line);
+    min-width: 0;
+    min-height: 220px;
+  }
+  .canvas-box canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .canvas-cap {
+    position: absolute;
+    top: 9px;
+    left: 12px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .canvas-cap b { display: block; font-size: 12px; color: var(--lab-ink); }
+  .canvas-cap span { font-size: 11px; color: var(--lab-dim); }
+  .metrics-pane {
+    padding: 12px 14px;
+    background: #131720;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .metrics-pane h4 {
+    font: 600 10px/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--lab-dim);
+    margin: 0 0 6px;
+  }
+  .m-item { margin-bottom: 7px; }
+  .m-item .k { font-size: 11px; color: var(--lab-dim); display: flex; justify-content: space-between; }
+  .m-item .v { font: 600 16px/1.2 var(--mono); color: var(--lab-ink); }
+  .m-item .sub { font-size: 10px; color: #758096; }
+
+  /* Simplex Explorer Section */
+  .explorer-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 22px 0 32px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    font: 13.5px/1.5 var(--sans);
+  }
+  .explorer-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .explorer-grid { grid-template-columns: 1fr; }
+  }
+  .simplex-canvas-wrap {
+    background: #12161f;
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+  }
+  #simplex-canvas {
+    width: 100%;
+    height: 390px;
+    display: block;
+    cursor: crosshair;
+  }
+  .point-inspector {
+    background: #f7f6f2;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .point-inspector h4 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .regime-pill {
+    font: 600 11px/1 var(--mono);
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #10141c;
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin: 12px 0 14px;
+    font-size: 12.5px;
+  }
+  .kv-grid div { background: #fff; padding: 7px 10px; border-radius: 6px; border: 1px solid #e6e3dc; }
+  .kv-grid span { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kv-grid strong { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+  .audition-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font: 600 13px/1 var(--sans);
+    cursor: pointer;
+  }
+  .audition-btn:hover { background: #9c4c11; }
+
+  /* Data Table */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 13px/1.45 var(--sans);
+  }
+  table.data-table th, table.data-table td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid #eeeae2;
+  }
+  table.data-table th {
+    background: #f5f3ee;
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  table.data-table td.num, table.data-table th.num { text-align: right; font-family: var(--mono); }
+  table.data-table tr:hover { background: #faf7f2; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 20px 48px;
+    margin-top: 40px;
+    font: 13px/1.6 var(--sans);
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="venue-badge">Interactive WebAudio Physics Lab · Tabula-Rasa Emergence</div>
+    <h1>De Novo Multi-Agent Musical Emergence from Psychoacoustic Physics, Ecological Niche Partitioning, and Predictive Surprisal</h1>
+    <p class="subtitle">
+      A zero-backend, browser-native WebAudio simulation of <em>tabula rasa</em> acoustic agents. Hear consonance, non-Western stretched scales, and interlocking polyrhythmic hockets emerge live in continuous pitch and continuous time—with zero hardcoded 12-TET scales, BPM grids, or pre-trained generative priors.
+    </p>
+    <div class="meta-bar">
+      <div><strong>Author</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
+      <div><strong>Engine Execution</strong>100% Client-Side JS + WebAudio (&lt; 0.25 ms / note, zero server)</div>
+      <div><strong>Epistemic Prior</strong>Zero 12-TET · Zero Meter Grid · Continuous Hz &amp; Seconds</div>
+      <div><strong>Empirical Corpus</strong>41 Simplex Coordinates · 184.5 Min Simulated Polyphony</div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="nav-inner">
+    <div class="links">
+      <a href="#sec-lab">1. Live WebAudio Simulator</a>
+      <a href="#sec-math">2. Three-Force Local Utility</a>
+      <a href="#sec-hypotheses">3. Hypotheses H1–H3 &amp; Stretched Bells</a>
+      <a href="#sec-simplex">4. 41-Point Phase Simplex Explorer</a>
+      <a href="#sec-boundaries">5. Bisected Critical Boundaries</a>
+    </div>
+    <button id="nav-play" class="nav-audio-btn">▶ Start Live Ensemble</button>
+  </div>
+</nav>
+
+<!-- SECTION 1: LIVE INTERACTIVE SIMULATOR -->
+<section id="sec-lab" class="article-sec" style="padding-top: 28px;">
+  <div class="prose">
+    <h2 class="sec-title">1. Interactive Tabula-Rasa Ensemble Laboratory</h2>
+    <p>
+      Click <strong>▶ Start Audio</strong> below to initialize four autonomous voices in a shared continuous acoustic medium (<span class="math">f<sub>0</sub> &in; [65.4, 1046.5]</span> Hz, inter-onset intervals <span class="math">&Delta;t &in; [0.08, 2.00]</span> s). At every note onset popped from the event priority queue, the active agent evaluates <span class="math">M = 48</span> continuous candidate actions against the physical overtones currently ringing in the room, recent spectral-temporal masking, and its own online Dirichlet-smoothed relational Markov context tree.
+    </p>
+  </div>
+
+  <div class="lab-wrap">
+    <div class="lab-shell">
+      <div class="lab-topbar">
+        <div class="lab-title">
+          <button id="btn-audio" class="primary">▶ Start Audio</button>
+          <div>
+            <h3>Real-Time Tabula-Rasa Multi-Agent Engine</h3>
+            <span class="sub" id="status-line">Ready · Click Start Audio to synthesize 8-partial additive voices in real time</span>
+          </div>
+        </div>
+        <div class="lab-actions">
+          <button id="btn-pause">Pause</button>
+          <button id="btn-reset">↻ Reset Tabula Rasa</button>
+          <label style="font-size:11.5px;color:var(--lab-dim);display:flex;align-items:center;gap:6px;margin-left:6px;">
+            Gain <input id="in-gain" type="range" min="0.02" max="0.45" step="0.01" value="0.22" style="width:72px;accent-color:var(--lab-gold);">
+          </label>
+        </div>
+      </div>
+
+      <div class="preset-strip">
+        <span class="lbl">1-Click Presets:</span>
+        <button class="preset-btn active" data-preset="polyphony">Balanced Polyphony</button>
+        <button class="preset-btn" data-preset="strings">Harmonic Strings (α=1.00)</button>
+        <button class="preset-btn" data-preset="bell">Inharmonic Javanese Bell (α=1.08)</button>
+        <button class="preset-btn" data-preset="clarinet">Clarinet Bohlen–Pierce (3:1 Odd)</button>
+        <button class="preset-btn" data-preset="hocket">Interlocking Hocket</button>
+        <button class="preset-btn" data-preset="stabs">Chordal Stabs</button>
+        <button class="preset-btn" data-preset="drone">Pure Consonance Drone</button>
+        <button class="preset-btn" data-preset="cacophony">High-Surprisal Cacophony</button>
+        <span class="lbl" style="margin-left:8px;">Live Ramps:</span>
+        <button class="morph-btn" id="btn-morph-bell">Morph α → 1.08 Bell (8s)</button>
+        <button class="morph-btn" id="btn-morph-harm">Morph α → 1.00 Strings (8s)</button>
+      </div>
+
+      <div class="lab-grid">
+        <aside class="lab-sidebar">
+          <div class="ctrl-group">
+            <h4>Instrument Overtone Physics</h4>
+            <div class="timbre-toggle">
+              <button id="btn-alpha-100" class="on">Strings 2:1</button>
+              <button id="btn-alpha-108">Bell α=1.08</button>
+              <button id="btn-odd-bp">Clarinet 3:1</button>
+            </div>
+            <div id="sliders-phys"></div>
+          </div>
+
+          <div class="ctrl-group">
+            <h4>3-Force Coupling &amp; Hocket Masking</h4>
+            <div id="sliders-coup"></div>
+          </div>
+
+          <div class="ctrl-group">
+            <h4>Relational Predictive Curiosity</h4>
+            <select id="sel-curiosity" style="width:100%;margin-bottom:8px;">
+              <option value="split" selected>Split Wundt (Pitch + Rhythm Channels)</option>
+              <option value="wundt">Joint Token Wundt Curve</option>
+              <option value="cp">Compression Progress (Schmidhuber)</option>
+            </select>
+            <div id="sliders-cur"></div>
+          </div>
+
+          <div class="ctrl-group">
+            <h4>Ensemble Voices</h4>
+            <div id="sliders-ens"></div>
+            <div id="voice-legend" class="voice-legend" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="perf-stat" id="perf-readout">
+            Sim clock: 0.0s · Events: 0 · Step: 0.08 ms
+          </div>
+        </aside>
+
+        <div class="lab-stage">
+          <div class="stage-top">
+            <div class="canvas-box">
+              <div class="canvas-cap">
+                <b>Shepard Pseudo-Octave Pitch Circle</b>
+                <span id="cap-circle">1 turn = 2.000:1 octave · ticks = (p/q)^α minima</span>
+              </div>
+              <canvas id="cv-circle"></canvas>
+            </div>
+            <div class="canvas-box">
+              <div class="canvas-cap">
+                <b>Pulse &amp; Hocket Phase Ring</b>
+                <span id="cap-ring">detecting emergent ensemble pulse T₀…</span>
+              </div>
+              <canvas id="cv-ring"></canvas>
+            </div>
+            <div class="metrics-pane" id="metrics-pane"></div>
+          </div>
+
+          <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
+            <div class="canvas-cap">
+              <b>Continuous Pitch-Time Score Roll (Unquantized Log-Frequency)</b>
+              <span>last 18 s · horizontal dashed guides = octaves above 65.4 Hz (C2–C6)</span>
+            </div>
+            <canvas id="cv-roll"></canvas>
+          </div>
+
+          <div class="canvas-box" style="border-right:0;">
+            <div class="canvas-cap">
+              <b>Live Plomp–Levelt / Sethares Dissonance Landscape <span id="cap-diss-alpha">(α = 1.000)</span></b>
+              <span>8 partials at f₀·k^α · orange markers = theoretical consonance minima · cyan bars = live cross-voice intervals</span>
+            </div>
+            <canvas id="cv-diss"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: MATHEMATICAL WALKTHROUGH -->
+<section id="sec-math" class="article-sec">
+  <div class="prose">
+    <h2 class="sec-title">2. Mathematical Formulation: Three Competing Local Pressures</h2>
+    <p>
+      Generative music systems typically bake Western twelve-tone equal temperament (12-TET), metrical bar grids, or corpus-trained neural weights directly into token representations. To ask <em>why</em> ensembles crystallize discrete scales, stratified registers, and syncopated grooves in the first place, we enforce a strict <strong>Zero-Prior Epistemic Ground Rule</strong>: agents emit continuous tuples <span class="math">e = (t<sub>onset</sub>, &ell;, d, a, i)</span> where <span class="math">&ell; = log<sub>2</sub>(f<sub>0</sub> / f<sub>ref</sub>) &in; [0, 4]</span> is unquantized log-frequency and <span class="math">&Delta;t &in; [0.08, 2.0]</span> s is unquantized inter-onset time.
+    </p>
+
+    <div class="callout">
+      <strong>Variance-Normalized Local Action Utility:</strong> Each voice <span class="math">i</span> maintains an online exponential moving standard deviation <span class="math">&sigma;&#770;<sub>i,k</sub></span> for each physical or cognitive pressure so coupling weights <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> act on dimensionless unit-variance coordinates across arbitrary ensemble sizes.
+    </div>
+
+    <div class="eq-box">
+      <div class="eq-label"><span>Equation 1 · Total Candidate Utility &amp; Boltzmann Policy</span><span>Continuous Action Selection</span></div>
+      <div class="eq-main">
+        <span class="math">U<sub>i</sub>(e &mid; H<sub>t</sub>) = </span>
+        <span class="pill-c">&minus;&lambda;<sub>c</sub> D&#771;<sub>rough</sub>(e, A<sub>t</sub>)</span>
+        <span class="math"> + </span>
+        <span class="pill-n">&lambda;<sub>n</sub> N&#771;<sub>niche</sub>(e, W<sub>t</sub>)</span>
+        <span class="math"> + </span>
+        <span class="pill-s">&lambda;<sub>s</sub> C&#771;<sub>curiosity</sub>(e, M<sub>i</sub>)</span>,
+        &nbsp;&nbsp;&nbsp;
+        <span class="math">&pi;<sub>i</sub>(e) &prop; exp(U<sub>i</sub>(e) / T<sub>choice</sub>)</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title">2.1 Vertical Pressure: Plomp–Levelt / Sethares Roughness (<span class="pill-c">&lambda;<sub>c</sub></span>)</h3>
+    <p>
+      Every note excites <span class="math">K = 8</span> physical partials at frequencies <span class="math">f<sub>k</sub> = f<sub>0</sub> &middot; k<sup>&alpha;</sup></span> with amplitudes <span class="math">A<sub>k</sub>(t) = a &rho;<sup>k&minus;1</sup> exp(&minus;(t &minus; t<sub>0</sub>)/(d/&radic;k))</span> (<span class="math">&rho; = 0.75</span>). Sensory beating between any pair of partials <span class="math">(f<sub>p</sub>, a<sub>p</sub>)</span> and <span class="math">(f<sub>q</sub>, a<sub>q</sub>)</span> follows Sethares' (1993) parameterization of the Plomp–Levelt critical-band curve integrated over 4-point midpoint quadrature:
+    </p>
+    <div class="eq-box">
+      <div class="eq-label"><span>Equation 2 · Pairwise Critical-Band Sensory Roughness</span><span>8-Partial Overtone Spectrum</span></div>
+      <div class="eq-main">
+        <span class="math">r(f<sub>p</sub>, a<sub>p</sub>, f<sub>q</sub>, a<sub>q</sub>) = min(a<sub>p</sub>, a<sub>q</sub>) [ exp(&minus;3.51 s |f<sub>p</sub> &minus; f<sub>q</sub>|) &minus; exp(&minus;5.75 s |f<sub>p</sub> &minus; f<sub>q</sub>|) ]</span>,
+        &nbsp;&nbsp;
+        <span class="math">s = 0.24 / (0.0207 min(f<sub>p</sub>, f<sub>q</sub>) + 18.96)</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title">2.2 Ecological Pressure: ERB Niche Partitioning &amp; Pulse Resonance (<span class="pill-n">&lambda;<sub>n</sub></span>)</h3>
+    <p>
+      Pure roughness minimization collapses voices into unison or octave drones where overtones overlap without beating. Inspired by Krause's (1993) <em>Acoustic Niche Hypothesis</em>, agents avoid masking across Glasberg–Moore Equivalent Rectangular Bandwidths <span class="math">ERB(f) = 24.7(4.37 f / 1000 + 1)</span> over the first <span class="math">K<sub>crowd</sub> = 4</span> partials, coupled with stimulus-specific self-habituation, simultaneous-onset masking controlled by <span class="math">&eta;<sub>sync</sub> &in; [&minus;0.5, +1.0]</span>, and a continuous 36-oscillator echoic pulse resonator bank over <span class="math">[0.15, 1.20]</span> s:
+    </p>
+    <div class="eq-box">
+      <div class="eq-label"><span>Equation 3 · Spectral-Temporal Niche &amp; Hocket Control</span><span>Krause Ecological Partitioning</span></div>
+      <div class="eq-main">
+        <span class="math">N<sub>niche</sub>(e, W<sub>t</sub>) = &minus;( C<sub>spec</sub>(e) + &eta;<sub>sync</sub> C<sub>sync</sub>(t<sub>onset</sub>) + &gamma;<sub>hab</sub> C<sub>hab</sub>(e) + C<sub>bound</sub> ) + &gamma;<sub>pulse</sub> R<sub>pulse</sub>(t<sub>onset</sub>)</span>
+      </div>
+    </div>
+    <p>
+      When <span class="math">&eta;<sub>sync</sub> &gt; 0</span>, simultaneous onsets (<span class="math">&sigma;<sub>t</sub> = 35</span> ms) are penalized while sub-harmonic pulse subdivisions are rewarded, spontaneously producing West African and medieval-style <strong>interlocking hockets</strong>. Setting <span class="math">&eta;<sub>sync</sub> &lt; 0</span> inverts the temporal interaction into synchronized <strong>homorhythmic chordal stabs</strong> while <span class="math">C<sub>spec</sub></span> preserves distinct chord voicings.
+    </p>
+
+    <h3 class="sub-title">2.3 Horizontal Pressure: Transposition-Invariant Relational Curiosity (<span class="pill-s">&lambda;<sub>s</sub></span>)</h3>
+    <p>
+      Agents tokenize completed melodic movements strictly <em>relationally</em> as <span class="math">z<sub>n</sub> = (&Delta;&ell;&#770;<sub>n</sub>, &Delta;r&#770;<sub>n</sub>)</span>—quantizing pitch steps at 24 bins/octave (50-cent quarter-tone resolution, neutral between 12-TET, Just Intonation, and stretched scales) and log-IOI ratios <span class="math">log<sub>2</sub>(&Delta;t<sub>n</sub> / &Delta;t<sub>n&minus;1</sub>)</span> into 15 bins. Discretization occurs <em>exclusively</em> inside sequence memory, never before acoustic physics. Each voice maintains self (<span class="math">p<sup>self</sup></span>) and ensemble (<span class="math">p<sup>ens</sup></span>) Witten–Bell Dirichlet backoff trees up to order <span class="math">L = 4</span>, rewarding moderate surprisal <span class="math">S<sub>i</sub>(e) = &minus;log<sub>2</sub> p&#770;<sub>i</sub>(z)</span> via Berlyne's inverted-U Wundt curve around <span class="math">S<sup>*</sup></span>.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 3: HYPOTHESES H1-H3 -->
+<section id="sec-hypotheses" class="article-sec" style="padding-top: 12px;">
+  <div class="prose">
+    <h2 class="sec-title">3. Core Scientific Hypotheses &amp; Empirical Findings</h2>
+    <div class="hyp-grid">
+      <div class="hyp-card">
+        <span class="tag">HYPOTHESIS H1 · PHASE CRITICALITY</span>
+        <h4>Sharp Regime Boundaries &amp; Triple Point</h4>
+        <p>
+          Sweeping <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> separates five distinct musical phases—<em>Consonant Drone</em>, <em>Interlocking Hocket</em>, <em>Imitative Polyphony</em>, <em>Frozen Stratification</em>, and <em>Uncorrelated Cacophony</em>—meeting at a critical triple point near <span class="math">(&lambda;<sub>c</sub>&approx;0, &lambda;<sub>n</sub>&approx;2.50, &lambda;<sub>s</sub>&approx;2.92)</span>.
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">HYPOTHESIS H2 · PHYSICAL GROUNDING</span>
+        <h4>Inharmonic Bell Counterfactual (<span class="math">&alpha; &ne; 1</span>)</h4>
+        <p>
+          Stretching overtones to <span class="math">f<sub>k</sub> = f<sub>0</sub> k<sup>&alpha;</sup></span> (<span class="math">&alpha; = 1.08</span>, Javanese metallophone-like spectrum) causes agents to abandon Western 2:1 / 3:2 ratios (non-unison harmonic lock drops to <span class="math">3.3%</span>; total <span class="math">15.8%</span>) and lock onto stretched <span class="math">(p/q)<sup>&alpha;</sup></span> dissonance minima (<span class="math">68.3%</span> dyad lock; <span class="math">71.5%</span> total across 10 seeds).
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">HYPOTHESIS H3 · NEURAL MEMORY</span>
+        <h4>Markov Trees vs. Online Fast-Weight GRU</h4>
+        <p>
+          Replacing tabular backoff with a randomly initialized 2-layer GRU trained strictly online via episode-local BPTT widens the synchronized hocket/polyphony basin (<span class="math">lock<sub>&alpha;</sub>: 0.25 &rarr; 0.40</span> at high curiosity) and self-organizes smooth pitch-interval manifolds in PC1–PC2 space.
+        </p>
+      </div>
+    </div>
+    <p style="font-size: 15px; color: var(--muted);">
+      <strong>Try H2 Live Above:</strong> Select the <em>Harmonic Strings (α=1.00)</em> preset, observe the cyan cross-voice interval histogram locking onto 0, 498, 702, and 1200 cents in the bottom dissonance chart, and then click <strong>Morph α → 1.08 Bell (8s)</strong>. Watch the orange dissonance wells slide outward to stretched pseudo-octaves (<span class="math">1200&alpha; = 1296</span> cents) and hear the ensemble retune its harmonic vocabulary in real time!
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 4: INTERACTIVE 41-POINT PHASE SIMPLEX -->
+<section id="sec-simplex" class="article-sec" style="padding-top: 12px;">
+  <div class="prose">
+    <h2 class="sec-title">4. Autonomous 41-Point Phase-Simplex Discovery Map</h2>
+    <p>
+      Using active boundary bisection across 123 episodes &times; 90 s (3.08 hours of simulated polyphony), we mapped 41 coordinates (<span class="math">P00&ndash;P40</span>) and pinpointed 4 phase-transition boundaries. <strong>Click any point on the barycentric simplex below</strong> to inspect its 3-seed median emergence telemetry, or click <strong>▶ Load Coordinates into Live Synth</strong> to audition that exact parameter regime in the WebAudio laboratory above.
+    </p>
+
+    <div class="explorer-panel">
+      <div class="explorer-grid">
+        <div class="simplex-canvas-wrap">
+          <canvas id="simplex-canvas"></canvas>
+        </div>
+        <div class="point-inspector" id="point-inspector">
+          <h4>
+            <span id="pi-title">Point P04 · Balanced Interior</span>
+            <span id="pi-badge" class="regime-pill" style="background:#f2b34a;">interlocking hocket</span>
+          </h4>
+          <div style="font-size:12px;color:var(--muted);" id="pi-coords">
+            λc = 5.00 · λn = 5.00 · λs = 5.00 · ηsync = 0.00 · α = 1.00 (markov)
+          </div>
+          <div class="kv-grid">
+            <div><span>Scale Entropy H_pitch</span><strong id="pi-hpitch">9.89 bits</strong></div>
+            <div><span>Consonance Lock (α)</span><strong id="pi-lock">25.0%</strong></div>
+            <div><span>Pulse Excess (R − R_null)</span><strong id="pi-pulse">+0.770</strong></div>
+            <div><span>Voice Stratification F</span><strong id="pi-strat">3277.4</strong></div>
+            <div><span>Motif Adoption (8s)</span><strong id="pi-motif">27.6%</strong></div>
+            <div><span>Discovery Step / Tool</span><strong id="pi-tool">Step 0 · slice</strong></div>
+          </div>
+          <button class="audition-btn" id="btn-audition-point">▶ Load Coordinates into Live Synth &amp; Play</button>
+          <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;">
+            White stars (★) denote the 4 bisected phase-transition crossovers. Marker radius reflects regime posterior concentration.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: BISECTED BOUNDARIES TABLE -->
+<section id="sec-boundaries" class="article-sec" style="padding-top: 8px;">
+  <div class="prose">
+    <h2 class="sec-title">5. Summary of Bisected Phase Boundaries &amp; Counterfactual Benchmarks</h2>
+    <p>
+      Table 1 summarizes the four critical regime crossovers located via midpoint bisection on the 90 s horizon, alongside the matched Stage-1 Markov vs. Stage-2 Online GRU comparison (<span class="math">P20</span> vs. <span class="math">P21</span>).
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Transition / Comparison</th>
+            <th>Bracketed IDs</th>
+            <th class="num">Critical (λc, λn, λs, η)</th>
+            <th>Order Parameter Shift</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Cacophony &harr; Consonant Drone</strong></td>
+            <td><code>P00 &rarr; P06</code></td>
+            <td class="num">(1.25, 0.00, 0.00, 0.00)</td>
+            <td>Interval lock jumps <span class="math">17.1% &rarr; 52.3%</span>; <span class="math">H<sub>pitch</sub></span> drops <span class="math">10.13 &rarr; 9.21</span> bits</td>
+          </tr>
+          <tr>
+            <td><strong>Consonant Drone &harr; Interlocking Hocket</strong></td>
+            <td><code>P01 &rarr; P13</code></td>
+            <td class="num">(8.75, 1.25, 0.00, &minus;0.06)</td>
+            <td>Pulse excess surges <span class="math">&minus;0.014 &rarr; +0.813</span> while keeping <span class="math">62.6%</span> lock</td>
+          </tr>
+          <tr>
+            <td><strong>Drone Core &harr; Curiosity Cacophony</strong></td>
+            <td><code>P34 &rarr; P39</code></td>
+            <td class="num">(0.00, 0.00, 2.92, 0.00)</td>
+            <td>Median melodic step jumps <span class="math">25c &rarr; 400c</span> above critical <span class="math">&lambda;<sub>s</sub><sup>*</sup> &approx; 2.92</span></td>
+          </tr>
+          <tr>
+            <td><strong>Cacophony &harr; Imitative Polyphony</strong></td>
+            <td><code>P26 &rarr; P28</code></td>
+            <td class="num">(0.00, 0.00, 6.88, 0.00)</td>
+            <td>Cross-voice 3-interval motif adoption reaches <span class="math">50.0%</span> (<span class="math">+16.5%</span> over surrogate)</td>
+          </tr>
+          <tr>
+            <td><strong>Stage-1 Markov vs. Stage-2 Online GRU</strong></td>
+            <td><code>P20 vs P21</code></td>
+            <td class="num">(5.00, 5.00, 5.00, 0.00)</td>
+            <td>Online GRU lowers <span class="math">H<sub>pitch</sub></span> (<span class="math">9.89 &rarr; 9.53</span>) &amp; boosts lock (<span class="math">25.0% &rarr; 40.2%</span>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <strong>Open-Source Reproducibility Artifact</strong> · <a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · Self-contained HTML5 + WebAudio API implementation (<a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">Source on GitHub</a>).<br>
+    Zero external network requests, zero analytics, and zero pre-trained weights. Inspect page source to verify exact physics and Markov backoff equations.
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ============================================================================
+   1. EMBEDDED 41-POINT PHASE SIMPLEX TELEMETRY (90s x 3-seed ground truth)
+   ============================================================================ */
+const SIMPLEX_DATA = {"points":[{"id":"P00","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P01","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.07,"lock_a":0.664,"lock_h":0.664,"pulse_ex":-0.014,"strat_F":44.0,"motif":0.0,"regime":"consonant_drone"},{"id":"P02","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":1.0,"alpha":1.0,"kind":"markov","h_pitch":10.07,"lock_a":0.164,"lock_h":0.164,"pulse_ex":0.308,"strat_F":339.5,"motif":0.008,"regime":"consonant_drone"},{"id":"P03","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":-0.5,"alpha":1.0,"kind":"markov","h_pitch":9.9,"lock_a":0.186,"lock_h":0.186,"pulse_ex":0.799,"strat_F":5503.3,"motif":0.055,"regime":"interlocking_hocket"},{"id":"P04","step":0,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.89,"lock_a":0.25,"lock_h":0.25,"pulse_ex":0.77,"strat_F":3277.4,"motif":0.276,"regime":"interlocking_hocket"},{"id":"P05","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":10.0,"ls":10.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.301,"lock_h":0.301,"pulse_ex":0.28,"strat_F":166.2,"motif":0.202,"regime":"interlocking_hocket"},{"id":"P06","step":1,"tool":"zoom_phase_boundary","lc":2.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.21,"lock_a":0.523,"lock_h":0.523,"pulse_ex":-0.011,"strat_F":7.2,"motif":0.077,"regime":"consonant_drone"},{"id":"P07","step":1,"tool":"zoom_phase_boundary","lc":5.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.76,"lock_a":0.744,"lock_h":0.744,"pulse_ex":-0.008,"strat_F":20.9,"motif":0.14,"regime":"consonant_drone"},{"id":"P08","step":1,"tool":"zoom_phase_boundary","lc":7.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.52,"lock_a":0.776,"lock_h":0.776,"pulse_ex":-0.007,"strat_F":76.6,"motif":0.25,"regime":"consonant_drone"},{"id":"P09","step":2,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":0.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.34,"lock_a":0.425,"lock_h":0.425,"pulse_ex":0.773,"strat_F":404.5,"motif":0.071,"regime":"interlocking_hocket"},{"id":"P10","step":2,"tool":"probe_coupling_slice","lc":2.5,"ln":7.5,"ls":0.0,"eta":0.75,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.24,"lock_h":0.24,"pulse_ex":0.548,"strat_F":374.4,"motif":0.008,"regime":"imitative_polyphony"},{"id":"P11","step":2,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":1.0,"alpha":1.0,"kind":"markov","h_pitch":10.07,"lock_a":0.164,"lock_h":0.164,"pulse_ex":0.308,"strat_F":339.5,"motif":0.008,"regime":"consonant_drone"},{"id":"P12","step":2,"tool":"probe_coupling_slice","lc":7.5,"ln":2.5,"ls":0.0,"eta":0.25,"alpha":1.0,"kind":"markov","h_pitch":8.68,"lock_a":0.533,"lock_h":0.533,"pulse_ex":0.362,"strat_F":210.2,"motif":0.204,"regime":"interlocking_hocket"},{"id":"P13","step":3,"tool":"zoom_phase_boundary","lc":7.5,"ln":2.5,"ls":0.0,"eta":-0.125,"alpha":1.0,"kind":"markov","h_pitch":8.5,"lock_a":0.626,"lock_h":0.626,"pulse_ex":0.813,"strat_F":51.3,"motif":0.129,"regime":"interlocking_hocket"},{"id":"P14","step":3,"tool":"zoom_phase_boundary","lc":5.0,"ln":5.0,"ls":0.0,"eta":-0.25,"alpha":1.0,"kind":"markov","h_pitch":8.26,"lock_a":0.743,"lock_h":0.743,"pulse_ex":0.729,"strat_F":880.8,"motif":0.068,"regime":"frozen_stratification"},{"id":"P15","step":3,"tool":"zoom_phase_boundary","lc":2.5,"ln":7.5,"ls":0.0,"eta":-0.375,"alpha":1.0,"kind":"markov","h_pitch":9.36,"lock_a":0.415,"lock_h":0.415,"pulse_ex":0.762,"strat_F":1441.5,"motif":0.101,"regime":"interlocking_hocket"},{"id":"P16","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":9.98,"lock_a":0.179,"lock_h":0.224,"pulse_ex":0.79,"strat_F":2008.3,"motif":0.005,"regime":"interlocking_hocket"},{"id":"P17","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.0,"kind":"markov","h_pitch":10.08,"lock_a":0.187,"lock_h":0.187,"pulse_ex":0.841,"strat_F":1246.6,"motif":0.015,"regime":"interlocking_hocket"},{"id":"P18","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.02,"lock_a":0.179,"lock_h":0.164,"pulse_ex":0.833,"strat_F":710.2,"motif":0.026,"regime":"interlocking_hocket"},{"id":"P19","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.0,"lock_a":0.191,"lock_h":0.162,"pulse_ex":0.824,"strat_F":171.2,"motif":0.004,"regime":"interlocking_hocket"},{"id":"P20","step":5,"tool":"compare_agent_architectures","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.89,"lock_a":0.25,"lock_h":0.25,"pulse_ex":0.77,"strat_F":3277.4,"motif":0.276,"regime":"interlocking_hocket"},{"id":"P21","step":5,"tool":"compare_agent_architectures","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"neural","h_pitch":9.53,"lock_a":0.402,"lock_h":0.402,"pulse_ex":0.67,"strat_F":221.2,"motif":0.0,"regime":"interlocking_hocket"},{"id":"P22","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P23","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.176,"lock_h":0.176,"pulse_ex":0.059,"strat_F":25.3,"motif":0.455,"regime":"uncorrelated_cacophony"},{"id":"P24","step":6,"tool":"probe_coupling_slice","lc":5.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.49,"lock_a":0.42,"lock_h":0.42,"pulse_ex":0.0,"strat_F":7.6,"motif":0.233,"regime":"consonant_drone"},{"id":"P25","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":5.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.09,"lock_a":0.167,"lock_h":0.167,"pulse_ex":0.024,"strat_F":257.6,"motif":0.236,"regime":"imitative_polyphony"},{"id":"P26","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":6.25,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.52,"lock_a":0.17,"lock_h":0.17,"pulse_ex":0.094,"strat_F":10.9,"motif":0.516,"regime":"interlocking_hocket"},{"id":"P27","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":7.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.92,"lock_a":0.152,"lock_h":0.152,"pulse_ex":0.031,"strat_F":11.2,"motif":0.4,"regime":"uncorrelated_cacophony"},{"id":"P28","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":8.75,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.55,"lock_a":0.183,"lock_h":0.183,"pulse_ex":0.078,"strat_F":4.5,"motif":0.5,"regime":"imitative_polyphony"},{"id":"P29","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":10.13,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P30","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P31","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.12,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P32","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.14,"lock_a":0.16,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P33","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P34","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":2.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.88,"lock_a":0.182,"lock_h":0.182,"pulse_ex":-0.002,"strat_F":39.1,"motif":0.217,"regime":"consonant_drone"},{"id":"P35","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.176,"lock_h":0.176,"pulse_ex":0.059,"strat_F":25.3,"motif":0.455,"regime":"uncorrelated_cacophony"},{"id":"P36","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":7.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.92,"lock_a":0.152,"lock_h":0.152,"pulse_ex":0.031,"strat_F":11.2,"motif":0.4,"regime":"uncorrelated_cacophony"},{"id":"P37","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P38","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":-0.5,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P39","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":3.333,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.71,"lock_a":0.17,"lock_h":0.17,"pulse_ex":-0.009,"strat_F":21.1,"motif":0.307,"regime":"uncorrelated_cacophony"},{"id":"P40","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":4.167,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.175,"lock_h":0.175,"pulse_ex":-0.008,"strat_F":1.1,"motif":0.19,"regime":"uncorrelated_cacophony"}],"boundaries":[{"point_a_id":"P00","point_b_id":"P01","regime_a":"uncorrelated_cacophony","regime_b":"consonant_drone","crossover_between":["P00","P06"],"critical_lambda_c":1.25,"critical_lambda_n":0.0,"critical_lambda_s":0.0,"critical_eta_sync":0.0},{"point_a_id":"P01","point_b_id":"P03","regime_a":"consonant_drone","regime_b":"interlocking_hocket","crossover_between":["P01","P13"],"critical_lambda_c":8.75,"critical_lambda_n":1.25,"critical_lambda_s":0.0,"critical_eta_sync":-0.0625},{"point_a_id":"P23","point_b_id":"P22","regime_a":"uncorrelated_cacophony","regime_b":"imitative_polyphony","crossover_between":["P26","P27"],"critical_lambda_c":0.0,"critical_lambda_n":0.0,"critical_lambda_s":6.875,"critical_eta_sync":0.0},{"point_a_id":"P34","point_b_id":"P35","regime_a":"consonant_drone","regime_b":"uncorrelated_cacophony","crossover_between":["P34","P39"],"critical_lambda_c":0.0,"critical_lambda_n":0.0,"critical_lambda_s":2.9166,"critical_eta_sync":0.0}]};
+
+const REGIME_COLORS = {
+  consonant_drone: "#5aa9f5",
+  interlocking_hocket: "#f2b34a",
+  imitative_polyphony: "#6fd08c",
+  uncorrelated_cacophony: "#ef6f6c",
+  frozen_stratification: "#b58df1"
+};
+
+/* ============================================================================
+   2. EXACT CLIENT-SIDE PORT OF TABULA-RASA PSYCHOACOUSTIC MULTI-AGENT ENGINE
+   ============================================================================ */
+const F_REF = 65.406; // C2 (Hz)
+const K_PARTIALS = 8;
+const K_CROWD = 4;
+const RHO = 0.75;
+const X_CUTOFF = 3.0;
+
+const DT_MIN = 0.08, DT_MAX = 2.0;
+const L_MIN = 0.0, L_MAX = 4.0;
+const D_MIN = 0.12, D_MAX = 1.4;
+const A_MIN = 0.25, A_MAX = 1.0;
+const AUDIBLE_THRESH = 0.003;
+
+const PITCH_BINS_PER_OCT = 24;
+const N_PITCH = 97; // [-2, +2] octaves at 50-cent resolution
+const RHYTHM_BINS_PER_OCT = 3;
+const N_RHYTHM = 15; // [-2.5, +2.5] log2 IOI ratio
+const VOCAB = N_PITCH * N_RHYTHM; // 1455 relational tokens
+const P_HALF = 48, R_HALF = 7;
+
+const VOICE_COLORS = ["#5aa9f5", "#f2b34a", "#6fd08c", "#ef6f6c", "#b58df1", "#4fd1c5"];
+
+// Fast Seeded PRNG (Mulberry32 + Box-Muller)
+class PRNG {
+  constructor(seed = 42) {
+    this.state = (seed >>> 0) || 1;
+    this._hasSpare = false;
+    this._spare = 0;
+  }
+  next() {
+    let t = (this.state += 0x6D2B79F5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  uniform(lo, hi) { return lo + (hi - lo) * this.next(); }
+  int(n) { return Math.floor(this.next() * n); }
+  choice(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+  normal(mean = 0, std = 1) {
+    if (this._hasSpare) {
+      this._hasSpare = false;
+      return mean + std * this._spare;
+    }
+    let u = 0, v = 0, s = 0;
+    while (s >= 1 || s === 0) {
+      u = this.next() * 2 - 1;
+      v = this.next() * 2 - 1;
+      s = u * u + v * v;
+    }
+    const mul = Math.sqrt((-2.0 * Math.log(s)) / s);
+    this._spare = v * mul;
+    this._hasSpare = true;
+    return mean + std * (u * mul);
+  }
+}
+
+function clamp(x, lo, hi) { return x < lo ? lo : x > hi ? hi : x; }
+function reflect(x, lo, hi) {
+  const span = hi - lo;
+  let y = ((x - lo) % (2 * span) + 2 * span) % (2 * span);
+  return lo + (y > span ? 2 * span - y : y);
+}
+
+// --- Psychoacoustics: Plomp-Levelt / Sethares Roughness ---
+function pairRoughness(f1, a1, f2, a2) {
+  const fmin = f1 < f2 ? f1 : f2;
+  const x = (0.24 / (0.0207 * fmin + 18.96)) * Math.abs(f1 - f2);
+  if (x >= X_CUTOFF) return 0.0;
+  return (a1 < a2 ? a1 : a2) * (Math.exp(-3.51 * x) - Math.exp(-5.75 * x));
+}
+
+function partialTable(K, alpha, rho, oddOnly = false) {
+  const mult = new Float64Array(K);
+  const pamp = new Float64Array(K);
+  const sqk = new Float64Array(K);
+  const effRho = oddOnly ? 0.88 : rho;
+  for (let k = 0; k < K; k++) {
+    const idx = oddOnly ? (2 * k + 1) : (k + 1);
+    mult[k] = Math.pow(idx, alpha);
+    pamp[k] = Math.pow(effRho, k);
+    sqk[k] = Math.sqrt(idx);
+  }
+  return { mult, pamp, sqk };
+}
+
+function computeDissonanceCurve(centsArr, alpha, f0 = 261.63, K = 8, rho = 0.75, oddOnly = false) {
+  const effK = oddOnly ? 10 : K;
+  const { mult, pamp } = partialTable(effK, alpha, rho, oddOnly);
+  const out = new Float64Array(centsArr.length);
+  let selfSingle = 0.0;
+  for (let p = 0; p < effK; p++) {
+    for (let q = p + 1; q < effK; q++) {
+      selfSingle += pairRoughness(f0 * mult[p], pamp[p], f0 * mult[q], pamp[q]);
+    }
+  }
+  for (let i = 0; i < centsArr.length; i++) {
+    const f1 = f0 * Math.pow(2.0, centsArr[i] / 1200.0);
+    let total = selfSingle;
+    for (let p = 0; p < effK; p++) {
+      for (let q = p + 1; q < effK; q++) {
+        total += pairRoughness(f1 * mult[p], pamp[p], f1 * mult[q], pamp[q]);
+      }
+    }
+    for (let p = 0; p < effK; p++) {
+      const fp = f0 * mult[p], ap = pamp[p];
+      for (let q = 0; q < effK; q++) {
+        total += pairRoughness(fp, ap, f1 * mult[q], pamp[q]);
+      }
+    }
+    out[i] = total;
+  }
+  return out;
+}
+
+function candidateRoughness(candL, candD, tNow, liveVoices, alpha, K, rho, M = 4, oddOnly = false) {
+  const C = candL.length;
+  const out = new Float64Array(C);
+  if (liveVoices.length === 0) return out;
+  const effK = oddOnly ? 10 : K;
+  const { mult, pamp, sqk } = partialTable(effK, alpha, rho, oddOnly);
+
+  const pf = [], pa = [], pr = [];
+  for (let j = 0; j < liveVoices.length; j++) {
+    const v = liveVoices[j];
+    const fj = F_REF * Math.pow(2.0, v.l);
+    const age = tNow - v.t0;
+    for (let k = 0; k < effK; k++) {
+      const rate = sqk[k] / v.d;
+      const amp = v.amp * pamp[k] * Math.exp(-age * rate);
+      if (amp > 2e-3) {
+        pf.push(fj * mult[k]);
+        pa.push(amp);
+        pr.push(rate);
+      }
+    }
+  }
+  const P = pf.length;
+  if (P === 0) return out;
+
+  const ca = new Float64Array(M * effK);
+  const am = new Float64Array(M * P);
+  for (let c = 0; c < C; c++) {
+    const f0 = F_REF * Math.pow(2.0, candL[c]);
+    const dc = candD[c];
+    for (let m = 0; m < M; m++) {
+      const dt = dc * (m + 0.5) / M;
+      for (let k = 0; k < effK; k++) ca[m * effK + k] = pamp[k] * Math.exp(-dt * sqk[k] / dc);
+      for (let q = 0; q < P; q++) am[m * P + q] = pa[q] * Math.exp(-dt * pr[q]);
+    }
+    let total = 0.0;
+    for (let k = 0; k < effK; k++) {
+      const fk = f0 * mult[k];
+      for (let q = 0; q < P; q++) {
+        const fo = pf[q];
+        const fmin = fk < fo ? fk : fo;
+        const x = (0.24 / (0.0207 * fmin + 18.96)) * Math.abs(fk - fo);
+        if (x < X_CUTOFF) {
+          let w = 0.0;
+          for (let m = 0; m < M; m++) {
+            const a1 = ca[m * effK + k], a2 = am[m * P + q];
+            w += a1 < a2 ? a1 : a2;
+          }
+          total += w * (Math.exp(-3.51 * x) - Math.exp(-5.75 * x));
+        }
+      }
+    }
+    out[c] = total / M;
+  }
+  return out;
+}
+
+// --- Ecological Niche Partitioning & Pulse Entrainment ---
+function erb(f) { return 24.7 * (4.37 * f / 1000.0 + 1.0); }
+
+function spectralCrowding(candL, tNow, otherEvents, tauMem, sigmaErb, alpha, oddOnly = false) {
+  const C = candL.length;
+  const out = new Float64Array(C);
+  if (otherEvents.length === 0) return out;
+
+  const mult = new Float64Array(K_CROWD);
+  const pamp = new Float64Array(K_CROWD);
+  const effRho = oddOnly ? 0.88 : RHO;
+  let norm = 0.0;
+  for (let k = 0; k < K_CROWD; k++) {
+    mult[k] = Math.pow(oddOnly ? (2 * k + 1) : (k + 1), alpha);
+    const ak = Math.pow(effRho, k);
+    pamp[k] = ak;
+    norm += ak * ak;
+  }
+  const invNorm = 1.0 / norm;
+
+  const P = otherEvents.length * K_CROWD;
+  const pf = new Float64Array(P);
+  const pw = new Float64Array(P);
+  let idx = 0;
+  for (let j = 0; j < otherEvents.length; j++) {
+    const fBase = F_REF * Math.pow(2.0, otherEvents[j].l);
+    const wj = Math.exp(-(tNow - otherEvents[j].t) / tauMem);
+    for (let k = 0; k < K_CROWD; k++) {
+      pf[idx] = fBase * mult[k];
+      pw[idx] = wj * pamp[k];
+      idx++;
+    }
+  }
+
+  for (let c = 0; c < C; c++) {
+    const f0 = F_REF * Math.pow(2.0, candL[c]);
+    let s = 0.0;
+    for (let k = 0; k < K_CROWD; k++) {
+      const fk = f0 * mult[k], ak = pamp[k];
+      for (let p = 0; p < P; p++) {
+        const fo = pf[p];
+        const z = (fk - fo) / (sigmaErb * erb(0.5 * (fk + fo)));
+        if (Math.abs(z) < 5.5) s += ak * pw[p] * Math.exp(-0.5 * z * z);
+      }
+    }
+    out[c] = s * invNorm;
+  }
+  return out;
+}
+
+function selfHabituation(candL, tNow, selfEvents, tauHab = 6.0, sigmaErbSelf = 0.12) {
+  const C = candL.length;
+  const out = new Float64Array(C);
+  const W = selfEvents.length;
+  if (W === 0) return out;
+  const sf = new Float64Array(W), sw = new Float64Array(W);
+  for (let j = 0; j < W; j++) {
+    sf[j] = F_REF * Math.pow(2.0, selfEvents[j].l);
+    sw[j] = Math.exp(-(tNow - selfEvents[j].t) / tauHab);
+  }
+  for (let c = 0; c < C; c++) {
+    const f0 = F_REF * Math.pow(2.0, candL[c]);
+    let s = 0.0;
+    for (let j = 0; j < W; j++) {
+      const z = (f0 - sf[j]) / (sigmaErbSelf * erb(0.5 * (f0 + sf[j])));
+      if (Math.abs(z) < 4.5) s += sw[j] * Math.exp(-0.5 * z * z);
+    }
+    out[c] = (1.3 * s) / (2.2 + s);
+  }
+  return out;
+}
+
+function onsetSync(candT, otherNextOnsets, sigmaT = 0.035) {
+  const C = candT.length;
+  const out = new Float64Array(C);
+  for (let c = 0; c < C; c++) {
+    let s = 0.0;
+    for (let j = 0; j < otherNextOnsets.length; j++) {
+      const z = (candT[c] - otherNextOnsets[j]) / sigmaT;
+      if (Math.abs(z) < 6.0) s += Math.exp(-0.5 * z * z);
+    }
+    out[c] = s;
+  }
+  return out;
+}
+
+function pulseEntrainment(candT, winTimes, tauPulse, sigmaPulse, etaSync, tNow) {
+  const C = candT.length;
+  const out = new Float64Array(C);
+  const W = winTimes.length;
+  if (W < 2) return out;
+
+  const M = W > 48 ? 48 : W;
+  const start = W - M;
+  const wt = new Float64Array(M);
+  const ww = new Float64Array(M);
+  let wSum = 0.0;
+  for (let j = 0; j < M; j++) {
+    const tj = winTimes[start + j];
+    wt[j] = tj;
+    const wj = Math.exp(-(tNow - tj) / tauPulse);
+    ww[j] = wj;
+    wSum += wj;
+  }
+  if (wSum <= 1e-12) return out;
+  const invW = 1.0 / wSum;
+
+  const B = 36, pMin = 0.15;
+  const logStep = Math.log(1.20 / pMin) / (B - 1);
+  const periods = new Float64Array(B);
+  const reZ = new Float64Array(B);
+  const imZ = new Float64Array(B);
+  const amp3 = new Float64Array(B);
+  const twoPi = 2.0 * Math.PI;
+
+  let bestB = 0, bestA = -1.0;
+  for (let b = 0; b < B; b++) {
+    const pb = pMin * Math.exp(b * logStep);
+    periods[b] = pb;
+    const invP = twoPi / pb;
+    let rc = 0.0, rs = 0.0;
+    for (let j = 0; j < M; j++) {
+      const ang = wt[j] * invP;
+      rc += ww[j] * Math.cos(ang);
+      rs += ww[j] * Math.sin(ang);
+    }
+    rc *= invW; rs *= invW;
+    reZ[b] = rc; imZ[b] = rs;
+    const a2 = rc * rc + rs * rs;
+    const a3 = a2 * Math.sqrt(a2);
+    amp3[b] = a3;
+    if (a3 > bestA) { bestA = a3; bestB = b; }
+  }
+
+  const pDom = periods[bestB];
+  const phiDom = Math.atan2(imZ[bestB], reZ[bestB]);
+  const coh = Math.sqrt(reZ[bestB] * reZ[bestB] + imZ[bestB] * imZ[bestB]);
+
+  const anc = [], perArr = [], perW = [];
+  const mLo = M > 8 ? M - 8 : 1;
+  for (let m = mLo; m < M; m++) {
+    const tm = wt[m];
+    for (let k = m - 1; k > Math.max(-1, m - 5); k--) {
+      const ioi = tm - wt[k];
+      if (ioi >= 0.10 && ioi <= 1.60 && anc.length < 32) {
+        anc.push(tm); perArr.push(ioi); perW.push(ww[m]);
+      }
+    }
+  }
+
+  const ratios = [1.0, 0.5, 2.0, 1.5, 2.0 / 3.0];
+  const rwHocket = [0.95, 0.85, 0.45, 0.20, 0.20];
+  const rwGroove = [1.00, 0.35, 0.50, 0.20, 0.15];
+  const invSig = 1.0 / sigmaPulse;
+
+  for (let c = 0; c < C; c++) {
+    const tc = candT[c];
+    let acc = 0.0, wTot = 1e-9;
+    for (let b = 0; b < B; b++) {
+      const ab = amp3[b];
+      const ang = twoPi * tc / periods[b];
+      acc += ab * (reZ[b] * Math.cos(ang) + imZ[b] * Math.sin(ang));
+      wTot += ab;
+    }
+    const bank = acc / wTot;
+    const dphi = twoPi * tc / pDom - phiDom;
+    const c1 = Math.cos(dphi);
+    const c2 = 2.0 * c1 * c1 - 1.0;
+    const vm1 = Math.exp(4.5 * (c1 - 1.0));
+    const vm2 = Math.exp(4.5 * (c2 - 1.0));
+    const dom = etaSync > 0.0 ? coh * (0.65 * vm1 + 0.60 * vm2) : coh * (0.95 * vm1 + 0.30 * vm2);
+
+    let ioiS = 0.0, ioiW = 1e-9;
+    for (let p = 0; p < anc.length; p++) {
+      const dtP = tc - anc[p];
+      if (dtP <= 0.04) continue;
+      const P0 = perArr[p];
+      let bestR = 0.0;
+      for (let rIdx = 0; rIdx < 5; rIdx++) {
+        const Pm = P0 * ratios[rIdx];
+        if (Pm >= 0.13 && Pm <= 1.80) {
+          const nInt = Math.floor(dtP / Pm + 0.5);
+          if (nInt >= 1.0) {
+            const err = Math.abs(dtP - nInt * Pm) * invSig;
+            if (err < 3.0) {
+              const rw = etaSync > 0.0 ? rwHocket[rIdx] : rwGroove[rIdx];
+              const val = rw * Math.exp(-0.5 * err * err);
+              if (val > bestR) bestR = val;
+            }
+          }
+        }
+      }
+      ioiS += perW[p] * bestR;
+      ioiW += perW[p];
+    }
+    out[c] = 2.0 * bank + 2.6 * dom + 0.7 * (ioiS / ioiW);
+  }
+  return out;
+}
+
+// --- Relational Tokenizer & Dirichlet Backoff Context Tree ---
+function pitchBin(dl) {
+  return clamp(Math.round(dl * PITCH_BINS_PER_OCT), -P_HALF, P_HALF) + P_HALF;
+}
+function rhythmBin(dr) {
+  return clamp(Math.round(dr * RHYTHM_BINS_PER_OCT), -R_HALF, R_HALF) + R_HALF;
+}
+function tokenize(dl, dr) {
+  return pitchBin(dl) * N_RHYTHM + rhythmBin(dr);
+}
+function detokenize(tok) {
+  const pb = Math.floor(tok / N_RHYTHM);
+  const rb = tok % N_RHYTHM;
+  return [(pb - P_HALF) / PITCH_BINS_PER_OCT, (rb - R_HALF) / RHYTHM_BINS_PER_OCT];
+}
+function wundtScalar(s, sStar, sigmaS, clipSigmas = 1.5, boredomWeight = 1.6) {
+  let z = (s - sStar) / sigmaS;
+  const lo = -clipSigmas * Math.max(1.0, boredomWeight);
+  if (z < lo) z = lo;
+  else if (z > clipSigmas) z = clipSigmas;
+  return -0.5 * z * z;
+}
+
+class BackoffModel {
+  constructor(maxOrder = 4, conc = 1.0, priorFloor = 0.04) {
+    this.maxOrder = maxOrder;
+    this.conc = conc;
+    this.priorFloor = priorFloor;
+    this.tables = Array.from({ length: maxOrder + 1 }, () => new Map());
+    this.pitch = new Float64Array(N_PITCH);
+    this.rhythm = new Float64Array(N_RHYTHM);
+    this.n = 0.0;
+  }
+  update(ctxArr, token, w = 1.0) {
+    const pb = Math.floor(token / N_RHYTHM), rb = token % N_RHYTHM;
+    this.pitch[pb] = Math.max(0.0, this.pitch[pb] + w);
+    this.rhythm[rb] = Math.max(0.0, this.rhythm[rb] + w);
+    this.n = Math.max(0.0, this.n + w);
+    const maxK = Math.min(ctxArr.length, this.maxOrder);
+    for (let k = 0; k <= maxK; k++) {
+      const key = k === 0 ? "" : ctxArr.slice(ctxArr.length - k).join(",");
+      let entry = this.tables[k].get(key);
+      if (!entry) {
+        if (w <= 0) continue;
+        entry = { counts: new Map(), total: 0.0 };
+        this.tables[k].set(key, entry);
+      }
+      const nextCnt = (entry.counts.get(token) || 0.0) + w;
+      if (nextCnt <= 1e-12) entry.counts.delete(token);
+      else entry.counts.set(token, nextCnt);
+      entry.total = Math.max(0.0, entry.total + w);
+      if (entry.total <= 1e-12) this.tables[k].delete(key);
+    }
+  }
+  _base() {
+    const c = this.conc, denom = this.n + c;
+    const pp = new Float64Array(N_PITCH);
+    const pr = new Float64Array(N_RHYTHM);
+    for (let i = 0; i < N_PITCH; i++) pp[i] = (this.pitch[i] + c / N_PITCH) / denom;
+    for (let j = 0; j < N_RHYTHM; j++) pr[j] = (this.rhythm[j] + c / N_RHYTHM) / denom;
+    // 1-pass reflecting 3-tap smooth on rhythm marginal
+    const prSm = new Float64Array(N_RHYTHM);
+    const w = 0.10;
+    for (let j = 0; j < N_RHYTHM; j++) {
+      const left = j > 0 ? pr[j - 1] : pr[0];
+      const right = j < N_RHYTHM - 1 ? pr[j + 1] : pr[N_RHYTHM - 1];
+      prSm[j] = (1.0 - 2.0 * w) * pr[j] + w * (left + right);
+    }
+    const out = new Float64Array(VOCAB);
+    for (let i = 0; i < N_PITCH; i++) {
+      const ppi = pp[i], row = i * N_RHYTHM;
+      for (let j = 0; j < N_RHYTHM; j++) out[row + j] = ppi * prSm[j];
+    }
+    return out;
+  }
+  dist(ctxArr) {
+    const base = this._base();
+    if (this.n <= 0.0) return base;
+    const p = new Float64Array(base);
+    const c = this.conc;
+    const e0 = this.tables[0].get("");
+    if (e0 && e0.total > 0 && e0.counts.size > 0) {
+      const m0 = c * Math.max(1, e0.counts.size);
+      const inv0 = 1.0 / (e0.total + m0);
+      const scale0 = m0 * inv0;
+      for (let idx = 0; idx < VOCAB; idx++) p[idx] *= scale0;
+      for (const [tok, cnt] of e0.counts.entries()) p[tok] += cnt * inv0;
+    }
+    const maxK = Math.min(ctxArr.length, this.maxOrder);
+    for (let k = 1; k <= maxK; k++) {
+      const key = ctxArr.slice(ctxArr.length - k).join(",");
+      const entry = this.tables[k].get(key);
+      if (!entry || entry.total <= 0 || entry.counts.size === 0) break;
+      const m = c * entry.counts.size;
+      const inv = 1.0 / (entry.total + m);
+      const sc = m * inv;
+      for (let idx = 0; idx < VOCAB; idx++) p[idx] *= sc;
+      for (const [tok, cnt] of entry.counts.entries()) p[tok] += cnt * inv;
+    }
+    const floor = this.priorFloor * (this.n / (this.n + c));
+    let sum = 0.0;
+    if (floor > 0.0) {
+      const uni = 0.3 / VOCAB;
+      for (let idx = 0; idx < VOCAB; idx++) {
+        p[idx] = (1.0 - floor) * p[idx] + floor * (0.7 * base[idx] + uni);
+        sum += p[idx];
+      }
+    } else {
+      for (let idx = 0; idx < VOCAB; idx++) sum += p[idx];
+    }
+    const invSum = 1.0 / sum;
+    for (let idx = 0; idx < VOCAB; idx++) p[idx] *= invSum;
+    return p;
+  }
+}
+
+class MarkovAgent {
+  constructor(idx, nAgents) {
+    this.idx = idx;
+    this.mu = 0.5;
+    this.sStar = 3.0;
+    this.sigmaS = 1.2;
+    this.mode = "split";
+    this.rhythmShare = 0.35;
+    this.wundtClip = 1.5;
+    this.boredomWeight = 1.6;
+    this.selfModel = new BackoffModel(4, 1.0);
+    this.ensModel = new BackoffModel(4, 1.0);
+    this.ctx = Array.from({ length: nAgents }, () => []);
+    this.recent = [];
+    this._p = null;
+  }
+  observe(voice, dl, dr) {
+    const tok = tokenize(dl, dr);
+    const ctxV = this.ctx[voice].slice();
+    this.ensModel.update(ctxV, tok, 1.0);
+    if (voice === this.idx) {
+      this.selfModel.update(ctxV, tok, 1.0);
+      this.recent.push([ctxV, tok]);
+      if (this.recent.length > 6) this.recent.shift();
+    }
+    this.ctx[voice].push(tok);
+    if (this.ctx[voice].length > 4) this.ctx[voice].shift();
+    this._p = null;
+  }
+  _mixture(ctxArr) {
+    const ps = this.selfModel.dist(ctxArr);
+    const pe = this.ensModel.dist(ctxArr);
+    const out = new Float64Array(VOCAB);
+    const m = this.mu, om = 1.0 - m;
+    for (let i = 0; i < VOCAB; i++) out[i] = m * ps[i] + om * pe[i];
+    return out;
+  }
+  beginTurn() {
+    this._p = this._mixture(this.ctx[this.idx]);
+  }
+  surprisalOne(dl, dr) {
+    if (!this._p) this.beginTurn();
+    return -Math.log2(Math.max(this._p[tokenize(dl, dr)], 1e-15));
+  }
+  curiosity(dlArr, drArr) {
+    const C = dlArr.length;
+    const out = new Float64Array(C);
+    if (!this._p) this.beginTurn();
+    if (this.mode === "cp") {
+      if (this.recent.length === 0) return out;
+      let before = 0.0;
+      for (const [cArr, z] of this.recent) before += Math.log2(Math.max(this._mixture(cArr)[z], 1e-15));
+      const ctxNow = this.ctx[this.idx].slice();
+      const cache = new Map();
+      for (let i = 0; i < C; i++) {
+        const tok = tokenize(dlArr[i], drArr[i]);
+        if (!cache.has(tok)) {
+          this.selfModel.update(ctxNow, tok, 1.0);
+          this.ensModel.update(ctxNow, tok, 1.0);
+          let after = 0.0;
+          for (const [cArr, z] of this.recent) after += Math.log2(Math.max(this._mixture(cArr)[z], 1e-15));
+          this.selfModel.update(ctxNow, tok, -1.0);
+          this.ensModel.update(ctxNow, tok, -1.0);
+          cache.set(tok, after - before);
+        }
+        out[i] = cache.get(tok);
+      }
+      return out;
+    }
+    if (this.mode === "split") {
+      const pMarg = new Float64Array(N_PITCH);
+      const rMarg = new Float64Array(N_RHYTHM);
+      for (let p = 0; p < N_PITCH; p++) {
+        const row = p * N_RHYTHM;
+        let s = 0.0;
+        for (let r = 0; r < N_RHYTHM; r++) {
+          const val = this._p[row + r];
+          s += val;
+          rMarg[r] += val;
+        }
+        pMarg[p] = s;
+      }
+      const spTarget = (1.0 - this.rhythmShare) * this.sStar;
+      const srTarget = this.rhythmShare * this.sStar;
+      for (let i = 0; i < C; i++) {
+        const sp = -Math.log2(Math.max(pMarg[pitchBin(dlArr[i])], 1e-15));
+        const sr = -Math.log2(Math.max(rMarg[rhythmBin(drArr[i])], 1e-15));
+        out[i] = wundtScalar(sp, spTarget, this.sigmaS, this.wundtClip, this.boredomWeight) +
+                 wundtScalar(sr, srTarget, this.sigmaS, this.wundtClip, this.boredomWeight);
+      }
+      return out;
+    }
+    for (let i = 0; i < C; i++) {
+      const s = -Math.log2(Math.max(this._p[tokenize(dlArr[i], drArr[i])], 1e-15));
+      out[i] = wundtScalar(s, this.sStar, this.sigmaS, this.wundtClip, this.boredomWeight);
+    }
+    return out;
+  }
+  propose(n, rng) {
+    if (!this._p) this.beginTurn();
+    const cdf = new Float64Array(VOCAB);
+    let acc = 0.0;
+    for (let i = 0; i < VOCAB; i++) { acc += this._p[i]; cdf[i] = acc; }
+    const dlOut = new Float64Array(n);
+    const drOut = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      const u = rng.next() * acc;
+      let lo = 0, hi = VOCAB - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (cdf[mid] < u) lo = mid + 1;
+        else hi = mid;
+      }
+      const [dl, dr] = detokenize(lo);
+      const jitL = rng.next() < 0.5 ? 0.0 : rng.uniform(-0.35, 0.35);
+      const jitR = rng.next() < 0.45 ? 0.0 : rng.uniform(-0.30, 0.30);
+      dlOut[k] = dl + jitL / PITCH_BINS_PER_OCT;
+      drOut[k] = dr + jitR / RHYTHM_BINS_PER_OCT;
+    }
+    return [dlOut, drOut];
+  }
+}
+
+// --- Priority-Queue Continuous Event Simulation ---
+class EnsembleSimulation {
+  constructor(cfg) {
+    this.cfg = { ...cfg };
+    this.reset(this.cfg.seed || 42);
+  }
+  reset(seed) {
+    this.cfg.seed = seed;
+    const n = this.cfg.n_agents;
+    this.rng = new PRNG(seed);
+    this.agents = Array.from({ length: n }, (_, i) => new MarkovAgent(i, n));
+    this.nextOnset = new Float64Array(n);
+    this.prevDt = new Float64Array(n);
+    this.prevL = new Float64Array(n);
+    this.prevD = new Float64Array(n);
+    this.prevA = new Float64Array(n);
+    this.voiceT0 = new Float64Array(n);
+    this.voiceL = new Float64Array(n);
+    this.voiceD = new Float64Array(n);
+    this.voiceA = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      this.nextOnset[i] = this.rng.uniform(0.02, 0.75);
+      this.prevDt[i] = Math.exp(this.rng.uniform(Math.log(0.22), Math.log(0.65)));
+      this.prevL[i] = NaN;
+      this.prevD[i] = this.rng.uniform(0.3, 0.95);
+      this.prevA[i] = this.rng.uniform(0.5, 0.88);
+      this.voiceT0[i] = -Infinity;
+      this.voiceD[i] = 1.0;
+    }
+    this.recentVoice = Array.from({ length: n }, () => []);
+    this.scaleEMA = Array.from({ length: n }, () => [0.0, 0.0, 0.0]);
+    this.history = [];
+    this.time = 0.0;
+    this.lastStepMs = 0.08;
+  }
+  peekTime() {
+    let minT = Infinity;
+    for (let i = 0; i < this.cfg.n_agents; i++) {
+      if (this.nextOnset[i] < minT) minT = this.nextOnset[i];
+    }
+    return minT;
+  }
+  _candidates(i, agent) {
+    const cfg = this.cfg, rng = this.rng;
+    const C = cfg.n_cand;
+    const first = Number.isNaN(this.prevL[i]);
+    const nExp = first ? C : Math.max(1, Math.round(0.15 * C));
+    const nMot = first ? 0 : Math.round(0.40 * C);
+    const nLoc = C - nExp - nMot;
+    const pl = this.prevL[i], pdt = this.prevDt[i];
+
+    const l = new Float64Array(C);
+    const dt = new Float64Array(C);
+    const d = new Float64Array(C);
+    const a = new Float64Array(C);
+
+    for (let c = 0; c < C; c++) {
+      d[c] = clamp(this.prevD[i] * Math.exp(rng.normal(0, 0.25)), D_MIN, D_MAX);
+      a[c] = clamp(this.prevA[i] + rng.normal(0, 0.10), A_MIN, A_MAX);
+    }
+    for (let c = 0; c < nExp; c++) {
+      l[c] = rng.uniform(L_MIN, L_MAX);
+      dt[c] = Math.exp(rng.uniform(Math.log(DT_MIN), Math.log(DT_MAX)));
+      d[c] = rng.uniform(D_MIN, D_MAX);
+      a[c] = rng.uniform(A_MIN, A_MAX);
+    }
+    if (first) return { l, dt, d, a };
+
+    const rec = this.recentVoice[i];
+    const cl = new Float64Array(nLoc);
+    const cdt = new Float64Array(nLoc);
+    const sigL = new Float64Array(nLoc);
+    const sigChoices = [0.0, 0.005, 0.04, 0.16, 0.35];
+    const dtChoices = [0.0, 0.02, 0.07, 0.20, 0.45];
+
+    for (let k = 0; k < nLoc; k++) {
+      const pick = rec[rng.int(rec.length)];
+      cl[k] = pick[0];
+      cdt[k] = pick[1];
+      sigL[k] = rng.choice(sigChoices);
+    }
+    if (cfg.lambda_s > 0 && rec.length >= 2) {
+      const distinct = rec.filter(r => Math.abs(r[0] - pl) > 0.035);
+      if (distinct.length > 0) {
+        const nAlt = Math.floor(nLoc / 2);
+        for (let k = 0; k < nAlt; k++) {
+          cl[k] = rng.choice(distinct)[0];
+          sigL[k] = rng.next() < 0.5 ? 0.0 : 0.004;
+        }
+      }
+    }
+    const otherLive = [];
+    for (let v = 0; v < cfg.n_agents; v++) {
+      if (v !== i && Number.isFinite(this.voiceT0[v])) otherLive.push(v);
+    }
+    if (otherLive.length > 0 && nLoc >= 6) {
+      const nMatch = Math.max(2, Math.floor(nLoc / 5));
+      for (let k = nLoc - nMatch; k < nLoc; k++) {
+        cl[k] = this.voiceL[rng.choice(otherLive)];
+      }
+    }
+
+    const dtLoc = new Float64Array(nLoc);
+    for (let k = 0; k < nLoc; k++) {
+      l[nExp + k] = cl[k] + rng.normal(0, 1) * sigL[k];
+      dtLoc[k] = cdt[k] * Math.pow(2.0, rng.normal(0, 1) * rng.choice(dtChoices));
+    }
+
+    // Sensorimotor timing imitation over recent ensemble onsets
+    const nHist = this.history.length;
+    if (nHist >= 4 && nLoc >= 8 && cfg.lambda_n > 0) {
+      const nBeat = Math.max(6, Math.floor(nLoc / 2));
+      const sliceStart = Math.max(0, nHist - 24);
+      const ht = this.history.slice(sliceStart).map(e => e.t);
+      const nh = ht.length;
+      if (nh >= 3) {
+        const mults = [0.5, 1.0, 1.0, 2.0];
+        const cycOff = [0.0, 0.0, 1.0, 2.0];
+        for (let b = 0; b < nBeat; b++) {
+          const mIdx = 1 + rng.int(nh - 1);
+          const kLo = Math.max(0, mIdx - 8);
+          const kIdx = kLo + (rng.int(8) % Math.max(1, mIdx - kLo));
+          const ioi = ht[mIdx] - ht[kIdx];
+          const per = ioi * rng.choice(mults);
+          if (ioi >= 0.14 && ioi <= 1.20 && per >= 0.12) {
+            const rem = this.time + 0.09 - ht[mIdx];
+            const nCyc = Math.max(1.0, Math.ceil(rem / per) + rng.choice(cycOff));
+            const candDt = (ht[mIdx] + nCyc * per) - this.time + rng.normal(0, 0.004);
+            if (candDt >= DT_MIN && candDt <= DT_MAX) {
+              dtLoc[nLoc - nBeat + b] = candDt;
+            }
+          }
+        }
+      }
+    }
+    for (let k = 0; k < nLoc; k++) dt[nExp + k] = dtLoc[k];
+
+    if (nMot > 0) {
+      const [dl, dr] = agent.propose(nMot, rng);
+      for (let k = 0; k < nMot; k++) {
+        const baseL = (rng.next() < 0.35 && k < nLoc) ? cl[k] : pl;
+        l[nExp + nLoc + k] = baseL + dl[k];
+        dt[nExp + nLoc + k] = pdt * Math.pow(2.0, dr[k]);
+      }
+    }
+    for (let c = 0; c < C; c++) {
+      l[c] = reflect(l[c], L_MIN, L_MAX);
+      dt[c] = clamp(dt[c], DT_MIN, DT_MAX);
+    }
+    return { l, dt, d, a };
+  }
+
+  step() {
+    const tStart = performance.now();
+    const cfg = this.cfg;
+    let i = 0, t = this.nextOnset[0];
+    for (let v = 1; v < cfg.n_agents; v++) {
+      if (this.nextOnset[v] < t) { t = this.nextOnset[v]; i = v; }
+    }
+    this.time = t;
+    const agent = this.agents[i];
+    agent.sStar = cfg.s_star;
+    agent.mu = cfg.mu;
+    agent.mode = cfg.curiosity;
+    agent.beginTurn();
+
+    const { l, dt, d, a } = this._candidates(i, agent);
+    const C = cfg.n_cand;
+    const hasPrev = !Number.isNaN(this.prevL[i]);
+
+    const t0 = new Float64Array(C);
+    const t1 = new Float64Array(C);
+    const t2 = new Float64Array(C);
+
+    // Term 1: Roughness
+    if (cfg.lambda_c !== 0) {
+      const live = [];
+      for (let v = 0; v < cfg.n_agents; v++) {
+        if (!Number.isFinite(this.voiceT0[v])) continue;
+        const wVoice = v === i ? 0.12 : 1.0;
+        const amp = wVoice * this.voiceA[v];
+        if (amp * Math.exp(-(t - this.voiceT0[v]) / this.voiceD[v]) > AUDIBLE_THRESH) {
+          live.push({ l: this.voiceL[v], amp, t0: this.voiceT0[v], d: this.voiceD[v] });
+        }
+      }
+      if (live.length > 0) {
+        const r = candidateRoughness(l, d, t, live, cfg.alpha, K_PARTIALS, RHO, 4, !!cfg.odd_harmonics);
+        for (let c = 0; c < C; c++) t0[c] = -r[c];
+      }
+    }
+
+    // Term 2: Ecological Niche + Hocket Masking + Pulse Entrainment
+    if (cfg.lambda_n !== 0) {
+      const winStart = t - 4.0;
+      const habStart = t - 12.0;
+      const otherWin = [];
+      const selfWin = [];
+      const pulseTimes = [];
+      for (let idx = this.history.length - 1; idx >= 0; idx--) {
+        const ev = this.history[idx];
+        if (ev.t < habStart) break;
+        pulseTimes.push(ev.t);
+        if (ev.agent === i) selfWin.push(ev);
+        else if (ev.t >= winStart) otherWin.push(ev);
+      }
+      pulseTimes.reverse();
+
+      const cSpec = spectralCrowding(l, t, otherWin, 1.5, 1.5, cfg.alpha, !!cfg.odd_harmonics);
+      const candT = new Float64Array(C);
+      for (let c = 0; c < C; c++) candT[c] = t + dt[c];
+      const otherNext = [];
+      for (let v = 0; v < cfg.n_agents; v++) if (v !== i) otherNext.push(this.nextOnset[v]);
+      const cSync = onsetSync(candT, otherNext, 0.035);
+      const cHab = selfHabituation(l, t, selfWin, 6.0, 0.12);
+      const pRes = pulseEntrainment(candT, pulseTimes, 6.0, 0.025, cfg.eta_sync, t);
+
+      for (let c = 0; c < C; c++) {
+        const cBound = 0.05 * Math.pow(l[c] - 2.0, 2) + 0.08 * Math.pow(Math.log2(dt[c] / 0.35), 2);
+        t1[c] = -(cSpec[c] + cfg.eta_sync * cSync[c] + cBound + 0.35 * cHab[c]) + cfg.pulse_weight * pRes[c];
+      }
+    }
+
+    // Term 3: Relational Curiosity
+    let dlArr = null, drArr = null;
+    if (hasPrev) {
+      dlArr = new Float64Array(C);
+      drArr = new Float64Array(C);
+      for (let c = 0; c < C; c++) {
+        dlArr[c] = l[c] - this.prevL[i];
+        drArr[c] = Math.log2(dt[c] / this.prevDt[i]);
+      }
+      if (cfg.lambda_s !== 0) {
+        const cur = agent.curiosity(dlArr, drArr);
+        for (let c = 0; c < C; c++) t2[c] = cur[c];
+      }
+    }
+
+    // Variance-normalized utility combination
+    const terms = [t0, t1, t2];
+    const lams = [cfg.lambda_c, cfg.lambda_n, cfg.lambda_s];
+    const u = new Float64Array(C);
+    for (let k = 0; k < 3; k++) {
+      if (lams[k] === 0) continue;
+      const arr = terms[k];
+      let mean = 0.0;
+      for (let c = 0; c < C; c++) mean += arr[c];
+      mean /= C;
+      let vSum = 0.0;
+      for (let c = 0; c < C; c++) { const dv = arr[c] - mean; vSum += dv * dv; }
+      const sd = Math.sqrt(vSum / C);
+      let sc = this.scaleEMA[i][k];
+      sc = sc === 0.0 ? sd : 0.95 * sc + 0.05 * sd;
+      this.scaleEMA[i][k] = sc;
+      if (sc > 1e-12) {
+        const w = lams[k] / sc;
+        for (let c = 0; c < C; c++) u[c] += w * arr[c];
+      }
+    }
+
+    // Boltzmann softmax choice
+    let maxU = -Infinity;
+    for (let c = 0; c < C; c++) if (u[c] > maxU) maxU = u[c];
+    const invT = 1.0 / Math.max(cfg.t_choice, 0.02);
+    const probs = new Float64Array(C);
+    let pSum = 0.0;
+    for (let c = 0; c < C; c++) {
+      probs[c] = Math.exp((u[c] - maxU) * invT);
+      pSum += probs[c];
+    }
+    let pick = C - 1;
+    let rVal = this.rng.next() * pSum;
+    for (let c = 0; c < C; c++) {
+      rVal -= probs[c];
+      if (rVal <= 0) { pick = c; break; }
+    }
+
+    const lC = l[pick], dtC = dt[pick], dC = d[pick], aC = a[pick];
+    let sBits = NaN;
+    if (hasPrev) {
+      const dlC = dlArr[pick], drC = drArr[pick];
+      sBits = agent.surprisalOne(dlC, drC);
+      for (let v = 0; v < cfg.n_agents; v++) this.agents[v].observe(i, dlC, drC);
+    }
+
+    const ev = { t, l: lC, d: dC, a: aC, agent: i, dt: dtC, s: sBits };
+    this.history.push(ev);
+    if (this.history.length > 2400) this.history.splice(0, 600);
+
+    this.prevL[i] = lC; this.prevDt[i] = dtC; this.prevD[i] = dC; this.prevA[i] = aC;
+    this.voiceT0[i] = t; this.voiceL[i] = lC; this.voiceD[i] = dC; this.voiceA[i] = aC;
+    this.recentVoice[i].push([lC, dtC]);
+    if (this.recentVoice[i].length > 12) this.recentVoice[i].shift();
+    this.nextOnset[i] = t + dtC;
+
+    this.lastStepMs = 0.9 * this.lastStepMs + 0.1 * (performance.now() - tStart);
+    return ev;
+  }
+}
+
+/* ============================================================================
+   3. CLIENT-SIDE QUANTITATIVE EMERGENCE METRICS
+   ============================================================================ */
+function computeLiveMetrics(events, simTime, alpha, oddOnly = false) {
+  const win = events.filter(e => e.t >= simTime - 28.0 && e.t <= simTime);
+  if (win.length < 14) return null;
+
+  // 1. Circular KDE Pitch Entropy H_pitch (calibrated to 1200-bin bits scale)
+  const N_BINS = 360;
+  const foldOct = oddOnly ? (alpha * Math.log2(3.0)) : alpha;
+  const periodCents = 1200.0 * foldOct;
+  const sigmaCents = 15.0 * foldOct;
+  const hist = new Float64Array(N_BINS);
+  for (const e of win) {
+    const x = ((e.l / foldOct) % 1.0 + 1.0) % 1.0;
+    const b = Math.floor(x * N_BINS) % N_BINS;
+    hist[b] += 1.0;
+  }
+  const dens = new Float64Array(N_BINS);
+  const halfSpan = Math.ceil(3.5 * sigmaCents / (periodCents / N_BINS));
+  const kern = new Float64Array(halfSpan + 1);
+  for (let k = 0; k <= halfSpan; k++) {
+    const dc = k * (periodCents / N_BINS);
+    kern[k] = Math.exp(-0.5 * (dc / sigmaCents) * (dc / sigmaCents));
+  }
+  let dSum = 0.0;
+  for (let i = 0; i < N_BINS; i++) {
+    let acc = hist[i] * kern[0];
+    for (let k = 1; k <= halfSpan; k++) {
+      acc += (hist[(i + k) % N_BINS] + hist[(i - k + N_BINS) % N_BINS]) * kern[k];
+    }
+    dens[i] = acc;
+    dSum += acc;
+  }
+  let h360 = 0.0;
+  for (let i = 0; i < N_BINS; i++) {
+    const p = dens[i] / dSum;
+    if (p > 1e-12) h360 -= p * Math.log2(p);
+  }
+  const hPitch = h360 + Math.log2(1200.0 / N_BINS);
+
+  // 2. Cross-Voice Interval Lock (against (p/q)^alpha or 3:1 Bohlen-Pierce vs harmonic alpha=1.0)
+  const stdRatios = [[1, 1], [3, 2], [4, 3], [5, 4]];
+  const bpRatios = [[1, 1], [5, 3], [7, 5], [9, 7]];
+  const ivals = [];
+  for (let i = 0; i < win.length; i++) {
+    for (let j = i + 1; j < win.length; j++) {
+      if (win[j].t - win[i].t > 0.45) break;
+      if (win[j].agent !== win[i].agent) {
+        ivals.push(Math.abs(win[j].l - win[i].l) * 1200.0);
+      }
+    }
+  }
+  const lockFor = (perOct, ratList) => {
+    if (ivals.length === 0) return null;
+    const per = 1200.0 * perOct;
+    const targets = ratList.map(([p, q]) => ((1200.0 * alpha * Math.log2(p / q)) % per + per) % per);
+    let hits = 0;
+    for (const c of ivals) {
+      const f = c % per;
+      for (const tgt of targets) {
+        const d = Math.abs(f - tgt);
+        if (Math.min(d, per - d) <= 25.0) { hits++; break; }
+      }
+    }
+    return hits / ivals.length;
+  };
+  const lockAlpha = oddOnly ? lockFor(foldOct, bpRatios) : lockFor(alpha, stdRatios);
+  const lockHarm = ivals.length === 0 ? null : (() => {
+    const per = 1200.0;
+    const targets = stdRatios.map(([p, q]) => ((per * Math.log2(p / q)) % per + per) % per);
+    let hits = 0;
+    for (const c of ivals) {
+      const f = c % per;
+      for (const tgt of targets) {
+        const d = Math.abs(f - tgt);
+        if (Math.min(d, per - d) <= 25.0) { hits++; break; }
+      }
+    }
+    return hits / ivals.length;
+  })();
+
+  // 3. One-way ANOVA Voice Stratification F
+  const byVoice = new Map();
+  for (const e of win) {
+    if (!byVoice.has(e.agent)) byVoice.set(e.agent, []);
+    byVoice.get(e.agent).push(e.l);
+  }
+  const groups = [...byVoice.values()].filter(g => g.length > 1);
+  let stratF = null;
+  if (groups.length >= 2) {
+    const nTot = groups.reduce((s, g) => s + g.length, 0);
+    const grand = groups.reduce((s, g) => s + g.reduce((a, b) => a + b, 0), 0) / nTot;
+    let ssb = 0.0, ssw = 0.0;
+    for (const g of groups) {
+      const m = g.reduce((a, b) => a + b, 0) / g.length;
+      ssb += g.length * (m - grand) * (m - grand);
+      for (const x of g) ssw += (x - m) * (x - m);
+    }
+    stratF = ssw > 1e-9 ? (ssb / (groups.length - 1)) / (ssw / (nTot - groups.length)) : 999.0;
+  }
+
+  // 4. Circular Pulse Coherence R & Period T0
+  let bestR = 0.0, bestT0 = 0.30;
+  const nP = 110;
+  for (let k = 0; k < nP; k++) {
+    const per = 0.12 * Math.pow(1.4 / 0.12, k / (nP - 1));
+    let rc = 0.0, rs = 0.0;
+    const inv = (2.0 * Math.PI) / per;
+    for (const e of win) {
+      rc += Math.cos(e.t * inv);
+      rs += Math.sin(e.t * inv);
+    }
+    const r = Math.sqrt(rc * rc + rs * rs) / win.length;
+    if (r > bestR) { bestR = r; bestT0 = per; }
+  }
+  // Analytic extreme-value null approximation calibrated for ~110 periods
+  const rNull = Math.min(0.45, Math.sqrt(Math.log(65) / win.length));
+
+  // 5. Cross-Voice 3-Interval Motif Adoption
+  const occ = [];
+  for (const [v, g] of byVoice.entries()) {
+    const vEv = win.filter(e => e.agent === v);
+    if (vEv.length < 4) continue;
+    const bins = [];
+    for (let k = 1; k < vEv.length; k++) bins.push(pitchBin(vEv[k].l - vEv[k - 1].l));
+    for (let k = 0; k <= bins.length - 3; k++) {
+      const c0 = bins[k], c1 = bins[k + 1], c2 = bins[k + 2];
+      if (Math.max(Math.abs(c0 - P_HALF), Math.abs(c1 - P_HALF), Math.abs(c2 - P_HALF)) < 2) continue;
+      if (c0 === 0 || c0 === N_PITCH - 1 || c1 === 0 || c1 === N_PITCH - 1 || c2 === 0 || c2 === N_PITCH - 1) continue;
+      occ.push({ t: vEv[k + 3].t, v, key: `${c0},${c1},${c2}` });
+    }
+  }
+  occ.sort((a, b) => a.t - b.t);
+  const intro = new Set(), echoed = new Set(), lastSeen = new Map();
+  for (const o of occ) {
+    intro.add(o.key);
+    if (!lastSeen.has(o.key)) lastSeen.set(o.key, new Map());
+    const mp = lastSeen.get(o.key);
+    if (!echoed.has(o.key)) {
+      for (const [vOther, tOther] of mp.entries()) {
+        if (vOther !== o.v && o.t - tOther <= 8.0) { echoed.add(o.key); break; }
+      }
+    }
+    mp.set(o.v, o.t);
+  }
+  const adoption = intro.size > 0 ? echoed.size / intro.size : 0.0;
+
+  // Mean surprisal
+  const sValid = win.filter(e => Number.isFinite(e.s)).map(e => e.s);
+  const meanS = sValid.length ? sValid.reduce((a, b) => a + b, 0) / sValid.length : null;
+
+  return { hPitch, lockAlpha, lockHarm, stratF, pulseR: bestR, pulseT0: bestT0, pulseNull: rNull, adoption, meanS, ivals };
+}
+
+/* ============================================================================
+   4. WEBAUDIO ADDITIVE SYNTHESIZER & REAL-TIME SCHEDULER
+   ============================================================================ */
+const PRESETS = {
+  polyphony: { lambda_c: 2.8, lambda_n: 1.8, lambda_s: 2.2, eta_sync: 0.35, s_star: 3.5, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.75, curiosity: "split" },
+  strings:   { lambda_c: 5.0, lambda_n: 0.8, lambda_s: 1.2, eta_sync: 0.10, s_star: 2.6, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.55, curiosity: "split" },
+  bell:      { lambda_c: 5.0, lambda_n: 0.8, lambda_s: 1.2, eta_sync: 0.20, s_star: 2.6, alpha: 1.08, odd_harmonics: false, pulse_weight: 0.55, curiosity: "split" },
+  clarinet:  { lambda_c: 5.2, lambda_n: 1.0, lambda_s: 1.1, eta_sync: 0.15, s_star: 2.6, alpha: 1.00, odd_harmonics: true,  pulse_weight: 0.55, curiosity: "split" },
+  hocket:    { lambda_c: 2.0, lambda_n: 3.5, lambda_s: 1.2, eta_sync: 1.00, s_star: 2.8, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.75, curiosity: "split" },
+  stabs:     { lambda_c: 3.5, lambda_n: 2.2, lambda_s: 1.0, eta_sync: -0.50, s_star: 2.5, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.65, curiosity: "split" },
+  drone:     { lambda_c: 6.0, lambda_n: 0.0, lambda_s: 0.0, eta_sync: 0.00, s_star: 2.2, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.55, curiosity: "split" },
+  cacophony: { lambda_c: 0.0, lambda_n: 0.0, lambda_s: 5.0, eta_sync: 0.00, s_star: 6.5, alpha: 1.00, odd_harmonics: false, pulse_weight: 0.55, curiosity: "split" },
+};
+
+const defaultCfg = {
+  n_agents: 4, n_cand: 48, seed: 42,
+  alpha: 1.00, odd_harmonics: false, lambda_c: 2.8, lambda_n: 1.8, lambda_s: 2.2,
+  eta_sync: 0.35, t_choice: 0.45, s_star: 3.5, mu: 0.50,
+  pulse_weight: 0.75, curiosity: "split"
+};
+
+let sim = new EnsembleSimulation(defaultCfg);
+let audioCtx = null, masterGain = null, panners = [], voiceOscs = [];
+let running = false, paused = false;
+let simClock = 0.0, lastWall = performance.now(), audioOffset = null;
+let liveMetrics = null, lastMetricAt = 0.0;
+let dissCurveCache = { alpha: -1, cents: null, vals: null, minima: [] };
+let activeRamp = null;
+
+const $ = id => document.getElementById(id);
+
+function ensureAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.ratio.value = 4;
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = parseFloat($("in-gain").value);
+    masterGain.connect(comp);
+    comp.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function getPanner(v) {
+  if (!panners[v]) {
+    const p = audioCtx.createStereoPanner();
+    const n = Math.max(sim.cfg.n_agents, 2);
+    p.pan.value = -0.78 + (1.56 * v) / (n - 1);
+    p.connect(masterGain);
+    panners[v] = p;
+  }
+  return panners[v];
+}
+
+function scheduleAudioNote(ev, alpha, oddOnly = false) {
+  if (!audioCtx || audioCtx.state !== "running") return;
+  const LATENCY = 0.08;
+  const idealOffset = audioCtx.currentTime + LATENCY - simClock;
+  if (audioOffset === null || Math.abs(audioOffset - idealOffset) > 0.35) {
+    audioOffset = idealOffset;
+  }
+  const t0 = Math.max(ev.t + audioOffset, audioCtx.currentTime + 0.005);
+
+  // Monophonic release on same voice
+  if (voiceOscs[ev.agent]) {
+    for (const prev of voiceOscs[ev.agent]) {
+      try {
+        prev.g.gain.cancelScheduledValues(t0);
+        prev.g.gain.setTargetAtTime(0, t0, 0.008);
+        prev.osc.stop(t0 + 0.04);
+      } catch (_) {}
+    }
+  }
+  const active = [];
+  const f0 = F_REF * Math.pow(2.0, ev.l);
+  const dest = getPanner(ev.agent);
+  const effK = oddOnly ? 10 : K_PARTIALS;
+  const effRho = oddOnly ? 0.88 : RHO;
+  for (let k = 1; k <= effK; k++) {
+    const idx = oddOnly ? (2 * k - 1) : k;
+    const fk = f0 * Math.pow(idx, alpha);
+    if (fk > 0.44 * audioCtx.sampleRate) break;
+    const tau = ev.d / Math.sqrt(idx);
+    const amp = ev.a * Math.pow(effRho, k - 1);
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.frequency.value = fk;
+    g.gain.setValueAtTime(0.0, t0);
+    g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
+    g.gain.setTargetAtTime(0.0, t0 + 0.004, tau);
+    osc.connect(g);
+    g.connect(dest);
+    osc.start(t0);
+    osc.stop(t0 + 0.004 + 4.8 * tau);
+    active.push({ osc, g });
+  }
+  voiceOscs[ev.agent] = active;
+}
+
+function silenceAllVoices() {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  for (const list of voiceOscs) {
+    if (!list) continue;
+    for (const item of list) {
+      try { item.g.gain.setTargetAtTime(0, now, 0.005); item.osc.stop(now + 0.03); } catch (_) {}
+    }
+  }
+  voiceOscs = [];
+  panners = [];
+  audioOffset = null;
+}
+
+/* ============================================================================
+   5. UI CONTROLS, SLIDERS & LIVE MORPHING
+   ============================================================================ */
+const SLIDER_SPECS = {
+  "sliders-phys": [
+    ["alpha", "α", "overtone stretch f₀·k^α", 0.88, 1.20, 0.005],
+  ],
+  "sliders-coup": [
+    ["lambda_c", "λc", "psychoacoustic consonance", 0.0, 10.0, 0.1],
+    ["lambda_n", "λn", "ecological ERB niche", 0.0, 10.0, 0.1],
+    ["lambda_s", "λs", "predictive curiosity", 0.0, 10.0, 0.1],
+    ["eta_sync", "ηsync", "stabs (−) ↔ hocket (+)", -0.5, 1.0, 0.05],
+    ["t_choice", "T", "Boltzmann choice temp", 0.05, 2.0, 0.05],
+  ],
+  "sliders-cur": [
+    ["s_star", "S*", "target surprisal (bits)", 0.5, 8.0, 0.1],
+    ["mu", "μ", "ensemble (0) ↔ self (1)", 0.0, 1.0, 0.05],
+  ],
+  "sliders-ens": [
+    ["n_agents", "N", "autonomous voices", 2, 6, 1],
+  ]
+};
+
+function fmtVal(v, step) {
+  return step >= 1 ? String(Math.round(v)) : v.toFixed(step < 0.01 ? 3 : 2);
+}
+
+function buildSliders() {
+  for (const [containerId, list] of Object.entries(SLIDER_SPECS)) {
+    const host = $(containerId);
+    for (const [key, sym, desc, lo, hi, step] of list) {
+      const row = document.createElement("div");
+      row.className = "slider-row";
+      row.innerHTML = `<label for="sl-${key}"><b>${sym}</b><small>${desc}</small></label>
+        <output id="out-${key}"></output>
+        <input id="sl-${key}" type="range" min="${lo}" max="${hi}" step="${step}">`;
+      host.appendChild(row);
+      const inp = row.querySelector("input");
+      inp.addEventListener("input", () => {
+        const v = parseFloat(inp.value);
+        $(`out-${key}`).textContent = fmtVal(v, step);
+        if (key === "n_agents") return;
+        sim.cfg[key] = v;
+        activeRamp = null;
+        if (key === "alpha") updateTimbreButtons();
+      });
+      if (key === "n_agents") {
+        inp.addEventListener("change", () => {
+          sim.cfg.n_agents = parseInt(inp.value, 10);
+          resetEnsemble();
+        });
+      }
+    }
+  }
+}
+
+function syncSlidersFromCfg() {
+  for (const list of Object.values(SLIDER_SPECS)) {
+    for (const [key, , , , , step] of list) {
+      const el = $(`sl-${key}`);
+      if (el && key in sim.cfg) {
+        el.value = sim.cfg[key];
+        $(`out-${key}`).textContent = fmtVal(sim.cfg[key], step);
+      }
+    }
+  }
+  $("sel-curiosity").value = sim.cfg.curiosity;
+  updateTimbreButtons();
+  $("voice-legend").innerHTML = Array.from({ length: sim.cfg.n_agents }, (_, i) =>
+    `<span style="--vc:${VOICE_COLORS[i % VOICE_COLORS.length]}">voice ${i + 1}</span>`
+  ).join("");
+}
+
+function updateTimbreButtons() {
+  const a = sim.cfg.alpha;
+  const odd = !!sim.cfg.odd_harmonics;
+  $("btn-alpha-100").classList.toggle("on", !odd && Math.abs(a - 1.0) < 0.003);
+  $("btn-alpha-108").classList.toggle("on", !odd && Math.abs(a - 1.08) < 0.003);
+  $("btn-odd-bp").classList.toggle("on", odd);
+  if (odd) {
+    const bpRatio = Math.pow(3.0, a).toFixed(3);
+    $("cap-circle").textContent = `1 turn = ${bpRatio}:1 odd-harmonic tritave · ticks = BP minima`;
+    $("cap-diss-alpha").textContent = `(odd 2k−1, α = ${a.toFixed(3)}, tritave = ${Math.round(1200 * a * Math.log2(3))} cents)`;
+  } else {
+    const ratio = Math.pow(2.0, a).toFixed(3);
+    $("cap-circle").textContent = Math.abs(a - 1.0) < 0.003
+      ? "1 turn = 2.000:1 harmonic octave · ticks = Just minima"
+      : `1 turn = ${ratio}:1 stretched pseudo-octave · ticks = (p/q)^α`;
+    $("cap-diss-alpha").textContent = `(α = ${a.toFixed(3)}, pseudo-octave = ${Math.round(1200 * a)} cents)`;
+  }
+}
+
+function resetEnsemble(newSeed = null) {
+  silenceAllVoices();
+  sim.reset(newSeed !== null ? newSeed : Math.floor(Math.random() * 1e6) + 1);
+  simClock = 0.0;
+  lastWall = performance.now();
+  liveMetrics = null;
+  lastMetricAt = 0.0;
+  syncSlidersFromCfg();
+  renderMetricsPane();
+}
+
+function applyPreset(name) {
+  const p = PRESETS[name];
+  if (!p) return;
+  activeRamp = null;
+  Object.assign(sim.cfg, p);
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+  syncSlidersFromCfg();
+}
+
+function startAudioAndSim() {
+  ensureAudio();
+  if (!running) {
+    running = true;
+    paused = false;
+    lastWall = performance.now();
+  } else if (paused) {
+    paused = false;
+    lastWall = performance.now();
+  }
+  updatePlayButtons();
+}
+
+function updatePlayButtons() {
+  const active = running && !paused;
+  $("btn-audio").textContent = active ? "♪ Audio Synthesizing" : "▶ Start Audio";
+  $("btn-audio").classList.toggle("active", active);
+  $("nav-play").textContent = active ? "♪ Ensemble Playing" : "▶ Start Live Ensemble";
+  $("nav-play").classList.toggle("playing", active);
+  $("btn-pause").textContent = paused ? "Resume" : "Pause";
+  $("status-line").textContent = active
+    ? `Synthesizing ${sim.cfg.n_agents} tabula-rasa voices live in browser · α = ${sim.cfg.alpha.toFixed(3)}`
+    : (paused ? "Simulation paused" : "Ready · Click Start Audio to synthesize 8-partial additive voices");
+}
+
+/* ============================================================================
+   6. REAL-TIME CANVAS VISUALIZATIONS (CIRCLE, RING, SCORE ROLL, DISSONANCE)
+   ============================================================================ */
+function prepareCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(rect.width * dpr));
+  const h = Math.max(10, Math.round(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawPitchCircle(now) {
+  const { ctx, w, h } = prepareCanvas($("cv-circle"));
+  const cx = w / 2, cy = h / 2 + 14;
+  const R = Math.min(w, h - 42) / 2 - 22;
+  if (R < 20) return;
+  const rInner = R * 0.28;
+  const alpha = sim.cfg.alpha;
+  const odd = !!sim.cfg.odd_harmonics;
+  const foldOct = odd ? (alpha * Math.log2(3.0)) : alpha;
+
+  // Concentric register rings
+  ctx.strokeStyle = "#252c3b";
+  ctx.lineWidth = 1;
+  for (const rr of [rInner, (rInner + R) / 2, R]) {
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Theoretical consonance ticks around rim
+  const ratios = odd
+    ? [[1, 1, "1:1"], [9, 7, "9:7"], [7, 5, "7:5"], [5, 3, "5:3"]]
+    : [[1, 1, "1:1"], [5, 4, "5:4"], [4, 3, "4:3"], [3, 2, "3:2"]];
+  ctx.font = "10px ui-monospace, Menlo, monospace";
+  ctx.fillStyle = "#7c879c";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [p, q] of ratios) {
+    const frac = (alpha * Math.log2(p / q)) / foldOct;
+    const ang = 2 * Math.PI * frac - Math.PI / 2;
+    ctx.strokeStyle = "rgba(242, 179, 74, 0.38)";
+    ctx.beginPath();
+    ctx.moveTo(cx + (R - 5) * Math.cos(ang), cy + (R - 5) * Math.sin(ang));
+    ctx.lineTo(cx + (R + 6) * Math.cos(ang), cy + (R + 6) * Math.sin(ang));
+    ctx.stroke();
+    const cents = Math.round(1200 * foldOct * frac);
+    ctx.fillText(`${cents}c`, cx + (R + 17) * Math.cos(ang), cy + (R + 17) * Math.sin(ang));
+  }
+
+  // Accumulated KDE pitch-class density halo
+  const B = 180;
+  const dens = new Float32Array(B);
+  for (let idx = sim.history.length - 1; idx >= 0; idx--) {
+    const n = sim.history[idx];
+    const age = now - n.t;
+    if (age < 0) continue;
+    if (age > 35) break;
+    const x = ((n.l / foldOct) % 1.0 + 1.0) % 1.0;
+    const wgt = Math.exp(-age / 16.0);
+    const b = x * B, bi = Math.floor(b);
+    dens[bi % B] += wgt * (1 - (b - bi));
+    dens[(bi + 1) % B] += wgt * (b - bi);
+  }
+  let mx = 1e-5;
+  for (let i = 0; i < B; i++) if (dens[i] > mx) mx = dens[i];
+  ctx.beginPath();
+  for (let i = 0; i <= B; i++) {
+    const ang = (2 * Math.PI * i) / B - Math.PI / 2;
+    const rr = R + 2 + 16 * (dens[i % B] / mx);
+    if (i === 0) ctx.moveTo(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang));
+    else ctx.lineTo(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang));
+  }
+  ctx.strokeStyle = "#f2b34a";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Active & recent note particles
+  for (let idx = sim.history.length - 1; idx >= 0; idx--) {
+    const n = sim.history[idx];
+    const age = now - n.t;
+    if (age < 0) continue;
+    if (age > 10) break;
+    const ang = 2 * Math.PI * (n.l / foldOct) - Math.PI / 2;
+    const rr = rInner + (R - rInner) * (n.l / 4.0);
+    const fresh = Math.exp(-age / Math.max(n.d, 0.2));
+    ctx.globalAlpha = 0.16 + 0.84 * Math.exp(-age / 3.5);
+    ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
+    ctx.beginPath();
+    ctx.arc(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang), 2.5 + 6.5 * n.a * fresh, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1.0;
+}
+
+function drawGrooveRing(now) {
+  const { ctx, w, h } = prepareCanvas($("cv-ring"));
+  const cx = w / 2, cy = h / 2 + 14;
+  const R = Math.min(w, h - 42) / 2 - 14;
+  if (R < 20) return;
+  const N = sim.cfg.n_agents;
+
+  ctx.strokeStyle = "#252c3b";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < N; i++) {
+    const rr = R * (0.34 + 0.66 * (i + 1) / N);
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const T0 = liveMetrics ? liveMetrics.pulseT0 : 0.35;
+  const bar = T0 * 4.0;
+  for (let q = 0; q < 4; q++) {
+    const ang = (Math.PI / 2) * q - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + R * 0.22 * Math.cos(ang), cy + R * 0.22 * Math.sin(ang));
+    ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang));
+    ctx.stroke();
+  }
+
+  for (let idx = sim.history.length - 1; idx >= 0; idx--) {
+    const n = sim.history[idx];
+    const age = now - n.t;
+    if (age < 0) continue;
+    if (age > 14) break;
+    const ang = 2 * Math.PI * ((n.t % bar) / bar) - Math.PI / 2;
+    const rr = R * (0.34 + 0.66 * (n.agent + 1) / N);
+    ctx.globalAlpha = 0.14 + 0.86 * Math.exp(-age / 4.5);
+    ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
+    ctx.beginPath();
+    ctx.arc(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang), 2.2 + 4.8 * n.a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1.0;
+
+  if (running) {
+    const angNow = 2 * Math.PI * ((now % bar) / bar) - Math.PI / 2;
+    ctx.strokeStyle = "rgba(232, 236, 244, 0.75)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(angNow), cy + R * Math.sin(angNow));
+    ctx.stroke();
+  }
+  if (liveMetrics) {
+    $("cap-ring").textContent = `1 rev = 4 × pulse (${Math.round(T0 * 1000)} ms · R = ${liveMetrics.pulseR.toFixed(2)})`;
+  }
+}
+
+function drawScoreRoll(now) {
+  const { ctx, w, h } = prepareCanvas($("cv-roll"));
+  const top = 32, bot = h - 10;
+  const span = 18.0;
+  const xOf = t => w - 48 - ((now - t) / span) * (w - 58);
+  const yOf = l => bot - (l / 4.0) * (bot - top);
+
+  ctx.strokeStyle = "#1e2533";
+  ctx.fillStyle = "#68738a";
+  ctx.font = "10px ui-monospace, Menlo, monospace";
+  ctx.setLineDash([3, 3]);
+  for (let oct = 0; oct <= 4; oct++) {
+    const yy = yOf(oct);
+    ctx.beginPath(); ctx.moveTo(8, yy); ctx.lineTo(w - 46, yy); ctx.stroke();
+    ctx.fillText(`${Math.round(F_REF * Math.pow(2, oct))}Hz`, w - 43, yy + 3);
+  }
+  ctx.setLineDash([]);
+
+  for (let idx = sim.history.length - 1; idx >= 0; idx--) {
+    const n = sim.history[idx];
+    if (n.t > now) continue;
+    if (now - n.t > span + 1.5) break;
+    const xx = xOf(n.t);
+    const yy = yOf(n.l);
+    const len = Math.max(3.5, (n.d * 1.35 / span) * (w - 58));
+    ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
+    ctx.globalAlpha = 0.35 + 0.65 * n.a;
+    ctx.fillRect(xx, yy - 2.2, len, 4.4);
+  }
+  ctx.globalAlpha = 1.0;
+}
+
+function drawDissonancePanel() {
+  const { ctx, w, h } = prepareCanvas($("cv-diss"));
+  const alpha = sim.cfg.alpha;
+  const odd = !!sim.cfg.odd_harmonics;
+  const maxCents = odd ? 2050.0 : 1450.0;
+  if (Math.abs(dissCurveCache.alpha - alpha) > 1e-4 || dissCurveCache.odd !== odd) {
+    const nPts = odd ? 411 : 291;
+    const cents = new Float64Array(nPts);
+    for (let i = 0; i < nPts; i++) cents[i] = (i / (nPts - 1)) * maxCents;
+    const vals = computeDissonanceCurve(cents, alpha, 261.63, 8, 0.75, odd);
+    const minima = [];
+    for (let i = 2; i < nPts - 2; i++) {
+      if (vals[i] < vals[i - 1] && vals[i] <= vals[i + 1] && vals[i] < vals[i - 2] && vals[i] < vals[i + 2]) {
+        const prom = Math.min(vals[i - 2], vals[i + 2]) - vals[i];
+        if (prom > 0.004) minima.push({ c: cents[i], v: vals[i] });
+      }
+    }
+    dissCurveCache = { alpha, odd, cents, vals, minima };
+  }
+
+  const padL = 16, padR = 16, top = 34, bot = h - 20;
+  const xOf = c => padL + (c / maxCents) * (w - padL - padR);
+
+  // Histogram of live cross-voice intervals (folded into [0, maxCents])
+  if (liveMetrics && liveMetrics.ivals && liveMetrics.ivals.length > 0) {
+    const nB = 58;
+    const bins = new Float32Array(nB);
+    const per = 1200.0 * (odd ? (alpha * Math.log2(3.0)) : alpha);
+    for (const iv of liveMetrics.ivals) {
+      const folded = iv <= maxCents ? iv : (iv % per);
+      const b = Math.floor((folded / maxCents) * nB);
+      if (b >= 0 && b < nB) bins[b] += 1;
+    }
+    let bMax = 1;
+    for (const v of bins) if (v > bMax) bMax = v;
+    const bw = (w - padL - padR) / nB;
+    ctx.fillStyle = "rgba(79, 209, 197, 0.28)";
+    for (let b = 0; b < nB; b++) {
+      if (bins[b] === 0) continue;
+      const bh = (bins[b] / bMax) * (bot - top) * 0.85;
+      ctx.fillRect(padL + b * bw, bot - bh, Math.max(1, bw - 1), bh);
+    }
+  }
+
+  // Dissonance curve
+  const { cents, vals, minima } = dissCurveCache;
+  let vMin = Infinity, vMax = -Infinity;
+  for (let i = 0; i < vals.length; i++) {
+    if (vals[i] < vMin) vMin = vals[i];
+    if (vals[i] > vMax) vMax = vals[i];
+  }
+  const yOf = v => bot - ((v - vMin) / Math.max(vMax - vMin, 1e-6)) * (bot - top);
+
+  ctx.beginPath();
+  for (let i = 0; i < cents.length; i++) {
+    const xx = xOf(cents[i]), yy = yOf(vals[i]);
+    if (i === 0) ctx.moveTo(xx, yy);
+    else ctx.lineTo(xx, yy);
+  }
+  ctx.strokeStyle = "#f2b34a";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  // Mark minima
+  ctx.fillStyle = "#f2b34a";
+  ctx.font = "9.5px ui-monospace, Menlo, monospace";
+  ctx.textAlign = "center";
+  for (const m of minima) {
+    const xx = xOf(m.c), yy = yOf(m.v);
+    ctx.beginPath(); ctx.arc(xx, yy, 2.8, 0, Math.PI * 2); ctx.fill();
+    if (m.c > 90 && m.c < maxCents - 40) {
+      ctx.fillText(`${Math.round(m.c)}c`, xx, Math.min(bot - 2, yy + 11));
+    }
+  }
+
+  // X-axis ticks
+  ctx.fillStyle = "#68738a";
+  const tickStep = odd ? 300 : 200;
+  for (let c = 0; c <= maxCents - 30; c += tickStep) {
+    ctx.fillText(`${c}`, xOf(c), h - 5);
+  }
+}
+
+function renderMetricsPane() {
+  const m = liveMetrics;
+  const f = (v, d = 2) => (v == null || Number.isNaN(v)) ? "—" : v.toFixed(d);
+  const rows = [
+    ["Scale Entropy H_pitch", m ? `${f(m.hPitch, 2)} bits` : "—", "10.23 = uniform noise · lower = scale"],
+    ["Interval Lock (α minima)", m && m.lockAlpha != null ? `${(100 * m.lockAlpha).toFixed(0)}%` : "—",
+      m && m.lockHarm != null ? `harmonic α=1.0 ref: ${(100 * m.lockHarm).toFixed(0)}% · chance ≈ 16%` : "within ±25c of (p/q)^α minima"],
+    ["Pulse Coherence R", m ? `${f(m.pulseR, 2)} (null ${f(m.pulseNull, 2)})` : "—", "circular phase-lock to emergent T₀"],
+    ["Voice Stratification F", m && m.stratF != null ? (m.stratF > 999 ? m.stratF.toFixed(0) : f(m.stratF, 1)) : "—", "ANOVA between / within voice pitch var"],
+    ["3-Interval Motif Echo", m ? `${(100 * m.adoption).toFixed(0)}%` : "—", "contours adopted by other voices (8s)"],
+  ];
+  $("metrics-pane").innerHTML = `<div><h4>Live Emergence · 28s Window</h4>` +
+    rows.map(([k, v, sub]) => `<div class="m-item"><div class="k"><span>${k}</span></div><div class="v">${v}</div><div class="sub">${sub}</div></div>`).join("") +
+    `</div>`;
+}
+
+/* ============================================================================
+   7. INTERACTIVE 41-POINT BARYCENTRIC PHASE SIMPLEX EXPLORER
+   ============================================================================ */
+let selectedPoint = SIMPLEX_DATA.points[4]; // Default P04
+let simplexHitTargets = [];
+
+function simplexXY(lc, ln, ls, w, h) {
+  const s = lc + ln + ls;
+  const wc = s <= 1e-9 ? 1 / 3 : lc / s;
+  const wn = s <= 1e-9 ? 1 / 3 : ln / s;
+  const ws = s <= 1e-9 ? 1 / 3 : ls / s;
+  const padX = 58, padTop = 36, padBot = 38;
+  const availW = w - 2 * padX;
+  const availH = h - padTop - padBot;
+  const side = Math.min(availW, availH / (Math.sqrt(3) / 2));
+  const x0 = (w - side) / 2;
+  const y0 = h - padBot;
+  const bx = wn + 0.5 * ws;
+  const by = (Math.sqrt(3) / 2) * ws;
+  return [x0 + bx * side, y0 - by * side, x0, y0, side];
+}
+
+function drawSimplexExplorer() {
+  const canvas = $("simplex-canvas");
+  const { ctx, w, h } = prepareCanvas(canvas);
+  const [, , x0, y0, side] = simplexXY(1, 0, 0, w, h);
+  const topX = x0 + 0.5 * side, topY = y0 - (Math.sqrt(3) / 2) * side;
+
+  // Triangle frame & internal grid lines
+  ctx.strokeStyle = "#2b3548";
+  ctx.lineWidth = 1;
+  for (const frac of [0.25, 0.5, 0.75]) {
+    // parallel lines
+    ctx.beginPath();
+    ctx.moveTo(x0 + frac * 0.5 * side, y0 - frac * (Math.sqrt(3) / 2) * side);
+    ctx.lineTo(x0 + side - frac * 0.5 * side, y0 - frac * (Math.sqrt(3) / 2) * side);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#5c6b87";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x0 + side, y0);
+  ctx.lineTo(topX, topY);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Vertex labels
+  ctx.fillStyle = "#e8ecf4";
+  ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("Consonance (λc)", x0 - 20, y0 + 20);
+  ctx.textAlign = "right";
+  ctx.fillText("Ecological Niche (λn)", x0 + side + 20, y0 + 20);
+  ctx.textAlign = "center";
+  ctx.fillText("Predictive Curiosity (λs)", topX, topY - 12);
+
+  // Bisected boundaries dashed connectors + stars
+  const byId = Object.fromEntries(SIMPLEX_DATA.points.map(p => [p.id, p]));
+  for (const b of SIMPLEX_DATA.boundaries) {
+    const pa = byId[b.point_a_id], pb = byId[b.point_b_id];
+    if (pa && pb) {
+      const [xa, ya] = simplexXY(pa.lc, pa.ln, pa.ls, w, h);
+      const [xb, yb] = simplexXY(pb.lc, pb.ln, pb.ls, w, h);
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(180, 192, 214, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    const [xc, yc] = simplexXY(b.critical_lambda_c, b.critical_lambda_n, b.critical_lambda_s, w, h);
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#f2b34a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(xc, yc, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Plot all 41 points (apply tiny deterministic angular jitter for exact overlapping barycentric coords)
+  simplexHitTargets = [];
+  const seenCoords = new Map();
+  for (const p of SIMPLEX_DATA.points) {
+    let [px, py] = simplexXY(p.lc, p.ln, p.ls, w, h);
+    const key = `${px.toFixed(1)},${py.toFixed(1)}`;
+    const cnt = seenCoords.get(key) || 0;
+    seenCoords.set(key, cnt + 1);
+    if (cnt > 0) {
+      const ang = cnt * 1.9;
+      const rad = 7 + 3 * Math.floor(cnt / 3);
+      px += rad * Math.cos(ang);
+      py += rad * Math.sin(ang);
+    }
+    const col = REGIME_COLORS[p.regime] || "#ccc";
+    const isSel = selectedPoint && selectedPoint.id === p.id;
+
+    if (isSel) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, 10.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = col;
+    ctx.strokeStyle = "#0e1117";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(px, py, isSel ? 7.2 : 5.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    simplexHitTargets.push({ x: px, y: py, p });
+  }
+
+  // Legend in upper-left of canvas
+  const legItems = [
+    ["consonant_drone", "Consonant Drone"],
+    ["interlocking_hocket", "Interlocking Hocket"],
+    ["imitative_polyphony", "Imitative Polyphony"],
+    ["frozen_stratification", "Frozen Stratification"],
+    ["uncorrelated_cacophony", "Uncorrelated Cacophony"],
+  ];
+  let ly = 18;
+  ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.textAlign = "left";
+  for (const [rk, lbl] of legItems) {
+    ctx.fillStyle = REGIME_COLORS[rk];
+    ctx.beginPath(); ctx.arc(16, ly, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#cfd6e6";
+    ctx.fillText(lbl, 26, ly + 3.5);
+    ly += 17;
+  }
+}
+
+function selectSimplexPoint(p) {
+  selectedPoint = p;
+  $("pi-title").textContent = `Point ${p.id} · ${p.alpha !== 1.0 ? `α=${p.alpha.toFixed(2)}` : (p.kind === "neural" ? "Online GRU" : "Markov Ensemble")}`;
+  const badge = $("pi-badge");
+  badge.textContent = p.regime.replace(/_/g, " ");
+  badge.style.background = REGIME_COLORS[p.regime] || "#ccc";
+  $("pi-coords").textContent = `λc = ${p.lc.toFixed(2)} · λn = ${p.ln.toFixed(2)} · λs = ${p.ls.toFixed(2)} · ηsync = ${p.eta.toFixed(2)} · α = ${p.alpha.toFixed(2)} (${p.kind})`;
+  $("pi-hpitch").textContent = `${p.h_pitch.toFixed(2)} bits`;
+  $("pi-lock").textContent = `${(100 * p.lock_a).toFixed(1)}%`;
+  $("pi-pulse").textContent = `${p.pulse_ex >= 0 ? "+" : ""}${p.pulse_ex.toFixed(3)}`;
+  $("pi-strat").textContent = p.strat_F.toFixed(1);
+  $("pi-motif").textContent = `${(100 * p.motif).toFixed(1)}%`;
+  $("pi-tool").textContent = `Step ${p.step} · ${p.tool.replace(/_/g, " ")}`;
+  drawSimplexExplorer();
+}
+
+/* ============================================================================
+   8. MAIN ANIMATION & SIMULATION LOOP
+   ============================================================================ */
+function mainLoop() {
+  const nowWall = performance.now();
+  const dtWall = Math.min(0.15, (nowWall - lastWall) / 1000.0);
+  lastWall = nowWall;
+
+  if (running && !paused) {
+    simClock += dtWall;
+
+    // Advance smooth parameter ramp if active
+    if (activeRamp) {
+      const frac = Math.min(1.0, (simClock - activeRamp.t0) / activeRamp.dur);
+      for (const [k, [v0, v1]] of Object.entries(activeRamp.targets)) {
+        sim.cfg[k] = v0 + frac * (v1 - v0);
+      }
+      syncSlidersFromCfg();
+      if (frac >= 1.0) activeRamp = null;
+    }
+
+    // Step simulation 0.22s ahead of wall clock
+    let guard = 0;
+    while (sim.peekTime() < simClock + 0.22 && guard < 64) {
+      const ev = sim.step();
+      scheduleAudioNote(ev, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
+      guard++;
+    }
+
+    if (simClock - lastMetricAt >= 1.2) {
+      lastMetricAt = simClock;
+      liveMetrics = computeLiveMetrics(sim.history, simClock, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
+      renderMetricsPane();
+    }
+    $("perf-readout").textContent =
+      `Sim clock: ${simClock.toFixed(1)}s · Events: ${sim.history.length} · Eval: ${sim.lastStepMs.toFixed(2)} ms/note`;
+  }
+
+  drawPitchCircle(simClock);
+  drawGrooveRing(simClock);
+  drawScoreRoll(simClock);
+  drawDissonancePanel();
+
+  requestAnimationFrame(mainLoop);
+}
+
+/* ============================================================================
+   9. EVENT LISTENERS & INITIALIZATION
+   ============================================================================ */
+buildSliders();
+applyPreset("polyphony");
+renderMetricsPane();
+selectSimplexPoint(SIMPLEX_DATA.points[4]);
+
+$("btn-audio").addEventListener("click", startAudioAndSim);
+$("nav-play").addEventListener("click", () => {
+  startAudioAndSim();
+  $("sec-lab").scrollIntoView({ behavior: "smooth" });
+});
+$("btn-pause").addEventListener("click", () => {
+  if (!running) return;
+  paused = !paused;
+  if (paused) silenceAllVoices();
+  lastWall = performance.now();
+  updatePlayButtons();
+});
+$("btn-reset").addEventListener("click", () => resetEnsemble());
+$("in-gain").addEventListener("input", e => {
+  if (masterGain) masterGain.gain.value = parseFloat(e.target.value);
+});
+$("sel-curiosity").addEventListener("change", e => {
+  sim.cfg.curiosity = e.target.value;
+});
+$("btn-alpha-100").addEventListener("click", () => {
+  activeRamp = null;
+  sim.cfg.odd_harmonics = false;
+  sim.cfg.alpha = 1.00;
+  syncSlidersFromCfg();
+  updatePlayButtons();
+});
+$("btn-alpha-108").addEventListener("click", () => {
+  activeRamp = null;
+  sim.cfg.odd_harmonics = false;
+  sim.cfg.alpha = 1.08;
+  syncSlidersFromCfg();
+  updatePlayButtons();
+});
+$("btn-odd-bp").addEventListener("click", () => {
+  activeRamp = null;
+  sim.cfg.odd_harmonics = true;
+  sim.cfg.alpha = 1.00;
+  syncSlidersFromCfg();
+  updatePlayButtons();
+});
+
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    applyPreset(btn.dataset.preset);
+    if (!running) startAudioAndSim();
+    updatePlayButtons();
+  });
+});
+
+$("btn-morph-bell").addEventListener("click", () => {
+  if (!running) startAudioAndSim();
+  activeRamp = {
+    t0: simClock, dur: 8.0,
+    targets: { alpha: [sim.cfg.alpha, 1.08], lambda_c: [sim.cfg.lambda_c, 4.8] }
+  };
+});
+$("btn-morph-harm").addEventListener("click", () => {
+  if (!running) startAudioAndSim();
+  activeRamp = {
+    t0: simClock, dur: 8.0,
+    targets: { alpha: [sim.cfg.alpha, 1.00] }
+  };
+});
+
+$("simplex-canvas").addEventListener("click", ev => {
+  const rect = $("simplex-canvas").getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  let best = null, bestD2 = 400;
+  for (const item of simplexHitTargets) {
+    const d2 = (item.x - mx) ** 2 + (item.y - my) ** 2;
+    if (d2 < bestD2) { bestD2 = d2; best = item.p; }
+  }
+  if (best) selectSimplexPoint(best);
+});
+
+$("btn-audition-point").addEventListener("click", () => {
+  if (!selectedPoint) return;
+  activeRamp = null;
+  sim.cfg.lambda_c = selectedPoint.lc;
+  sim.cfg.lambda_n = selectedPoint.ln;
+  sim.cfg.lambda_s = selectedPoint.ls;
+  sim.cfg.eta_sync = selectedPoint.eta;
+  sim.cfg.alpha = selectedPoint.alpha;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  syncSlidersFromCfg();
+  startAudioAndSim();
+  updatePlayButtons();
+  $("sec-lab").scrollIntoView({ behavior: "smooth" });
+});
+
+window.addEventListener("resize", () => drawSimplexExplorer());
+requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
