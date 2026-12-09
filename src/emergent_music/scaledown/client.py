@@ -18,9 +18,12 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import getpass
+import ipaddress
 import json
 import math
 import os
+from pathlib import Path
 import re
 import subprocess
 import time
@@ -37,6 +40,88 @@ MODELS_URL = f"{SCALEDOWN_BASE}/v1/models"
 
 MAX_CLASSIFY_CHUNKS = 50
 SD_BLOCK_SENTINEL = "[--sd-block--]."
+RESERVED_A2FM_GLYPHS = frozenset("✅⊢≈❌❓↻→§🚨🔥")
+
+_PEM_BLOCK_RE = re.compile(
+    r"-----BEGIN\s+(?:[A-Z0-9]+\s+)*PRIVATE\s+KEY-----[\s\S]*?-----END\s+(?:[A-Z0-9]+\s+)*PRIVATE\s+KEY-----"
+)
+_PEM_HEADER_RE = re.compile(r"-----BEGIN\s+(?:[A-Z0-9]+\s+)*PRIVATE\s+KEY-----")
+_BEARER_KEY_RE = re.compile(
+    r"\b(?:"
+    r"Bearer\s+[A-Za-z0-9_\-\.=+/]{12,}"
+    r"|sk-[A-Za-z0-9_\-]{16,}"
+    r"|(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{16,}"
+    r"|github_pat_[A-Za-z0-9_]{20,}"
+    r"|AIza[0-9A-Za-z_\-]{20,}"
+    r"|xox[baprs]-[A-Za-z0-9\-]{12,}"
+    r"|(?:AKIA|ASIA)[0-9A-Z]{16}"
+    r")\b"
+)
+_SECRET_ASSIGN_RE = re.compile(
+    r"(?i)\b(api[_-]?key|secret(?:[_-]?key)?|access[_-]?token|auth[_-]?token|password|passwd)"
+    r"(\s*[:=]\s*)(['\"]?)([A-Za-z0-9_\-\.=+/]{12,})\3"
+)
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b")
+_OS_HOME_RE = re.compile(
+    r"(?:(?<![A-Za-z0-9._\-])/(?:Users|home)/[A-Za-z0-9._\-]+|\b[A-Za-z]:\\Users\\[A-Za-z0-9._\-]+)"
+)
+_MDNS_RE = re.compile(
+    r"\b[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?\.local(?::\d{1,5})?\b",
+    re.IGNORECASE,
+)
+_IPV4_RE = re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3})(:\d{1,5})?\b")
+
+
+def _is_non_public_ipv4(raw_ip: str) -> bool:
+    try:
+        ip = ipaddress.IPv4Address(raw_ip)
+    except ipaddress.AddressValueError:
+        return False
+    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_unspecified or not ip.is_global
+
+
+def scrub_scaledown_text(raw: str) -> str:
+    """Scrub PII, OS home paths, LAN IPs/mDNS, API keys, and escape §A2FM glyphs before ScaleDown HTTP calls."""
+    if not raw:
+        return raw
+    out = _PEM_BLOCK_RE.sub("[REDACTED_KEY]", raw)
+    out = _PEM_HEADER_RE.sub("[REDACTED_KEY]", out)
+    out = _BEARER_KEY_RE.sub("[REDACTED_KEY]", out)
+    out = _SECRET_ASSIGN_RE.sub(r"\1\2\3[REDACTED_KEY]\3", out)
+    out = _EMAIL_RE.sub("[REDACTED_EMAIL]", out)
+    home_str = str(Path.home())
+    if home_str and len(home_str) > 1 and home_str in out:
+        out = out.replace(home_str, "$HOME")
+    out = _OS_HOME_RE.sub("$HOME", out)
+    try:
+        os_user = getpass.getuser().strip()
+    except Exception:
+        os_user = ""
+    if len(os_user) >= 4 and os_user.lower() not in {"root", "user", "test", "admin", "runner"} and os_user in out:
+        out = out.replace(os_user, "$USER")
+    out = _MDNS_RE.sub("[REDACTED_LAN]", out)
+    out = _IPV4_RE.sub(lambda m: "[REDACTED_LAN]" if _is_non_public_ipv4(m.group(1)) else m.group(0), out)
+
+    escaped: list[str] = []
+    for ch in out:
+        cp = ord(ch)
+        if 0xE0000 <= cp <= 0xE01EF or 0x202A <= cp <= 0x202E or 0x2066 <= cp <= 0x2069:
+            continue
+        if ch in RESERVED_A2FM_GLYPHS:
+            escaped.append(f"\\u{cp:04x}")
+        else:
+            escaped.append(ch)
+    return "".join(escaped)
+
+
+def scrub_scaledown_payload(value: Any) -> Any:
+    if isinstance(value, str):
+        return scrub_scaledown_text(value)
+    if isinstance(value, list):
+        return [scrub_scaledown_payload(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): scrub_scaledown_payload(v) for k, v in value.items()}
+    return value
 
 DEFAULT_COT_FIELDS: tuple[str, ...] = (
     "observations_so_far",
@@ -559,6 +644,13 @@ class ScaleDownClient:
             "Content-Type": "application/json",
         }
 
+        sanitized_body = scrub_scaledown_payload(json_body) if json_body is not None else None
+        encoded_content = (
+            json.dumps(sanitized_body, ensure_ascii=False).encode("utf-8")
+            if sanitized_body is not None
+            else None
+        )
+
         last_err: str | None = None
         attempts = 0
         async with self.sem:
@@ -581,7 +673,7 @@ class ScaleDownClient:
                         method,
                         url,
                         headers=headers,
-                        json=json_body,
+                        content=encoded_content,
                         timeout=timeout_s or self.timeout_s,
                     )
                     wall_ms = round((time.perf_counter() - t0) * 1000.0, 2)

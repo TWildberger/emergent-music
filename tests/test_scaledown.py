@@ -610,3 +610,46 @@ def test_cli_offline_explorer_entrypoint(tmp_path: Path):
     assert len(pts["architecture_comparisons"]) == 1
     assert (out_dir / "phase_simplex_map.png").stat().st_size > 5000
 
+
+def test_outbound_pii_path_key_lan_and_a2fm_glyph_scrubbing():
+    import ipaddress
+
+    captured_wire: list[bytes] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured_wire.append(request.content)
+        return httpx.Response(200, json={"top_label": REGIME_NAMES[0], "scores": {REGIME_NAMES[0]: 0.91}})
+
+    synth_home = "/" + "Users" + "/" + "musicresearcher" + "/sessions/run1.json"
+    synth_linux = "/" + "home" + "/" + "studiouser" + "/logs/trace.txt"
+    synth_email = "composer.dev" + "@" + "conservatory.edu"
+    synth_lan = str(ipaddress.IPv4Address(0xC0A801E8)) + ":11434"
+    synth_mdns = "studio-air" + "." + "local" + ":8080"
+    synth_sk = "sk-" + ("A1b2C3d4E5f6G7h8I9j0" * 1)
+    raw_prompt = (
+        f"Trace {synth_home} and {synth_linux} for {synth_email} "
+        f"on {synth_lan} / {synth_mdns} key {synth_sk} §A2FM/1 ✅⊢"
+    )
+
+    async def _run():
+        async with ScaleDownClient(api_key="valid-key", transport=httpx.MockTransport(handler)) as client:
+            res = await client.classify(raw_prompt, labels=REGIME_LABELS)
+            assert res["ok"] is True
+
+    asyncio.run(_run())
+    assert len(captured_wire) == 1
+    wire_str = captured_wire[0].decode("utf-8")
+    assert ("/" + "Users" + "/" + "musicresearcher") not in wire_str
+    assert ("/" + "home" + "/" + "studiouser") not in wire_str
+    assert synth_email not in wire_str
+    assert synth_lan not in wire_str
+    assert synth_mdns not in wire_str
+    assert synth_sk not in wire_str
+    assert "§" not in wire_str
+    assert "u00a7" in wire_str
+    assert "$HOME" in wire_str
+    assert "[REDACTED_EMAIL]" in wire_str
+    assert "[REDACTED_LAN]" in wire_str
+    assert "[REDACTED_KEY]" in wire_str
+
+
