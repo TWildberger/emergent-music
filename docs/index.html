@@ -4,29 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabula-Rasa Acoustic Ensembles — Interactive WebAudio Overtone & Groove Synthesizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('em_study_theme_v2');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <style>
   :root {
-    --bg: #fcfbf9;
+    --bg: #faf9f6;
     --surface: #ffffff;
-    --ink: #1a1d24;
-    --muted: #5b6270;
-    --border: #e3e0d8;
-    --accent: #b85d19;
-    --accent-soft: #fdf3eb;
-    --lab-bg: #0f1218;
-    --lab-panel: #171b24;
-    --lab-card: #1e2430;
-    --lab-line: #2b3344;
-    --lab-ink: #e8ecf4;
-    --lab-dim: #929cb0;
+    --surface-muted: #f2efe8;
+    --nav-bg: rgba(250, 249, 246, 0.90);
+    --ink: #15181e;
+    --muted: #555c68;
+    --border: #dfdace;
+    --accent: #965e0e;
+    --accent-bright: #d49735;
+    --accent-soft: rgba(150, 94, 14, 0.085);
+    --indigo: #1d438a;
+    --lab-bg: #0b0e14;
+    --lab-panel: #111620;
+    --lab-card: #171e2b;
+    --lab-line: #242d3d;
+    --lab-ink: #eaeef5;
+    --lab-dim: #939fb3;
     --lab-gold: #f2b34a;
-    --lab-blue: #5aa9f5;
-    --lab-green: #6fd08c;
-    --lab-red: #ef6f6c;
-    --lab-purple: #b58df1;
-    --serif: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --lab-blue: #38bdf8;
+    --lab-green: #10b981;
+    --lab-red: #f87171;
+    --lab-purple: #818cf8;
+    --serif: "Newsreader", "Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --surface: #111620;
+    --surface-muted: #171e2b;
+    --nav-bg: rgba(11, 14, 20, 0.90);
+    --ink: #eaeef5;
+    --muted: #939fb3;
+    --border: #232c3d;
+    --accent: #f2b34a;
+    --accent-bright: #f2b34a;
+    --accent-soft: rgba(242, 179, 74, 0.11);
+    --indigo: #38bdf8;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 2.5px;
+    width: 100%;
+    background: linear-gradient(90deg, #f2b34a 0%, #38bdf8 52%, #10b981 100%);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -40,9 +69,9 @@
 
   /* Distill-style Academic Header */
   header.hero {
-    background: linear-gradient(180deg, #12161f 0%, #191f2c 100%);
+    background: radial-gradient(ellipse 75% 380px at 50% 0%, rgba(56,189,248,0.10), transparent 70%), linear-gradient(180deg, #0b0e14 0%, #111620 100%);
     color: #f2f4f8;
-    border-bottom: 3px solid var(--lab-gold);
+    border-bottom: 1px solid #242d3d;
     padding: 48px 24px 40px;
   }
   .container { max-width: 1080px; margin: 0 auto; }
@@ -87,7 +116,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(252, 251, 249, 0.94);
+    background: var(--nav-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     font: 500 13px/1 var(--sans);
@@ -120,7 +149,8 @@
   /* Prose Sections */
   section.article-sec { padding: 44px 0 24px; }
   h2.sec-title {
-    font: 700 25px/1.3 var(--sans);
+    font: 600 26px/1.26 var(--serif);
+    position: relative;
     color: var(--ink);
     margin: 0 0 14px;
     letter-spacing: -0.01em;
@@ -556,22 +586,65 @@
     line-height: 1.35;
   }
   .chk-row input { margin-top: 2px; accent-color: var(--lab-gold); }
+
+  h2.sec-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 44px;
+    height: 2px;
+    background: var(--accent-bright);
+  }
+  .eq-main { color: var(--ink) !important; }
+  .callout strong { color: var(--accent) !important; }
+  h3.sub-title { font-family: var(--serif) !important; font-size: 20px !important; color: var(--ink) !important; }
+  .hyp-card .tag { background: var(--surface-muted) !important; color: var(--accent) !important; border: 1px solid var(--border); }
+  .kv-grid div { background: var(--surface-muted) !important; border-color: var(--border) !important; }
+  table.data-table th { background: var(--surface-muted) !important; font-family: var(--mono); }
+  table.data-table th, table.data-table td { border-bottom-color: var(--border) !important; }
+  table.data-table tr:hover { background: var(--accent-soft) !important; }
+  .study-theme-btn {
+    font: 600 11.5px/1 var(--mono);
+    background: var(--surface-muted);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .study-theme-btn:hover { border-color: var(--accent-bright); }
+  details.math-drawer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 15px;
+    margin: 16px 0;
+    font: 14.5px/1.55 var(--sans);
+  }
+  details.math-drawer summary {
+    cursor: pointer;
+    font: 600 12.5px/1.3 var(--mono);
+    color: var(--accent);
+    user-select: none;
+  }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="container">
-    <div class="venue-badge">Interactive WebAudio Physics Instrument · Open Acoustic Sandbox</div>
-    <h1>Tabula-Rasa Acoustic Ensembles: Interactive Overtone &amp; Groove Synthesizer</h1>
+    <div class="venue-badge">● Interactive Sound Lab · Runs Live in Your Browser</div>
+    <h1>Music From Scratch: How Simple Sound Rules Create Scales and Groove</h1>
     <p class="subtitle">
-      A zero-backend WebAudio research instrument testing how untrained continuous-pitch, continuous-time acoustic agents adapt dyadic intervals and interlocking rhythms to physical overtone spectra—with <strong>no prescribed tuning lattice, no metrical beat grid, and no corpus pretraining</strong>.
+      What happens if four virtual musicians improvise together with <strong>no sheet music, no 12-note piano scale, and no metronome</strong>—guided only by how real sound waves clash or ring cleanly, leaving breathing room for one another, and avoiding boredom?
     </p>
     <div class="meta-bar">
-      <div><strong>Author</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
-      <div><strong>Engine Execution</strong>100% Client-Side JS + WebAudio (&lt; 0.35 ms / note, zero server)</div>
-      <div><strong>Architectural Constraints</strong>No 12-TET Lattice · No BPM Grid · Prior-Stripped Toggle Live</div>
-      <div><strong>Empirical Audit</strong>33 Unique Simplex Configs (41 Evals) · 20-Seed Causal Controls</div>
+      <div><strong>Created By</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
+      <div><strong>How It Runs</strong>100% live in your browser (WebAudio synthesis, zero servers)</div>
+      <div><strong>Built-In Music Theory</strong>None — continuous pitch &amp; continuous timing</div>
+      <div><strong>Playable Map</strong>33 tested sound worlds you can click &amp; hear</div>
     </div>
   </div>
 </header>
@@ -579,22 +652,24 @@
 <nav class="toc">
   <div class="nav-inner">
     <div class="links">
-      <a href="#sec-lab">1. Live WebAudio Simulator</a>
-      <a href="#sec-math">2. Three-Force Local Utility</a>
-      <a href="#sec-hypotheses">3. Hypotheses H1–H3 &amp; Stretched Bells</a>
-      <a href="#sec-simplex">4. 33-Point Acoustic Simplex Explorer</a>
-      <a href="#sec-boundaries">5. Bisected Critical Boundaries</a>
+      <a href="#sec-lab">1. Play the Lab</a>
+      <a href="#sec-math">2. Three Simple Rules</a>
+      <a href="#sec-hypotheses">3. The Stretched-Bell Test</a>
+      <a href="#sec-simplex">4. Map of 33 Sound Worlds</a>
+      <a href="#sec-boundaries">5. Key Turning Points</a>
     </div>
-    <button id="nav-play" class="nav-audio-btn">▶ Start Live Ensemble</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="study-theme-btn" onclick="(function(){var d=document.documentElement;var n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('em_study_theme_v2',n);}catch(e){}})()">◐ Obsidian / Paper</button>
+      <button id="nav-play" class="nav-audio-btn">▶ Start Live Ensemble</button>
+    </div>
   </div>
 </nav>
 
-<!-- SECTION 1: LIVE INTERACTIVE SIMULATOR -->
 <section id="sec-lab" class="article-sec" style="padding-top: 28px;">
   <div class="prose">
-    <h2 class="sec-title">1. Interactive Tabula-Rasa Ensemble Laboratory</h2>
+    <h2 class="sec-title">1. Listen Live (and Perturb the Band)</h2>
     <p>
-      Click <strong>▶ Start Audio</strong> below to initialize four autonomous voices in a shared continuous acoustic medium (<span class="math">f<sub>0</sub> &in; [65.4, 1046.5]</span> Hz, inter-onset intervals <span class="math">&Delta;t &in; [0.08, 2.00]</span> s). At every note onset popped from the event priority queue, the active agent evaluates <span class="math">M = 48</span> continuous candidate actions against the physical overtones currently ringing in the room, recent spectral-temporal masking, and its own online Dirichlet-smoothed relational Markov context tree.
+      Press <strong>▶ Start Audio</strong> below to drop four independent voices into a shared room. Before playing each note, a voice tests 48 possible pitches and timings against whatever sound waves are still ringing in the air, picking a note that blends cleanly, stays out of the others' way, and keeps the melody moving. Try the <strong>30-Sec Bell Test</strong> strip to hear them invent a brand-new tuning when you warp the physics of their instruments.
     </p>
   </div>
 
@@ -604,14 +679,14 @@
         <div class="lab-title">
           <button id="btn-audio" class="primary">▶ Start Audio</button>
           <div>
-            <h3>Grid-Free Multi-Agent Psychoacoustic Instrument</h3>
-            <span class="sub" id="status-line">Ready · Click Start Audio or try the 30-second Causal A/B Discovery below</span>
+            <h3>Live Four-Voice Sound Lab</h3>
+            <span class="sub" id="status-line">Ready · Click Start Audio, try the 3-step Bell Test below, or play keys A–K</span>
           </div>
         </div>
         <div class="lab-actions">
           <select id="sel-renderer" title="Switch between strict dry 8-sine psychoacoustic A/B and modal struck/reed synthesis in a shared room">
-            <option value="dry" selected>Renderer: Dry 8-Sine Lab (Exact A/B)</option>
-            <option value="modal">Renderer: Artistic Exciter + Room (Non-Control)</option>
+            <option value="dry" selected>Sound: Pure Overtones (Cleanest Comparison)</option>
+            <option value="modal">Sound: Plucked & Struck + Room Reverb</option>
           </select>
           <button id="btn-toggle-circles" title="Show or hide Shepard Pitch Circle and Pulse Ring">◐ Phase Circles</button>
           <button id="btn-pause">Pause</button>
@@ -623,11 +698,11 @@
       </div>
 
       <div class="ab-strip">
-        <span class="ab-tag">30s Causal A/B</span>
-        <button class="ab-btn" id="btn-ab-harm">⓪ Establish α=1.00 Harmonic World</button>
-        <button class="ab-btn" id="btn-ab-beating">① Same Notes on α=1.08 Bell (Hear Beating)</button>
-        <button class="ab-btn" id="btn-ab-adapt">② Release Agents to Retune to α=1.08</button>
-        <span class="human-hint">🎹 <b>5th-Voice Perturbation:</b> Click Pitch Roll or press keys <code>A S D F G H J K</code> to inject live notes</span>
+        <span class="ab-tag">30-Sec Bell Test</span>
+        <button class="ab-btn" id="btn-ab-harm">1. Normal Strings (Hear Familiar Chords)</button>
+        <button class="ab-btn" id="btn-ab-beating">2. Switch to Stretched Bells (Hear Clash)</button>
+        <button class="ab-btn" id="btn-ab-adapt">3. Let Voices Adapt to the Bells</button>
+        <span class="human-hint">🎹 <b>Jump In:</b> Click the score or press <code>A S D F G H J K</code> to play along</span>
       </div>
 
       <div class="preset-strip">
@@ -658,12 +733,12 @@
           </div>
 
           <div class="ctrl-group">
-            <h4>3-Force Coupling &amp; Hocket Masking</h4>
+            <h4>Balance the Three Rules</h4>
             <div id="sliders-coup"></div>
           </div>
 
           <div class="ctrl-group">
-            <h4>Relational Predictive Curiosity</h4>
+            <h4>Curiosity &amp; Memory Style</h4>
             <select id="sel-curiosity" style="width:100%;margin-bottom:8px;">
               <option value="split" selected>Split Wundt (Pitch + Rhythm Channels)</option>
               <option value="wundt">Joint Token Wundt Curve</option>
@@ -673,18 +748,18 @@
           </div>
 
           <div class="ctrl-group">
-            <h4>Causal Controls &amp; Overlays</h4>
+            <h4>Visual Guides &amp; Strict Mode</h4>
             <label class="chk-row" title="Disables IOI {0.5,1,2}x proposal projection, 20% cross-voice pitch matching, {3/2,2/3} pulse ratio bonuses (36-oscillator bank only), 0.35s tempo pull, and uses full +-0.50-bin continuous jitter">
               <input type="checkbox" id="chk-prior-stripped">
-              <span><b>Prior-Stripped Engine</b> (bank-only pulse, no IOI/pitch-match/distinct-recall/0-jitter spikes, ±0.50 full-bin jitter; 48-cand JS port)</span>
+              <span><b>Strict Zero-Shortcut Mode</b> (removes all rhythm &amp; pitch hints—pure sound physics only)</span>
             </label>
             <label class="chk-row" title="Visualize roughness-well dyad arcs and ghosted rejected candidates on the Pitch Roll">
               <input type="checkbox" id="chk-show-arcs" checked>
-              <span><b>Show Dyad Lock Arcs &amp; Rejected Candidates</b> ("why this note?")</span>
+              <span><b>Show Why Notes Lock In</b> (gold harmony arcs &amp; faint rejected notes)</span>
             </label>
             <label class="chk-row" title="Keep x-axis fixed at 0-1450 cents with Western 498/702/1200c reference lines so moving roughness wells are directly visible">
               <input type="checkbox" id="chk-fixed-cents" checked>
-              <span><b>Fixed Cents Axis</b> (show Western 498/702/1200c reference lines)</span>
+              <span><b>Show Standard Piano Intervals</b> (blue dashed 4th / 5th / octave lines)</span>
             </label>
           </div>
 
@@ -702,16 +777,16 @@
         <div class="lab-stage">
           <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
             <div class="canvas-cap">
-              <b>Continuous Pitch-Time Score Roll · Click Anywhere (or Keys A–K) to Perturb Ensemble</b>
-              <span id="cap-roll">last 18 s · amber arcs = active roughness-well locks · ghost dots = rejected candidates</span>
+              <b>Live Scrolling Score · Click Anywhere (or Press Keys A–K) to Add Your Own Notes</b>
+              <span id="cap-roll">last 18 seconds · gold arcs = clean harmonic locks · faint dots = notes considered & skipped</span>
             </div>
             <canvas id="cv-roll" style="height:235px;cursor:crosshair;"></canvas>
           </div>
 
           <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
             <div class="canvas-cap">
-              <b>Live Plomp–Levelt / Sethares Roughness Landscape <span id="cap-diss-alpha">(α = 1.000)</span></b>
-              <span>K=8 partials at f₀·k^α · orange wells = timbre minima · dashed blue = Western 498/702/1200c · bars = live voice pairs</span>
+              <b>Smooth vs. Clashing Intervals for Current Instrument <span id="cap-diss-alpha">(α = 1.000)</span></b>
+              <span>valleys = sweet spots where overtones line up · dashed blue = standard piano intervals · bars = what voices are playing now</span>
             </div>
             <canvas id="cv-diss" style="height:175px;"></canvas>
           </div>
@@ -739,105 +814,113 @@
   </div>
 </section>
 
-<!-- SECTION 2: MATHEMATICAL WALKTHROUGH -->
+
+
 <section id="sec-math" class="article-sec">
   <div class="prose">
-    <h2 class="sec-title">2. Mathematical Formulation: Three Competing Local Pressures</h2>
+    <h2 class="sec-title">2. Three Everyday Pressures Behind Scales and Rhythm</h2>
     <p>
-      Generative music systems typically bake Western twelve-tone equal temperament (12-TET), metrical bar grids, or corpus-trained neural weights directly into token representations. To ask <em>why</em> ensembles crystallize discrete scales, stratified registers, and syncopated grooves in the first place, we operate without a <strong>prescribed tuning lattice, metrical beat grid, or corpus pretraining</strong> (and expose an explicit <em>Prior-Stripped Mode</em> decoupling proposal heuristics from utility selection): agents emit continuous tuples <span class="math">e = (t<sub>onset</sub>, &ell;, d, a, i)</span> where <span class="math">&ell; = log<sub>2</sub>(f<sub>0</sub> / f<sub>ref</sub>) &in; [0, 4]</span> is unquantized log-frequency and <span class="math">&Delta;t &in; [0.08, 2.0]</span> s is unquantized inter-onset time.
+      Most AI music tools start with Western 12-note piano keys, a 4/4 beat grid, or thousands of human songs already baked in. Here we strip all of that away—voices can pick <em>any</em> frequency on a smooth continuum and wait <em>any</em> fraction of a second—to test whether familiar musical habits emerge on their own from three simple pressures:
     </p>
 
-    <div class="callout">
-      <strong>Variance-Normalized Local Action Utility:</strong> Each voice <span class="math">i</span> maintains an online exponential moving standard deviation <span class="math">&sigma;&#770;<sub>i,k</sub></span> for each physical or cognitive pressure so coupling weights <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> act on dimensionless unit-variance coordinates across arbitrary ensemble sizes.
-    </div>
-
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 1 · Total Candidate Utility &amp; Boltzmann Policy</span><span>Continuous Action Selection</span></div>
-      <div class="eq-main">
-        <span class="math">U<sub>i</sub>(e &mid; H<sub>t</sub>) = </span>
-        <span class="pill-c">&minus;&lambda;<sub>c</sub> D&#771;<sub>rough</sub>(e, A<sub>t</sub>)</span>
-        <span class="math"> + </span>
-        <span class="pill-n">&lambda;<sub>n</sub> N&#771;<sub>niche</sub>(e, W<sub>t</sub>)</span>
-        <span class="math"> + </span>
-        <span class="pill-s">&lambda;<sub>s</sub> C&#771;<sub>curiosity</sub>(e, M<sub>i</sub>)</span>,
-        &nbsp;&nbsp;&nbsp;
-        <span class="math">&pi;<sub>i</sub>(e) &prop; exp(U<sub>i</sub>(e) / T<sub>choice</sub>)</span>
-      </div>
-    </div>
-
-    <h3 class="sub-title">2.1 Vertical Pressure: Plomp–Levelt / Sethares Roughness (<span class="pill-c">&lambda;<sub>c</sub></span>)</h3>
-    <p>
-      Every note excites <span class="math">K = 8</span> physical partials at frequencies <span class="math">f<sub>k</sub> = f<sub>0</sub> &middot; k<sup>&alpha;</sup></span> with amplitudes <span class="math">A<sub>k</sub>(t) = a &rho;<sup>k&minus;1</sup> exp(&minus;(t &minus; t<sub>0</sub>)/(d/&radic;k))</span> (<span class="math">&rho; = 0.75</span>). Sensory beating between any pair of partials <span class="math">(f<sub>p</sub>, a<sub>p</sub>)</span> and <span class="math">(f<sub>q</sub>, a<sub>q</sub>)</span> follows Sethares' (1993) parameterization of the Plomp–Levelt critical-band curve integrated over 4-point midpoint quadrature:
-    </p>
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 2 · Pairwise Critical-Band Sensory Roughness</span><span>8-Partial Overtone Spectrum</span></div>
-      <div class="eq-main">
-        <span class="math">r(f<sub>p</sub>, a<sub>p</sub>, f<sub>q</sub>, a<sub>q</sub>) = min(a<sub>p</sub>, a<sub>q</sub>) [ exp(&minus;3.51 s |f<sub>p</sub> &minus; f<sub>q</sub>|) &minus; exp(&minus;5.75 s |f<sub>p</sub> &minus; f<sub>q</sub>|) ]</span>,
-        &nbsp;&nbsp;
-        <span class="math">s = 0.24 / (0.0207 min(f<sub>p</sub>, f<sub>q</sub>) + 18.96)</span>
-      </div>
-    </div>
-
-    <h3 class="sub-title">2.2 Ecological Pressure: ERB Niche Partitioning &amp; Pulse Resonance (<span class="pill-n">&lambda;<sub>n</sub></span>)</h3>
-    <p>
-      Pure roughness minimization collapses voices into unison or octave drones where overtones overlap without beating. Inspired by Krause's (1993) <em>Acoustic Niche Hypothesis</em>, agents avoid masking across Glasberg–Moore Equivalent Rectangular Bandwidths <span class="math">ERB(f) = 24.7(4.37 f / 1000 + 1)</span> over the first <span class="math">K<sub>crowd</sub> = 4</span> partials, coupled with stimulus-specific self-habituation, simultaneous-onset masking controlled by <span class="math">&eta;<sub>sync</sub> &in; [&minus;0.5, +1.0]</span>, and a continuous 36-oscillator echoic pulse resonator bank over <span class="math">[0.15, 1.20]</span> s:
-    </p>
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 3 · Spectral-Temporal Niche &amp; Hocket Control</span><span>Krause Ecological Partitioning</span></div>
-      <div class="eq-main">
-        <span class="math">N<sub>niche</sub>(e, W<sub>t</sub>) = &minus;( C<sub>spec</sub>(e) + &eta;<sub>sync</sub> C<sub>sync</sub>(t<sub>onset</sub>) + &gamma;<sub>hab</sub> C<sub>hab</sub>(e) + C<sub>bound</sub> ) + &gamma;<sub>pulse</sub> R<sub>pulse</sub>(t<sub>onset</sub>)</span>
-      </div>
-    </div>
-    <p>
-      When <span class="math">&eta;<sub>sync</sub> &gt; 0</span>, simultaneous onsets (<span class="math">&sigma;<sub>t</sub> = 35</span> ms) are penalized while sub-harmonic pulse subdivisions are rewarded, spontaneously producing West African and medieval-style <strong>interlocking hockets</strong>. Setting <span class="math">&eta;<sub>sync</sub> &lt; 0</span> inverts the temporal interaction into synchronized <strong>homorhythmic chordal stabs</strong> while <span class="math">C<sub>spec</sub></span> preserves distinct chord voicings.
-    </p>
-
-    <h3 class="sub-title">2.3 Horizontal Pressure: Transposition-Invariant Relational Curiosity (<span class="pill-s">&lambda;<sub>s</sub></span>)</h3>
-    <p>
-      Agents tokenize completed melodic movements strictly <em>relationally</em> as <span class="math">z<sub>n</sub> = (&Delta;&ell;&#770;<sub>n</sub>, &Delta;r&#770;<sub>n</sub>)</span>—quantizing pitch steps at 24 bins/octave (50-cent quarter-tone resolution, neutral between 12-TET, Just Intonation, and stretched scales) and log-IOI ratios <span class="math">log<sub>2</sub>(&Delta;t<sub>n</sub> / &Delta;t<sub>n&minus;1</sub>)</span> into 15 bins. Discretization occurs <em>exclusively</em> inside sequence memory, never before acoustic physics. Each voice maintains self (<span class="math">p<sup>self</sup></span>) and ensemble (<span class="math">p<sup>ens</sup></span>) Witten–Bell Dirichlet backoff trees up to order <span class="math">L = 4</span>, rewarding moderate surprisal <span class="math">S<sub>i</sub>(e) = &minus;log<sub>2</sub> p&#770;<sub>i</sub>(z)</span> via Berlyne's inverted-U Wundt curve around <span class="math">S<sup>*</sup></span>.
-    </p>
-  </div>
-</section>
-
-<!-- SECTION 3: HYPOTHESES H1-H3 -->
-<section id="sec-hypotheses" class="article-sec" style="padding-top: 12px;">
-  <div class="prose">
-    <h2 class="sec-title">3. Core Scientific Hypotheses &amp; Empirical Findings</h2>
     <div class="hyp-grid">
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H1 · PHASE CRITICALITY</span>
-        <h4>Sharp Regime Boundaries &amp; Triple Point</h4>
+        <span class="tag">RULE 1 · BLEND CLEANLY</span>
+        <h4>Avoid Harsh Overtones</h4>
         <p>
-          Sweeping <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> separates five distinct musical phases—<em>Consonant Drone</em>, <em>Interlocking Hocket</em>, <em>Imitative Polyphony</em>, <em>Frozen Stratification</em>, and <em>Uncorrelated Cacophony</em>—meeting at a critical triple point near <span class="math">(&lambda;<sub>c</sub>&approx;0, &lambda;<sub>n</sub>&approx;2.50, &lambda;<sub>s</sub>&approx;2.92)</span>.
+          Every real string or pipe rings at a main note plus higher overtones. When two notes sit awkwardly close, their overtones wobble and grate against each other; when they line up cleanly (like octaves and fifths), the wobbling vanishes.
         </p>
       </div>
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H2 · PHYSICAL GROUNDING</span>
-        <h4>Inharmonic Bell Counterfactual (<span class="math">&alpha; &ne; 1</span>)</h4>
+        <span class="tag">RULE 2 · LEAVE BREATHING ROOM</span>
+        <h4>Don't Step on Each Other</h4>
         <p>
-          Stretching overtones to <span class="math">f<sub>k</sub> = f<sub>0</sub> k<sup>&alpha;</sup></span> (<span class="math">&alpha; = 1.08</span>, Javanese metallophone-like spectrum) causes agents to abandon Western 2:1 / 3:2 ratios (non-unison harmonic lock drops to <span class="math">3.3%</span>; total <span class="math">15.8%</span>) and lock onto stretched <span class="math">(p/q)<sup>&alpha;</sup></span> dissonance minima (<span class="math">68.3%</span> dyad lock; <span class="math">71.5%</span> total across 10 seeds).
+          If voices only cared about avoiding clashes, everyone would hum the exact same drone forever. Like frogs or birds sharing a nighttime pond, each voice carves out its own pitch range and takes turns in the gaps—creating interlocking rhythms.
         </p>
       </div>
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H3 · NEURAL MEMORY</span>
-        <h4>Markov Trees vs. Online Fast-Weight GRU</h4>
+        <span class="tag">RULE 3 · STAY CURIOUS</span>
+        <h4>Not Too Boring, Not Too Random</h4>
         <p>
-          Replacing tabular backoff with a randomly initialized 2-layer GRU trained strictly online via episode-local BPTT widens the synchronized hocket/polyphony basin (<span class="math">lock<sub>&alpha;</sub>: 0.25 &rarr; 0.40</span> at high curiosity) and self-organizes smooth pitch-interval manifolds in PC1–PC2 space.
+          Repeating one note puts you to sleep; mashing random notes sounds like static. Each voice remembers the last few melodic steps in the room and aims for the "sweet spot" in between—echoing and varying short motifs.
         </p>
       </div>
     </div>
-    <p style="font-size: 15px; color: var(--muted);">
-      <strong>Try H2 Live Above:</strong> Select the <em>Harmonic Strings (α=1.00)</em> preset, observe the cyan cross-voice interval histogram locking onto 0, 498, 702, and 1200 cents in the bottom dissonance chart, and then click <strong>Morph α → 1.08 Bell (8s)</strong>. Watch the orange dissonance wells slide outward to stretched pseudo-octaves (<span class="math">1200&alpha; = 1296</span> cents) and hear the ensemble retune its harmonic vocabulary in real time!
-    </p>
+
+    <details class="math-drawer">
+      <summary>Show exact psychoacoustic equations (Plomp–Levelt roughness, ERB masking &amp; Wundt curiosity)</summary>
+      <div style="margin-top:12px;">
+        <p>
+          Each voice <span class="math">i</span> normalizes the three pressures by their running standard deviation so weights <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> stay balanced:
+        </p>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 1 · Combined Note Score</span><span>Continuous Pitch &amp; Timing</span></div>
+          <div class="eq-main">
+            <span class="math">U<sub>i</sub>(e &mid; H<sub>t</sub>) = </span>
+            <span class="pill-c">&minus;&lambda;<sub>c</sub> D&#771;<sub>rough</sub>(e, A<sub>t</sub>)</span>
+            <span class="math"> + </span>
+            <span class="pill-n">&lambda;<sub>n</sub> N&#771;<sub>niche</sub>(e, W<sub>t</sub>)</span>
+            <span class="math"> + </span>
+            <span class="pill-s">&lambda;<sub>s</sub> C&#771;<sub>curiosity</sub>(e, M<sub>i</sub>)</span>
+          </div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 2 · Sethares / Plomp–Levelt Overtone Roughness (8 Partials at f₀·k^α)</span></div>
+          <div class="eq-main">
+            <span class="math">r(f<sub>p</sub>, a<sub>p</sub>, f<sub>q</sub>, a<sub>q</sub>) = min(a<sub>p</sub>, a<sub>q</sub>) [ exp(&minus;3.51 s |f<sub>p</sub> &minus; f<sub>q</sub>|) &minus; exp(&minus;5.75 s |f<sub>p</sub> &minus; f<sub>q</sub>|) ]</span>
+          </div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 3 · Acoustic Niche &amp; Pulse Resonance</span></div>
+          <div class="eq-main">
+            <span class="math">N<sub>niche</sub>(e, W<sub>t</sub>) = &minus;( C<sub>spec</sub>(e) + &eta;<sub>sync</sub> C<sub>sync</sub>(t<sub>onset</sub>) + &gamma;<sub>hab</sub> C<sub>hab</sub>(e) + C<sub>bound</sub> ) + &gamma;<sub>pulse</sub> R<sub>pulse</sub>(t<sub>onset</sub>)</span>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
-<!-- SECTION 4: INTERACTIVE 33-CONFIGURATION PHASE SIMPLEX -->
+<section id="sec-hypotheses" class="article-sec" style="padding-top: 12px;">
+  <div class="prose">
+    <h2 class="sec-title">3. The Acid Test: What Happens When You Warp the Instruments?</h2>
+    <p>
+      How do we know the voices aren't secretly cheating with hidden Western piano rules? We change the physical shape of the instrument! Guitar strings have neatly spaced overtones (<span class="math">1&times;, 2&times;, 3&times;, 4&times;</span>), which is why standard octaves and fifths sound smooth. Stiff metal bells and Javanese gamelan bars have <strong>stretched overtones</strong>—on those instruments, a normal piano chord actually sounds wobbly and out of tune.
+    </p>
+    <div class="hyp-grid">
+      <div class="hyp-card">
+        <span class="tag">FINDING 1 · FIVE DISTINCT STYLES</span>
+        <h4>Sharp Shifts Like Ice to Water</h4>
+        <p>
+          Dialing the three sliders doesn't produce one mushy average—the room snaps cleanly between five distinct styles: <em>Smooth Drones</em>, <em>Interlocking Groove</em>, <em>Call-and-Response Melodies</em>, <em>Locked Chords</em>, and <em>Free Drift</em>.
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">FINDING 2 · STRETCHED BELLS</span>
+        <h4>They Abandon Piano Scales on Cue</h4>
+        <p>
+          When you switch the physics from strings (<span class="math">&alpha; = 1.00</span>) to stretched bells (<span class="math">&alpha; = 1.08</span>), the voices drop standard Western chords (falling to 3.3%) and retune themselves to the bell's own stretched sweet spots (68.3% lock).
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">FINDING 3 · TWO KINDS OF MEMORY</span>
+        <h4>Exact Echoes vs. Big-Picture Groove</h4>
+        <p>
+          Counting exact recent steps creates tight call-and-response melody echoes, while swapping in a small live-learning neural memory trades literal note-for-note echoing for a stronger overall pulse and harmony lock.
+        </p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Try It in 10 Seconds:</strong> Scroll up to the synth, click <strong>1. Normal Strings</strong> on the Bell Test bar, then click <strong>2. Switch to Stretched Bells</strong> to hear the sudden metallic beating—and finally click <strong>3. Let Voices Adapt</strong> to watch and hear them retune live!
+    </div>
+  </div>
+</section>
+
 <section id="sec-simplex" class="article-sec" style="padding-top: 12px;">
   <div class="prose">
-    <h2 class="sec-title">4. Deduplicated 33-Configuration Coupling Simplex (Acoustic-Only Thresholds)</h2>
+    <h2 class="sec-title">4. Click Through 33 Tested Sound Worlds</h2>
     <p>
-      Auditing all 41 active-bisection evaluations (123 episodes &times; 90 s) yields <strong>33 unique parameter/architecture configurations</strong> (27 at unit timbre <span class="math">&alpha; = 1.00</span>), classified strictly from published acoustic order parameters without <span class="math">&lambda;</span>-coordinate leakage (<em>Frozen Stratification</em>: <span class="math">lock &ge; 0.60, pulse &ge; 0.25, F &ge; 300, step &lt; 5c</span>; <em>Interlocking Hocket</em>: <span class="math">pulse &ge; 0.20, F &ge; 40</span>; <em>Consonant Drone</em>: <span class="math">lock &ge; 0.35, pulse &lt; 0.20, step &lt; 20c</span>; <em>Imitative Polyphony</em>: <span class="math">motif &ge; 0.22, excess &ge; +0.045, step &ge; 15c</span>). <strong>Click any point below</strong> to inspect its 3-seed median telemetry or load it directly into the live synthesizer.
+      Each dot on the triangle below is one of 33 tested balances between <strong>Clean Harmony</strong>, <strong>Breathing Room</strong>, and <strong>Curiosity</strong>. Click any dot to see how steady its beat and tuning were—then hit <strong>▶ Load Coordinates into Live Synth &amp; Play</strong> to hear that exact world for yourself.
     </p>
 
     <div class="explorer-panel">
@@ -868,57 +951,56 @@
         </div>
       </div>
     </div>
+  
   </div>
 </section>
 
-<!-- SECTION 5: BISECTED BOUNDARIES TABLE -->
 <section id="sec-boundaries" class="article-sec" style="padding-top: 8px;">
   <div class="prose">
-    <h2 class="sec-title">5. Summary of Verified Acoustic Regime Crossovers &amp; Exploratory GRU Tradeoff</h2>
+    <h2 class="sec-title">5. Where One Musical Style Snaps Into Another</h2>
     <p>
-      Table 1 summarizes the three acoustically verified regime crossovers on the 90 s horizon alongside the exploratory Stage-1 Markov vs. Stage-2 Online GRU comparison (<span class="math">P04</span> vs. <span class="math">P21</span>), where online BPTT recurrent representations trade literal 3-bin motif echoing for stronger macro-pulse/pitch lock.
+      Just like water freezing at a specific temperature, small nudges across three tipping points flip the room from random wandering into locked harmony, interlocking groove, or echoed melodies:
     </p>
     <div class="table-wrap">
       <table class="data-table">
         <thead>
           <tr>
-            <th>Transition / Comparison</th>
-            <th>Bracketed IDs</th>
-            <th class="num">Critical (λc, λn, λs, η)</th>
-            <th>Order Parameter Shift</th>
+            <th>Musical Shift</th>
+            <th>Map Points</th>
+            <th class="num">Slider Balance</th>
+            <th>What You Hear Change</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Cacophony &harr; Consonant Drone</strong></td>
+            <td><strong>Random Drift &rarr; Smooth Drone</strong></td>
             <td><code>P00 &rarr; P06</code></td>
-            <td class="num">(1.25, 0.00, 0.00, 0.00)</td>
-            <td>Interval lock jumps <span class="math">17.1% &rarr; 52.3%</span>; <span class="math">H<sub>pitch</sub></span> drops <span class="math">10.13 &rarr; 9.21</span> bits</td>
+            <td class="num">(1.25, 0, 0)</td>
+            <td>Clean harmonic lock triples from <strong>17% to 52%</strong> as clashing notes drop away</td>
           </tr>
           <tr>
-            <td><strong>Consonant Drone &harr; Interlocking Hocket</strong></td>
+            <td><strong>Smooth Drone &rarr; Interlocking Groove</strong></td>
             <td><code>P01 &rarr; P13</code></td>
-            <td class="num">(8.75, 1.25, 0.00, &minus;0.06)</td>
-            <td>Pulse excess surges <span class="math">&minus;0.014 &rarr; +0.813</span> while keeping <span class="math">62.6%</span> lock</td>
+            <td class="num">(8.75, 1.25, 0)</td>
+            <td>Voices split into a tight shared beat (<strong>+0.81 pulse lock</strong>) while staying in tune (63%)</td>
           </tr>
           <tr>
-            <td><strong>Unconstrained Drift &harr; Imitative Motif Polyphony</strong></td>
+            <td><strong>Random Drift &rarr; Call-and-Response</strong></td>
             <td><code>P40 &rarr; P23</code></td>
-            <td class="num">(0.00, 0.00, 4.58, 0.00)</td>
-            <td>Cross-voice 3-interval motif adoption jumps <span class="math">19.0% &rarr; 45.5%</span> (<span class="math">+26.1%</span> over surrogate)</td>
+            <td class="num">(0, 0, 4.58)</td>
+            <td>Voices begin trading 3-note melodic phrases back and forth (<strong>19% &rarr; 46%</strong>)</td>
           </tr>
           <tr>
-            <td><strong>Exploratory: Markov vs. Online GRU</strong></td>
+            <td><strong>Pattern Counter vs. Live Neural Memory</strong></td>
             <td><code>P04 vs P21</code></td>
-            <td class="num">(5.00, 5.00, 5.00, 0.00)</td>
-            <td>GRU raises lock (<span class="math">25.0% &rarr; 40.2%</span>) but drops literal 3-bin motif echo (<span class="math">27.6% &rarr; 0.0%</span>)</td>
+            <td class="num">(5, 5, 5)</td>
+            <td>Neural memory locks harmony tighter (<strong>25% &rarr; 40%</strong>) instead of copying literal 3-note phrases</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
-
 <footer>
   <div class="container">
     <strong>Open-Source Reproducibility Artifact</strong> · <a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · Self-contained HTML5 + WebAudio API implementation (<a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">Source on GitHub</a>).<br>
