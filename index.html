@@ -3,30 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>De Novo Multi-Agent Musical Emergence — Interactive WebAudio Supplement</title>
+<title>Tabula-Rasa Acoustic Ensembles — Interactive WebAudio Overtone & Groove Synthesizer</title>
+<script>(function(){try{var t=localStorage.getItem('em_study_theme_v2');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fcfbf9;
-    --surface: #ffffff;
-    --ink: #1a1d24;
-    --muted: #5b6270;
-    --border: #e3e0d8;
-    --accent: #b85d19;
-    --accent-soft: #fdf3eb;
-    --lab-bg: #0f1218;
-    --lab-panel: #171b24;
-    --lab-card: #1e2430;
-    --lab-line: #2b3344;
-    --lab-ink: #e8ecf4;
-    --lab-dim: #929cb0;
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --surface: #111620;
+    --surface-muted: #171e2b;
+    --nav-bg: rgba(11, 14, 20, 0.90);
+    --ink: #eaeef5;
+    --muted: #939fb3;
+    --border: #232c3d;
+    --accent: #f2b34a;
+    --accent-bright: #f2b34a;
+    --accent-soft: rgba(242, 179, 74, 0.11);
+    --indigo: #38bdf8;
+    --lab-bg: #0b0e14;
+    --lab-panel: #111620;
+    --lab-card: #171e2b;
+    --lab-line: #242d3d;
+    --lab-ink: #eaeef5;
+    --lab-dim: #939fb3;
     --lab-gold: #f2b34a;
-    --lab-blue: #5aa9f5;
-    --lab-green: #6fd08c;
-    --lab-red: #ef6f6c;
-    --lab-purple: #b58df1;
-    --serif: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --lab-blue: #38bdf8;
+    --lab-green: #10b981;
+    --lab-red: #f87171;
+    --lab-purple: #818cf8;
+    --serif: "Newsreader", "Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-muted: #f2efe8;
+    --nav-bg: rgba(250, 249, 246, 0.90);
+    --ink: #15181e;
+    --muted: #555c68;
+    --border: #dfdace;
+    --accent: #965e0e;
+    --accent-bright: #d49735;
+    --accent-soft: rgba(150, 94, 14, 0.085);
+    --indigo: #1d438a;
+  }
+  body::before {
+    content: "";
+    display: block;
+    height: 2.5px;
+    width: 100%;
+    background: linear-gradient(90deg, #f2b34a 0%, #38bdf8 52%, #10b981 100%);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -40,9 +70,9 @@
 
   /* Distill-style Academic Header */
   header.hero {
-    background: linear-gradient(180deg, #12161f 0%, #191f2c 100%);
+    background: radial-gradient(ellipse 75% 380px at 50% 0%, rgba(56,189,248,0.10), transparent 70%), linear-gradient(180deg, #0b0e14 0%, #111620 100%);
     color: #f2f4f8;
-    border-bottom: 3px solid var(--lab-gold);
+    border-bottom: 1px solid #242d3d;
     padding: 48px 24px 40px;
   }
   .container { max-width: 1080px; margin: 0 auto; }
@@ -87,7 +117,7 @@
     position: sticky;
     top: 0;
     z-index: 30;
-    background: rgba(252, 251, 249, 0.94);
+    background: var(--nav-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     font: 500 13px/1 var(--sans);
@@ -120,7 +150,8 @@
   /* Prose Sections */
   section.article-sec { padding: 44px 0 24px; }
   h2.sec-title {
-    font: 700 25px/1.3 var(--sans);
+    font: 600 26px/1.26 var(--serif);
+    position: relative;
     color: var(--ink);
     margin: 0 0 14px;
     letter-spacing: -0.01em;
@@ -506,22 +537,158 @@
     color: var(--muted);
     text-align: center;
   }
+
+  .ab-strip {
+    background: linear-gradient(90deg, #1b2232 0%, #231d16 100%);
+    border-bottom: 1px solid var(--lab-line);
+    padding: 9px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .ab-strip .ab-tag {
+    font: 700 10.5px/1 var(--mono);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--lab-gold);
+    background: rgba(242, 179, 74, 0.14);
+    border: 1px solid rgba(242, 179, 74, 0.38);
+    padding: 4px 8px;
+    border-radius: 5px;
+  }
+  .ab-btn {
+    background: #273044 !important;
+    border-color: #4a5a7a !important;
+    color: #f3f6fc !important;
+    font-weight: 600 !important;
+  }
+  .ab-btn.on {
+    background: #d97706 !important;
+    border-color: #f59e0b !important;
+    color: #160f02 !important;
+  }
+  .human-hint {
+    margin-left: auto;
+    color: #8be9fd;
+    font-size: 11.5px;
+  }
+  .stage-top.collapsed .canvas-box { display: none; }
+  .stage-top.collapsed { grid-template-columns: 1fr !important; }
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--lab-ink);
+    margin: 7px 0 3px;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .chk-row input { margin-top: 2px; accent-color: var(--lab-gold); }
+
+  h2.sec-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 44px;
+    height: 2px;
+    background: var(--accent-bright);
+  }
+  .eq-main { color: var(--ink) !important; }
+  .callout strong { color: var(--accent) !important; }
+  h3.sub-title { font-family: var(--serif) !important; font-size: 20px !important; color: var(--ink) !important; }
+  .hyp-card .tag { background: var(--surface-muted) !important; color: var(--accent) !important; border: 1px solid var(--border); }
+  .kv-grid div { background: var(--surface-muted) !important; border-color: var(--border) !important; }
+  table.data-table th { background: var(--surface-muted) !important; font-family: var(--mono); }
+  table.data-table th, table.data-table td { border-bottom-color: var(--border) !important; }
+  table.data-table tr:hover { background: var(--accent-soft) !important; }
+  .study-theme-btn {
+    font: 600 11.5px/1 var(--mono);
+    background: var(--surface-muted);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .study-theme-btn:hover { border-color: var(--accent-bright); }
+  details.math-drawer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 15px;
+    margin: 16px 0;
+    font: 14.5px/1.55 var(--sans);
+  }
+  details.math-drawer summary {
+    cursor: pointer;
+    font: 600 12.5px/1.3 var(--mono);
+    color: var(--accent);
+    user-select: none;
+  }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 20px;
+  }
+  .hero-play-btn {
+    font: 600 14px/1 var(--sans);
+    background: var(--lab-gold);
+    color: #0b0e14;
+    border: 1px solid var(--lab-gold);
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+  }
+  .hero-play-btn.playing {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .hero-jump-link {
+    font: 500 13px/1 var(--sans);
+    color: #c7cfdd;
+    text-decoration: none;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid #2d384d;
+    background: rgba(17, 22, 32, 0.72);
+  }
+  .hero-jump-link:hover { border-color: var(--lab-blue); color: #ffffff; }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--lab-gold);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="container">
-    <div class="venue-badge">Interactive WebAudio Physics Lab · Tabula-Rasa Emergence</div>
-    <h1>De Novo Multi-Agent Musical Emergence from Psychoacoustic Physics, Ecological Niche Partitioning, and Predictive Surprisal</h1>
+    <div class="venue-badge">● Interactive Sound Lab · Runs Live in Your Browser</div>
+    <h1>Music From Scratch: How Simple Sound Rules Create Scales and Groove</h1>
     <p class="subtitle">
-      A zero-backend, browser-native WebAudio simulation of <em>tabula rasa</em> acoustic agents. Hear consonance, non-Western stretched scales, and interlocking polyrhythmic hockets emerge live in continuous pitch and continuous time—with zero hardcoded 12-TET scales, BPM grids, or pre-trained generative priors.
+      Four virtual voices improvise together with <strong>no sheet music, no 12-note piano grid, and no metronome</strong>—choosing each note by how sound waves blend, leaving room for one another, and avoiding repetition.
     </p>
+    <div class="hero-cta-row">
+      <button type="button" id="hero-play" class="hero-play-btn">▶ Play the Four Voices (Starts Sound)</button>
+      <a class="hero-jump-link" href="#sec-lab">Jump to 30-Sec Bell Test ↓</a>
+    </div>
     <div class="meta-bar">
-      <div><strong>Author</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
-      <div><strong>Engine Execution</strong>100% Client-Side JS + WebAudio (&lt; 0.25 ms / note, zero server)</div>
-      <div><strong>Epistemic Prior</strong>Zero 12-TET · Zero Meter Grid · Continuous Hz &amp; Seconds</div>
-      <div><strong>Empirical Corpus</strong>41 Simplex Coordinates · 184.5 Min Simulated Polyphony</div>
+      <div><strong>Created By</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
+      <div><strong>How It Runs</strong>100% live in your browser (WebAudio synthesis, zero servers)</div>
+      <div><strong>Pitch &amp; Timing</strong>Continuous (no fixed 12-note scale; optional pitch/rhythm hints toggleable)</div>
+      <div><strong>Playable Map</strong>33 tested sound worlds you can click &amp; hear</div>
     </div>
   </div>
 </header>
@@ -529,22 +696,24 @@
 <nav class="toc">
   <div class="nav-inner">
     <div class="links">
-      <a href="#sec-lab">1. Live WebAudio Simulator</a>
-      <a href="#sec-math">2. Three-Force Local Utility</a>
-      <a href="#sec-hypotheses">3. Hypotheses H1–H3 &amp; Stretched Bells</a>
-      <a href="#sec-simplex">4. 41-Point Phase Simplex Explorer</a>
-      <a href="#sec-boundaries">5. Bisected Critical Boundaries</a>
+      <a href="#sec-lab">1. Play the Lab</a>
+      <a href="#sec-math">2. Three Simple Rules</a>
+      <a href="#sec-hypotheses">3. The Stretched-Bell Test</a>
+      <a href="#sec-simplex">4. Map of 33 Sound Worlds</a>
+      <a href="#sec-boundaries">5. Key Turning Points</a>
     </div>
-    <button id="nav-play" class="nav-audio-btn">▶ Start Live Ensemble</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="study-theme-btn" onclick="(function(){var d=document.documentElement;var n=d.getAttribute('data-theme')==='dark'?'light':'dark';d.setAttribute('data-theme',n);try{localStorage.setItem('em_study_theme_v2',n);}catch(e){}})()">◐ Obsidian / Paper</button>
+      <button id="nav-play" class="nav-audio-btn">▶ Start Live Ensemble</button>
+    </div>
   </div>
 </nav>
 
-<!-- SECTION 1: LIVE INTERACTIVE SIMULATOR -->
 <section id="sec-lab" class="article-sec" style="padding-top: 28px;">
   <div class="prose">
-    <h2 class="sec-title">1. Interactive Tabula-Rasa Ensemble Laboratory</h2>
+    <h2 class="sec-title">1. Listen Live (and Perturb the Band)</h2>
     <p>
-      Click <strong>▶ Start Audio</strong> below to initialize four autonomous voices in a shared continuous acoustic medium (<span class="math">f<sub>0</sub> &in; [65.4, 1046.5]</span> Hz, inter-onset intervals <span class="math">&Delta;t &in; [0.08, 2.00]</span> s). At every note onset popped from the event priority queue, the active agent evaluates <span class="math">M = 48</span> continuous candidate actions against the physical overtones currently ringing in the room, recent spectral-temporal masking, and its own online Dirichlet-smoothed relational Markov context tree.
+      Press <strong>▶ Start Audio</strong> below to drop four independent voices into a shared room. Before playing each note, a voice tests 48 possible pitches and timings against whatever sound waves are still ringing in the air, picking a note that blends cleanly, stays out of the others' way, and keeps the melody moving. Try the <strong>30-Sec Bell Test</strong> strip to hear them invent a brand-new tuning when you warp the physics of their instruments.
     </p>
   </div>
 
@@ -554,32 +723,45 @@
         <div class="lab-title">
           <button id="btn-audio" class="primary">▶ Start Audio</button>
           <div>
-            <h3>Real-Time Tabula-Rasa Multi-Agent Engine</h3>
-            <span class="sub" id="status-line">Ready · Click Start Audio to synthesize 8-partial additive voices in real time</span>
+            <h3>Live Four-Voice Sound Lab</h3>
+            <span class="sub" id="status-line">Ready · Click Start Audio, try the 3-step Bell Test below, or play keys A–K</span>
           </div>
         </div>
         <div class="lab-actions">
+          <select id="sel-renderer" aria-label="Instrument sound model" title="Switch between strict dry 8-sine psychoacoustic A/B and modal struck/reed synthesis in a shared room">
+            <option value="dry" selected>Sound: Pure Overtones (Cleanest Comparison)</option>
+            <option value="modal">Sound: Plucked &amp; Struck + Room Reverb</option>
+          </select>
+          <button id="btn-toggle-circles" title="Show or hide Shepard Pitch Circle and Pulse Ring">◐ Show Pitch &amp; Pulse</button>
           <button id="btn-pause">Pause</button>
-          <button id="btn-reset">↻ Reset Tabula Rasa</button>
-          <label style="font-size:11.5px;color:var(--lab-dim);display:flex;align-items:center;gap:6px;margin-left:6px;">
-            Gain <input id="in-gain" type="range" min="0.02" max="0.45" step="0.01" value="0.22" style="width:72px;accent-color:var(--lab-gold);">
+          <button id="btn-reset">↻ Reset Voices</button>
+          <label style="font-size:11.5px;color:var(--lab-dim);display:flex;align-items:center;gap:6px;margin-left:4px;">
+            Volume <input id="in-gain" aria-label="Master volume" type="range" min="0.02" max="0.45" step="0.01" value="0.22" style="width:68px;accent-color:var(--lab-gold);">
           </label>
         </div>
       </div>
 
+      <div class="ab-strip">
+        <span class="ab-tag">30-Sec Bell Test</span>
+        <button class="ab-btn" id="btn-ab-harm">1. Normal Strings (Hear Familiar Chords)</button>
+        <button class="ab-btn" id="btn-ab-beating">2. Switch to Stretched Bells (Hear Clash)</button>
+        <button class="ab-btn" id="btn-ab-adapt">3. Let Voices Adapt to the Bells</button>
+        <span class="human-hint">🎹 <b>Jump In:</b> Click the score or press <code>A S D F G H J K</code> to play along</span>
+      </div>
+
       <div class="preset-strip">
-        <span class="lbl">1-Click Presets:</span>
-        <button class="preset-btn active" data-preset="polyphony">Balanced Polyphony</button>
-        <button class="preset-btn" data-preset="strings">Harmonic Strings (α=1.00)</button>
-        <button class="preset-btn" data-preset="bell">Inharmonic Javanese Bell (α=1.08)</button>
-        <button class="preset-btn" data-preset="clarinet">Clarinet Bohlen–Pierce (3:1 Odd)</button>
-        <button class="preset-btn" data-preset="hocket">Interlocking Hocket</button>
-        <button class="preset-btn" data-preset="stabs">Chordal Stabs</button>
-        <button class="preset-btn" data-preset="drone">Pure Consonance Drone</button>
-        <button class="preset-btn" data-preset="cacophony">High-Surprisal Cacophony</button>
-        <span class="lbl" style="margin-left:8px;">Live Ramps:</span>
-        <button class="morph-btn" id="btn-morph-bell">Morph α → 1.08 Bell (8s)</button>
-        <button class="morph-btn" id="btn-morph-harm">Morph α → 1.00 Strings (8s)</button>
+        <span class="lbl">Sound Presets:</span>
+        <button class="preset-btn active" data-preset="polyphony">Balanced Four Voices</button>
+        <button class="preset-btn" data-preset="strings">Normal Strings (α=1.00)</button>
+        <button class="preset-btn" data-preset="bell">Stretched Bell (α=1.08)</button>
+        <button class="preset-btn" data-preset="clarinet">Clarinet-Like Odd Pipe (3:1 Tritave)</button>
+        <button class="preset-btn" data-preset="hocket">Call &amp; Response (Hocket)</button>
+        <button class="preset-btn" data-preset="stabs">Synchronized Chords</button>
+        <button class="preset-btn" data-preset="drone">Steady Harmony Drone</button>
+        <button class="preset-btn" data-preset="cacophony">Random Drift (Rules Off)</button>
+        <span class="lbl" style="margin-left:8px;">Tuning Glides:</span>
+        <button class="morph-btn" id="btn-morph-bell">Glide α → 1.08 (8s)</button>
+        <button class="morph-btn" id="btn-morph-harm">Glide α → 1.00 (8s)</button>
       </div>
 
       <div class="lab-grid">
@@ -595,22 +777,38 @@
           </div>
 
           <div class="ctrl-group">
-            <h4>3-Force Coupling &amp; Hocket Masking</h4>
+            <h4>Balance the Three Rules</h4>
             <div id="sliders-coup"></div>
           </div>
 
           <div class="ctrl-group">
-            <h4>Relational Predictive Curiosity</h4>
-            <select id="sel-curiosity" style="width:100%;margin-bottom:8px;">
-              <option value="split" selected>Split Wundt (Pitch + Rhythm Channels)</option>
-              <option value="wundt">Joint Token Wundt Curve</option>
-              <option value="cp">Compression Progress (Schmidhuber)</option>
+            <h4>Curiosity &amp; Memory Model</h4>
+            <select id="sel-curiosity" aria-label="Curiosity and memory model" style="width:100%;margin-bottom:8px;">
+              <option value="split" selected>Separate Pitch + Rhythm Surprise (Split Wundt)</option>
+              <option value="wundt">Combined Note Surprise (Joint Wundt)</option>
+              <option value="cp">Pattern-Learning Reward (Compression Progress)</option>
             </select>
             <div id="sliders-cur"></div>
           </div>
 
           <div class="ctrl-group">
-            <h4>Ensemble Voices</h4>
+            <h4>Visual Guides &amp; Hints</h4>
+            <label class="chk-row" title="Disables IOI {0.5,1,2}x proposal projection, 20% cross-voice pitch matching, {3/2,2/3} pulse ratio bonuses (36-oscillator bank only), 0.35s tempo pull, and uses full +-0.50-bin continuous jitter">
+              <input type="checkbox" id="chk-prior-stripped">
+              <span><b>Disable Pitch &amp; Rhythm Hints</b> (turns off pitch-matching &amp; pulse-ratio bonuses)</span>
+            </label>
+            <label class="chk-row" title="Visualize roughness-well dyad arcs and ghosted rejected candidates on the Pitch Roll">
+              <input type="checkbox" id="chk-show-arcs" checked>
+              <span><b>Show Why Notes Lock In</b> (gold harmony arcs &amp; faint rejected notes)</span>
+            </label>
+            <label class="chk-row" title="Keep x-axis fixed at 0-1450 cents with Western 498/702/1200c reference lines so moving roughness wells are directly visible">
+              <input type="checkbox" id="chk-fixed-cents" checked>
+              <span><b>Show Standard Piano Intervals</b> (blue dashed 4th / 5th / octave lines)</span>
+            </label>
+          </div>
+
+          <div class="ctrl-group">
+            <h4>Ensemble Voices (+ Human)</h4>
             <div id="sliders-ens"></div>
             <div id="voice-legend" class="voice-legend" style="margin-top:6px;"></div>
           </div>
@@ -621,7 +819,23 @@
         </aside>
 
         <div class="lab-stage">
-          <div class="stage-top">
+          <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
+            <div class="canvas-cap">
+              <b>Live Scrolling Score · Click Anywhere (or Press Keys A–K) to Add Your Own Notes</b>
+              <span id="cap-roll">last 18 seconds · gold arcs = clean harmonic locks · faint dots = notes considered & skipped</span>
+            </div>
+            <canvas id="cv-roll" style="height:235px;cursor:crosshair;"></canvas>
+          </div>
+
+          <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
+            <div class="canvas-cap">
+              <b>Smooth vs. Clashing Intervals for Current Instrument <span id="cap-diss-alpha">(α = 1.000)</span></b>
+              <span>valleys = sweet spots where overtones line up · dashed blue = standard piano intervals · bars = what voices are playing now</span>
+            </div>
+            <canvas id="cv-diss" style="height:175px;"></canvas>
+          </div>
+
+          <div class="stage-top collapsed" id="stage-secondary">
             <div class="canvas-box">
               <div class="canvas-cap">
                 <b>Shepard Pseudo-Octave Pitch Circle</b>
@@ -638,127 +852,119 @@
             </div>
             <div class="metrics-pane" id="metrics-pane"></div>
           </div>
-
-          <div class="canvas-box" style="border-right:0;border-bottom:1px solid var(--lab-line);">
-            <div class="canvas-cap">
-              <b>Continuous Pitch-Time Score Roll (Unquantized Log-Frequency)</b>
-              <span>last 18 s · horizontal dashed guides = octaves above 65.4 Hz (C2–C6)</span>
-            </div>
-            <canvas id="cv-roll"></canvas>
-          </div>
-
-          <div class="canvas-box" style="border-right:0;">
-            <div class="canvas-cap">
-              <b>Live Plomp–Levelt / Sethares Dissonance Landscape <span id="cap-diss-alpha">(α = 1.000)</span></b>
-              <span>8 partials at f₀·k^α · orange markers = theoretical consonance minima · cyan bars = live cross-voice intervals</span>
-            </div>
-            <canvas id="cv-diss"></canvas>
-          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SECTION 2: MATHEMATICAL WALKTHROUGH -->
+
+
 <section id="sec-math" class="article-sec">
   <div class="prose">
-    <h2 class="sec-title">2. Mathematical Formulation: Three Competing Local Pressures</h2>
+    <h2 class="sec-title">2. Three Everyday Pressures Behind Scales and Rhythm</h2>
     <p>
-      Generative music systems typically bake Western twelve-tone equal temperament (12-TET), metrical bar grids, or corpus-trained neural weights directly into token representations. To ask <em>why</em> ensembles crystallize discrete scales, stratified registers, and syncopated grooves in the first place, we enforce a strict <strong>Zero-Prior Epistemic Ground Rule</strong>: agents emit continuous tuples <span class="math">e = (t<sub>onset</sub>, &ell;, d, a, i)</span> where <span class="math">&ell; = log<sub>2</sub>(f<sub>0</sub> / f<sub>ref</sub>) &in; [0, 4]</span> is unquantized log-frequency and <span class="math">&Delta;t &in; [0.08, 2.0]</span> s is unquantized inter-onset time.
+      Most AI music tools start with Western 12-note piano keys, a 4/4 beat grid, or thousands of human songs already baked in. Here we strip all of that away—voices can pick <em>any</em> frequency on a smooth continuum and wait <em>any</em> fraction of a second—to test whether familiar musical habits emerge on their own from three simple pressures:
     </p>
 
-    <div class="callout">
-      <strong>Variance-Normalized Local Action Utility:</strong> Each voice <span class="math">i</span> maintains an online exponential moving standard deviation <span class="math">&sigma;&#770;<sub>i,k</sub></span> for each physical or cognitive pressure so coupling weights <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> act on dimensionless unit-variance coordinates across arbitrary ensemble sizes.
-    </div>
-
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 1 · Total Candidate Utility &amp; Boltzmann Policy</span><span>Continuous Action Selection</span></div>
-      <div class="eq-main">
-        <span class="math">U<sub>i</sub>(e &mid; H<sub>t</sub>) = </span>
-        <span class="pill-c">&minus;&lambda;<sub>c</sub> D&#771;<sub>rough</sub>(e, A<sub>t</sub>)</span>
-        <span class="math"> + </span>
-        <span class="pill-n">&lambda;<sub>n</sub> N&#771;<sub>niche</sub>(e, W<sub>t</sub>)</span>
-        <span class="math"> + </span>
-        <span class="pill-s">&lambda;<sub>s</sub> C&#771;<sub>curiosity</sub>(e, M<sub>i</sub>)</span>,
-        &nbsp;&nbsp;&nbsp;
-        <span class="math">&pi;<sub>i</sub>(e) &prop; exp(U<sub>i</sub>(e) / T<sub>choice</sub>)</span>
-      </div>
-    </div>
-
-    <h3 class="sub-title">2.1 Vertical Pressure: Plomp–Levelt / Sethares Roughness (<span class="pill-c">&lambda;<sub>c</sub></span>)</h3>
-    <p>
-      Every note excites <span class="math">K = 8</span> physical partials at frequencies <span class="math">f<sub>k</sub> = f<sub>0</sub> &middot; k<sup>&alpha;</sup></span> with amplitudes <span class="math">A<sub>k</sub>(t) = a &rho;<sup>k&minus;1</sup> exp(&minus;(t &minus; t<sub>0</sub>)/(d/&radic;k))</span> (<span class="math">&rho; = 0.75</span>). Sensory beating between any pair of partials <span class="math">(f<sub>p</sub>, a<sub>p</sub>)</span> and <span class="math">(f<sub>q</sub>, a<sub>q</sub>)</span> follows Sethares' (1993) parameterization of the Plomp–Levelt critical-band curve integrated over 4-point midpoint quadrature:
-    </p>
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 2 · Pairwise Critical-Band Sensory Roughness</span><span>8-Partial Overtone Spectrum</span></div>
-      <div class="eq-main">
-        <span class="math">r(f<sub>p</sub>, a<sub>p</sub>, f<sub>q</sub>, a<sub>q</sub>) = min(a<sub>p</sub>, a<sub>q</sub>) [ exp(&minus;3.51 s |f<sub>p</sub> &minus; f<sub>q</sub>|) &minus; exp(&minus;5.75 s |f<sub>p</sub> &minus; f<sub>q</sub>|) ]</span>,
-        &nbsp;&nbsp;
-        <span class="math">s = 0.24 / (0.0207 min(f<sub>p</sub>, f<sub>q</sub>) + 18.96)</span>
-      </div>
-    </div>
-
-    <h3 class="sub-title">2.2 Ecological Pressure: ERB Niche Partitioning &amp; Pulse Resonance (<span class="pill-n">&lambda;<sub>n</sub></span>)</h3>
-    <p>
-      Pure roughness minimization collapses voices into unison or octave drones where overtones overlap without beating. Inspired by Krause's (1993) <em>Acoustic Niche Hypothesis</em>, agents avoid masking across Glasberg–Moore Equivalent Rectangular Bandwidths <span class="math">ERB(f) = 24.7(4.37 f / 1000 + 1)</span> over the first <span class="math">K<sub>crowd</sub> = 4</span> partials, coupled with stimulus-specific self-habituation, simultaneous-onset masking controlled by <span class="math">&eta;<sub>sync</sub> &in; [&minus;0.5, +1.0]</span>, and a continuous 36-oscillator echoic pulse resonator bank over <span class="math">[0.15, 1.20]</span> s:
-    </p>
-    <div class="eq-box">
-      <div class="eq-label"><span>Equation 3 · Spectral-Temporal Niche &amp; Hocket Control</span><span>Krause Ecological Partitioning</span></div>
-      <div class="eq-main">
-        <span class="math">N<sub>niche</sub>(e, W<sub>t</sub>) = &minus;( C<sub>spec</sub>(e) + &eta;<sub>sync</sub> C<sub>sync</sub>(t<sub>onset</sub>) + &gamma;<sub>hab</sub> C<sub>hab</sub>(e) + C<sub>bound</sub> ) + &gamma;<sub>pulse</sub> R<sub>pulse</sub>(t<sub>onset</sub>)</span>
-      </div>
-    </div>
-    <p>
-      When <span class="math">&eta;<sub>sync</sub> &gt; 0</span>, simultaneous onsets (<span class="math">&sigma;<sub>t</sub> = 35</span> ms) are penalized while sub-harmonic pulse subdivisions are rewarded, spontaneously producing West African and medieval-style <strong>interlocking hockets</strong>. Setting <span class="math">&eta;<sub>sync</sub> &lt; 0</span> inverts the temporal interaction into synchronized <strong>homorhythmic chordal stabs</strong> while <span class="math">C<sub>spec</sub></span> preserves distinct chord voicings.
-    </p>
-
-    <h3 class="sub-title">2.3 Horizontal Pressure: Transposition-Invariant Relational Curiosity (<span class="pill-s">&lambda;<sub>s</sub></span>)</h3>
-    <p>
-      Agents tokenize completed melodic movements strictly <em>relationally</em> as <span class="math">z<sub>n</sub> = (&Delta;&ell;&#770;<sub>n</sub>, &Delta;r&#770;<sub>n</sub>)</span>—quantizing pitch steps at 24 bins/octave (50-cent quarter-tone resolution, neutral between 12-TET, Just Intonation, and stretched scales) and log-IOI ratios <span class="math">log<sub>2</sub>(&Delta;t<sub>n</sub> / &Delta;t<sub>n&minus;1</sub>)</span> into 15 bins. Discretization occurs <em>exclusively</em> inside sequence memory, never before acoustic physics. Each voice maintains self (<span class="math">p<sup>self</sup></span>) and ensemble (<span class="math">p<sup>ens</sup></span>) Witten–Bell Dirichlet backoff trees up to order <span class="math">L = 4</span>, rewarding moderate surprisal <span class="math">S<sub>i</sub>(e) = &minus;log<sub>2</sub> p&#770;<sub>i</sub>(z)</span> via Berlyne's inverted-U Wundt curve around <span class="math">S<sup>*</sup></span>.
-    </p>
-  </div>
-</section>
-
-<!-- SECTION 3: HYPOTHESES H1-H3 -->
-<section id="sec-hypotheses" class="article-sec" style="padding-top: 12px;">
-  <div class="prose">
-    <h2 class="sec-title">3. Core Scientific Hypotheses &amp; Empirical Findings</h2>
     <div class="hyp-grid">
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H1 · PHASE CRITICALITY</span>
-        <h4>Sharp Regime Boundaries &amp; Triple Point</h4>
+        <span class="tag">RULE 1 · BLEND CLEANLY</span>
+        <h4>Avoid Harsh Overtones</h4>
         <p>
-          Sweeping <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> separates five distinct musical phases—<em>Consonant Drone</em>, <em>Interlocking Hocket</em>, <em>Imitative Polyphony</em>, <em>Frozen Stratification</em>, and <em>Uncorrelated Cacophony</em>—meeting at a critical triple point near <span class="math">(&lambda;<sub>c</sub>&approx;0, &lambda;<sub>n</sub>&approx;2.50, &lambda;<sub>s</sub>&approx;2.92)</span>.
+          Every real string or pipe rings at a main note plus higher overtones. When two notes sit awkwardly close, their overtones wobble and grate against each other; when they line up cleanly (like octaves and fifths), the wobbling vanishes.
         </p>
       </div>
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H2 · PHYSICAL GROUNDING</span>
-        <h4>Inharmonic Bell Counterfactual (<span class="math">&alpha; &ne; 1</span>)</h4>
+        <span class="tag">RULE 2 · LEAVE BREATHING ROOM</span>
+        <h4>Don't Step on Each Other</h4>
         <p>
-          Stretching overtones to <span class="math">f<sub>k</sub> = f<sub>0</sub> k<sup>&alpha;</sup></span> (<span class="math">&alpha; = 1.08</span>, Javanese metallophone-like spectrum) causes agents to abandon Western 2:1 / 3:2 ratios (non-unison harmonic lock drops to <span class="math">3.3%</span>; total <span class="math">15.8%</span>) and lock onto stretched <span class="math">(p/q)<sup>&alpha;</sup></span> dissonance minima (<span class="math">68.3%</span> dyad lock; <span class="math">71.5%</span> total across 10 seeds).
+          If voices only cared about avoiding clashes, everyone would hum the exact same drone forever. Like frogs or birds sharing a nighttime pond, each voice carves out its own pitch range and takes turns in the gaps—creating interlocking rhythms.
         </p>
       </div>
       <div class="hyp-card">
-        <span class="tag">HYPOTHESIS H3 · NEURAL MEMORY</span>
-        <h4>Markov Trees vs. Online Fast-Weight GRU</h4>
+        <span class="tag">RULE 3 · STAY CURIOUS</span>
+        <h4>Not Too Boring, Not Too Random</h4>
         <p>
-          Replacing tabular backoff with a randomly initialized 2-layer GRU trained strictly online via episode-local BPTT widens the synchronized hocket/polyphony basin (<span class="math">lock<sub>&alpha;</sub>: 0.25 &rarr; 0.40</span> at high curiosity) and self-organizes smooth pitch-interval manifolds in PC1–PC2 space.
+          Repeating one note puts you to sleep; mashing random notes sounds like static. Each voice remembers the last few melodic steps in the room and aims for the "sweet spot" in between—echoing and varying short motifs.
         </p>
       </div>
     </div>
-    <p style="font-size: 15px; color: var(--muted);">
-      <strong>Try H2 Live Above:</strong> Select the <em>Harmonic Strings (α=1.00)</em> preset, observe the cyan cross-voice interval histogram locking onto 0, 498, 702, and 1200 cents in the bottom dissonance chart, and then click <strong>Morph α → 1.08 Bell (8s)</strong>. Watch the orange dissonance wells slide outward to stretched pseudo-octaves (<span class="math">1200&alpha; = 1296</span> cents) and hear the ensemble retune its harmonic vocabulary in real time!
-    </p>
+
+    <details class="math-drawer">
+      <summary>Show exact psychoacoustic equations (Plomp–Levelt roughness, ERB masking &amp; Wundt curiosity)</summary>
+      <div style="margin-top:12px;">
+        <p>
+          Each voice <span class="math">i</span> normalizes the three pressures by their running standard deviation so weights <span class="math">(&lambda;<sub>c</sub>, &lambda;<sub>n</sub>, &lambda;<sub>s</sub>)</span> stay balanced:
+        </p>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 1 · Combined Note Score</span><span>Continuous Pitch &amp; Timing</span></div>
+          <div class="eq-main">
+            <span class="math">U<sub>i</sub>(e &mid; H<sub>t</sub>) = </span>
+            <span class="pill-c">&minus;&lambda;<sub>c</sub> D&#771;<sub>rough</sub>(e, A<sub>t</sub>)</span>
+            <span class="math"> + </span>
+            <span class="pill-n">&lambda;<sub>n</sub> N&#771;<sub>niche</sub>(e, W<sub>t</sub>)</span>
+            <span class="math"> + </span>
+            <span class="pill-s">&lambda;<sub>s</sub> C&#771;<sub>curiosity</sub>(e, M<sub>i</sub>)</span>
+          </div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 2 · Sethares / Plomp–Levelt Overtone Roughness (8 Partials at f₀·k^α)</span></div>
+          <div class="eq-main">
+            <span class="math">r(f<sub>p</sub>, a<sub>p</sub>, f<sub>q</sub>, a<sub>q</sub>) = min(a<sub>p</sub>, a<sub>q</sub>) [ exp(&minus;3.51 s |f<sub>p</sub> &minus; f<sub>q</sub>|) &minus; exp(&minus;5.75 s |f<sub>p</sub> &minus; f<sub>q</sub>|) ]</span>
+          </div>
+        </div>
+        <div class="eq-box">
+          <div class="eq-label"><span>Equation 3 · Acoustic Niche &amp; Pulse Resonance</span></div>
+          <div class="eq-main">
+            <span class="math">N<sub>niche</sub>(e, W<sub>t</sub>) = &minus;( C<sub>spec</sub>(e) + &eta;<sub>sync</sub> C<sub>sync</sub>(t<sub>onset</sub>) + &gamma;<sub>hab</sub> C<sub>hab</sub>(e) + C<sub>bound</sub> ) + &gamma;<sub>pulse</sub> R<sub>pulse</sub>(t<sub>onset</sub>)</span>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
-<!-- SECTION 4: INTERACTIVE 41-POINT PHASE SIMPLEX -->
+<section id="sec-hypotheses" class="article-sec" style="padding-top: 12px;">
+  <div class="prose">
+    <h2 class="sec-title">3. The Acid Test: What Happens When You Warp the Instruments?</h2>
+    <p>
+      How do we know the voices aren't secretly cheating with hidden Western piano rules? We change the physical shape of the instrument! Guitar strings have neatly spaced overtones (<span class="math">1&times;, 2&times;, 3&times;, 4&times;</span>), which is why standard octaves and fifths sound smooth. Stiff metal bells and Javanese gamelan bars have <strong>stretched overtones</strong>—on those instruments, a normal piano chord actually sounds wobbly and out of tune.
+    </p>
+    <div class="hyp-grid">
+      <div class="hyp-card">
+        <span class="tag">FINDING 1 · FIVE DISTINCT STYLES</span>
+        <h4>Sharp Shifts Like Ice to Water</h4>
+        <p>
+          Dialing the three sliders doesn't produce one mushy average—the room snaps cleanly between five distinct styles: <em>Smooth Drones</em>, <em>Interlocking Groove</em>, <em>Call-and-Response Melodies</em>, <em>Locked Chords</em>, and <em>Free Drift</em>.
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">FINDING 2 · STRETCHED BELLS</span>
+        <h4>They Abandon Piano Scales on Cue</h4>
+        <p>
+          When you switch the physics from strings (<span class="math">&alpha; = 1.00</span>) to stretched bells (<span class="math">&alpha; = 1.08</span>), the voices drop standard Western chords (falling to 3.3%) and retune themselves to the bell's own stretched sweet spots (68.3% lock).
+        </p>
+      </div>
+      <div class="hyp-card">
+        <span class="tag">FINDING 3 · TWO KINDS OF MEMORY</span>
+        <h4>Exact Echoes vs. Big-Picture Groove</h4>
+        <p>
+          Counting exact recent steps creates tight call-and-response melody echoes, while swapping in a small live-learning neural memory trades literal note-for-note echoing for a stronger overall pulse and harmony lock.
+        </p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>Try It in 10 Seconds:</strong> Scroll up to the synth, click <strong>1. Normal Strings</strong> on the Bell Test bar, then click <strong>2. Switch to Stretched Bells</strong> to hear the sudden metallic beating—and finally click <strong>3. Let Voices Adapt</strong> to watch and hear them retune live!
+    </div>
+  </div>
+</section>
+
 <section id="sec-simplex" class="article-sec" style="padding-top: 12px;">
   <div class="prose">
-    <h2 class="sec-title">4. Autonomous 41-Point Phase-Simplex Discovery Map</h2>
+    <h2 class="sec-title">4. Click Through 33 Tested Sound Worlds</h2>
     <p>
-      Using active boundary bisection across 123 episodes &times; 90 s (3.08 hours of simulated polyphony), we mapped 41 coordinates (<span class="math">P00&ndash;P40</span>) and pinpointed 4 phase-transition boundaries. <strong>Click any point on the barycentric simplex below</strong> to inspect its 3-seed median emergence telemetry, or click <strong>▶ Load Coordinates into Live Synth</strong> to audition that exact parameter regime in the WebAudio laboratory above.
+      Each dot on the triangle below is one of 33 tested balances between <strong>Clean Harmony</strong>, <strong>Breathing Room</strong>, and <strong>Curiosity</strong>. Click any dot to see how steady its beat and tuning were—then hit <strong>▶ Load Coordinates into Live Synth &amp; Play</strong> to hear that exact world for yourself.
     </p>
 
     <div class="explorer-panel">
@@ -784,68 +990,61 @@
           </div>
           <button class="audition-btn" id="btn-audition-point">▶ Load Coordinates into Live Synth &amp; Play</button>
           <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0;">
-            White stars (★) denote the 4 bisected phase-transition crossovers. Marker radius reflects regime posterior concentration.
+            White stars (★) denote the 3 acoustically verified regime crossovers. Zero <span class="math">&lambda;<sub>c</sub> = 0</span> points are misclassified as consonant drones.
           </p>
         </div>
       </div>
     </div>
+  
   </div>
 </section>
 
-<!-- SECTION 5: BISECTED BOUNDARIES TABLE -->
 <section id="sec-boundaries" class="article-sec" style="padding-top: 8px;">
   <div class="prose">
-    <h2 class="sec-title">5. Summary of Bisected Phase Boundaries &amp; Counterfactual Benchmarks</h2>
+    <h2 class="sec-title">5. Where One Musical Style Snaps Into Another</h2>
     <p>
-      Table 1 summarizes the four critical regime crossovers located via midpoint bisection on the 90 s horizon, alongside the matched Stage-1 Markov vs. Stage-2 Online GRU comparison (<span class="math">P20</span> vs. <span class="math">P21</span>).
+      Just like water freezing at a specific temperature, small nudges across three tipping points flip the room from random wandering into locked harmony, interlocking groove, or echoed melodies:
     </p>
     <div class="table-wrap">
       <table class="data-table">
         <thead>
           <tr>
-            <th>Transition / Comparison</th>
-            <th>Bracketed IDs</th>
-            <th class="num">Critical (λc, λn, λs, η)</th>
-            <th>Order Parameter Shift</th>
+            <th>Musical Shift</th>
+            <th>Map Points</th>
+            <th class="num">Slider Balance</th>
+            <th>What You Hear Change</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Cacophony &harr; Consonant Drone</strong></td>
+            <td><strong>Random Drift &rarr; Smooth Drone</strong></td>
             <td><code>P00 &rarr; P06</code></td>
-            <td class="num">(1.25, 0.00, 0.00, 0.00)</td>
-            <td>Interval lock jumps <span class="math">17.1% &rarr; 52.3%</span>; <span class="math">H<sub>pitch</sub></span> drops <span class="math">10.13 &rarr; 9.21</span> bits</td>
+            <td class="num">(1.25, 0, 0)</td>
+            <td>Clean harmonic lock triples from <strong>17% to 52%</strong> as clashing notes drop away</td>
           </tr>
           <tr>
-            <td><strong>Consonant Drone &harr; Interlocking Hocket</strong></td>
+            <td><strong>Smooth Drone &rarr; Interlocking Groove</strong></td>
             <td><code>P01 &rarr; P13</code></td>
-            <td class="num">(8.75, 1.25, 0.00, &minus;0.06)</td>
-            <td>Pulse excess surges <span class="math">&minus;0.014 &rarr; +0.813</span> while keeping <span class="math">62.6%</span> lock</td>
+            <td class="num">(8.75, 1.25, 0)</td>
+            <td>Voices split into a tight shared beat (<strong>+0.81 pulse lock</strong>) while staying in tune (63%)</td>
           </tr>
           <tr>
-            <td><strong>Drone Core &harr; Curiosity Cacophony</strong></td>
-            <td><code>P34 &rarr; P39</code></td>
-            <td class="num">(0.00, 0.00, 2.92, 0.00)</td>
-            <td>Median melodic step jumps <span class="math">25c &rarr; 400c</span> above critical <span class="math">&lambda;<sub>s</sub><sup>*</sup> &approx; 2.92</span></td>
+            <td><strong>Random Drift &rarr; Call-and-Response</strong></td>
+            <td><code>P40 &rarr; P23</code></td>
+            <td class="num">(0, 0, 4.58)</td>
+            <td>Voices begin trading 3-note melodic phrases back and forth (<strong>19% &rarr; 46%</strong>)</td>
           </tr>
           <tr>
-            <td><strong>Cacophony &harr; Imitative Polyphony</strong></td>
-            <td><code>P26 &rarr; P28</code></td>
-            <td class="num">(0.00, 0.00, 6.88, 0.00)</td>
-            <td>Cross-voice 3-interval motif adoption reaches <span class="math">50.0%</span> (<span class="math">+16.5%</span> over surrogate)</td>
-          </tr>
-          <tr>
-            <td><strong>Stage-1 Markov vs. Stage-2 Online GRU</strong></td>
-            <td><code>P20 vs P21</code></td>
-            <td class="num">(5.00, 5.00, 5.00, 0.00)</td>
-            <td>Online GRU lowers <span class="math">H<sub>pitch</sub></span> (<span class="math">9.89 &rarr; 9.53</span>) &amp; boosts lock (<span class="math">25.0% &rarr; 40.2%</span>)</td>
+            <td><strong>Pattern Counter vs. Live Neural Memory</strong></td>
+            <td><code>P04 vs P21</code></td>
+            <td class="num">(5, 5, 5)</td>
+            <td>Neural memory locks harmony tighter (<strong>25% &rarr; 40%</strong>) instead of copying literal 3-note phrases</td>
           </tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
-
 <footer>
   <div class="container">
     <strong>Open-Source Reproducibility Artifact</strong> · <a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · Self-contained HTML5 + WebAudio API implementation (<a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">Source on GitHub</a>).<br>
@@ -859,7 +1058,7 @@
 /* ============================================================================
    1. EMBEDDED 41-POINT PHASE SIMPLEX TELEMETRY (90s x 3-seed ground truth)
    ============================================================================ */
-const SIMPLEX_DATA = {"points":[{"id":"P00","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P01","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.07,"lock_a":0.664,"lock_h":0.664,"pulse_ex":-0.014,"strat_F":44.0,"motif":0.0,"regime":"consonant_drone"},{"id":"P02","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":1.0,"alpha":1.0,"kind":"markov","h_pitch":10.07,"lock_a":0.164,"lock_h":0.164,"pulse_ex":0.308,"strat_F":339.5,"motif":0.008,"regime":"consonant_drone"},{"id":"P03","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":-0.5,"alpha":1.0,"kind":"markov","h_pitch":9.9,"lock_a":0.186,"lock_h":0.186,"pulse_ex":0.799,"strat_F":5503.3,"motif":0.055,"regime":"interlocking_hocket"},{"id":"P04","step":0,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.89,"lock_a":0.25,"lock_h":0.25,"pulse_ex":0.77,"strat_F":3277.4,"motif":0.276,"regime":"interlocking_hocket"},{"id":"P05","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":10.0,"ls":10.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.301,"lock_h":0.301,"pulse_ex":0.28,"strat_F":166.2,"motif":0.202,"regime":"interlocking_hocket"},{"id":"P06","step":1,"tool":"zoom_phase_boundary","lc":2.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.21,"lock_a":0.523,"lock_h":0.523,"pulse_ex":-0.011,"strat_F":7.2,"motif":0.077,"regime":"consonant_drone"},{"id":"P07","step":1,"tool":"zoom_phase_boundary","lc":5.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.76,"lock_a":0.744,"lock_h":0.744,"pulse_ex":-0.008,"strat_F":20.9,"motif":0.14,"regime":"consonant_drone"},{"id":"P08","step":1,"tool":"zoom_phase_boundary","lc":7.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.52,"lock_a":0.776,"lock_h":0.776,"pulse_ex":-0.007,"strat_F":76.6,"motif":0.25,"regime":"consonant_drone"},{"id":"P09","step":2,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":0.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.34,"lock_a":0.425,"lock_h":0.425,"pulse_ex":0.773,"strat_F":404.5,"motif":0.071,"regime":"interlocking_hocket"},{"id":"P10","step":2,"tool":"probe_coupling_slice","lc":2.5,"ln":7.5,"ls":0.0,"eta":0.75,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.24,"lock_h":0.24,"pulse_ex":0.548,"strat_F":374.4,"motif":0.008,"regime":"imitative_polyphony"},{"id":"P11","step":2,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":1.0,"alpha":1.0,"kind":"markov","h_pitch":10.07,"lock_a":0.164,"lock_h":0.164,"pulse_ex":0.308,"strat_F":339.5,"motif":0.008,"regime":"consonant_drone"},{"id":"P12","step":2,"tool":"probe_coupling_slice","lc":7.5,"ln":2.5,"ls":0.0,"eta":0.25,"alpha":1.0,"kind":"markov","h_pitch":8.68,"lock_a":0.533,"lock_h":0.533,"pulse_ex":0.362,"strat_F":210.2,"motif":0.204,"regime":"interlocking_hocket"},{"id":"P13","step":3,"tool":"zoom_phase_boundary","lc":7.5,"ln":2.5,"ls":0.0,"eta":-0.125,"alpha":1.0,"kind":"markov","h_pitch":8.5,"lock_a":0.626,"lock_h":0.626,"pulse_ex":0.813,"strat_F":51.3,"motif":0.129,"regime":"interlocking_hocket"},{"id":"P14","step":3,"tool":"zoom_phase_boundary","lc":5.0,"ln":5.0,"ls":0.0,"eta":-0.25,"alpha":1.0,"kind":"markov","h_pitch":8.26,"lock_a":0.743,"lock_h":0.743,"pulse_ex":0.729,"strat_F":880.8,"motif":0.068,"regime":"frozen_stratification"},{"id":"P15","step":3,"tool":"zoom_phase_boundary","lc":2.5,"ln":7.5,"ls":0.0,"eta":-0.375,"alpha":1.0,"kind":"markov","h_pitch":9.36,"lock_a":0.415,"lock_h":0.415,"pulse_ex":0.762,"strat_F":1441.5,"motif":0.101,"regime":"interlocking_hocket"},{"id":"P16","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":9.98,"lock_a":0.179,"lock_h":0.224,"pulse_ex":0.79,"strat_F":2008.3,"motif":0.005,"regime":"interlocking_hocket"},{"id":"P17","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.0,"kind":"markov","h_pitch":10.08,"lock_a":0.187,"lock_h":0.187,"pulse_ex":0.841,"strat_F":1246.6,"motif":0.015,"regime":"interlocking_hocket"},{"id":"P18","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.02,"lock_a":0.179,"lock_h":0.164,"pulse_ex":0.833,"strat_F":710.2,"motif":0.026,"regime":"interlocking_hocket"},{"id":"P19","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.0,"lock_a":0.191,"lock_h":0.162,"pulse_ex":0.824,"strat_F":171.2,"motif":0.004,"regime":"interlocking_hocket"},{"id":"P20","step":5,"tool":"compare_agent_architectures","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.89,"lock_a":0.25,"lock_h":0.25,"pulse_ex":0.77,"strat_F":3277.4,"motif":0.276,"regime":"interlocking_hocket"},{"id":"P21","step":5,"tool":"compare_agent_architectures","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"neural","h_pitch":9.53,"lock_a":0.402,"lock_h":0.402,"pulse_ex":0.67,"strat_F":221.2,"motif":0.0,"regime":"interlocking_hocket"},{"id":"P22","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P23","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.176,"lock_h":0.176,"pulse_ex":0.059,"strat_F":25.3,"motif":0.455,"regime":"uncorrelated_cacophony"},{"id":"P24","step":6,"tool":"probe_coupling_slice","lc":5.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.49,"lock_a":0.42,"lock_h":0.42,"pulse_ex":0.0,"strat_F":7.6,"motif":0.233,"regime":"consonant_drone"},{"id":"P25","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":5.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.09,"lock_a":0.167,"lock_h":0.167,"pulse_ex":0.024,"strat_F":257.6,"motif":0.236,"regime":"imitative_polyphony"},{"id":"P26","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":6.25,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.52,"lock_a":0.17,"lock_h":0.17,"pulse_ex":0.094,"strat_F":10.9,"motif":0.516,"regime":"interlocking_hocket"},{"id":"P27","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":7.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.92,"lock_a":0.152,"lock_h":0.152,"pulse_ex":0.031,"strat_F":11.2,"motif":0.4,"regime":"uncorrelated_cacophony"},{"id":"P28","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":8.75,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.55,"lock_a":0.183,"lock_h":0.183,"pulse_ex":0.078,"strat_F":4.5,"motif":0.5,"regime":"imitative_polyphony"},{"id":"P29","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":10.13,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P30","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P31","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.12,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P32","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.14,"lock_a":0.16,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P33","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"regime":"uncorrelated_cacophony"},{"id":"P34","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":2.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.88,"lock_a":0.182,"lock_h":0.182,"pulse_ex":-0.002,"strat_F":39.1,"motif":0.217,"regime":"consonant_drone"},{"id":"P35","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.176,"lock_h":0.176,"pulse_ex":0.059,"strat_F":25.3,"motif":0.455,"regime":"uncorrelated_cacophony"},{"id":"P36","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":7.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.92,"lock_a":0.152,"lock_h":0.152,"pulse_ex":0.031,"strat_F":11.2,"motif":0.4,"regime":"uncorrelated_cacophony"},{"id":"P37","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P38","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":-0.5,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"regime":"imitative_polyphony"},{"id":"P39","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":3.333,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.71,"lock_a":0.17,"lock_h":0.17,"pulse_ex":-0.009,"strat_F":21.1,"motif":0.307,"regime":"uncorrelated_cacophony"},{"id":"P40","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":4.167,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.175,"lock_h":0.175,"pulse_ex":-0.008,"strat_F":1.1,"motif":0.19,"regime":"uncorrelated_cacophony"}],"boundaries":[{"point_a_id":"P00","point_b_id":"P01","regime_a":"uncorrelated_cacophony","regime_b":"consonant_drone","crossover_between":["P00","P06"],"critical_lambda_c":1.25,"critical_lambda_n":0.0,"critical_lambda_s":0.0,"critical_eta_sync":0.0},{"point_a_id":"P01","point_b_id":"P03","regime_a":"consonant_drone","regime_b":"interlocking_hocket","crossover_between":["P01","P13"],"critical_lambda_c":8.75,"critical_lambda_n":1.25,"critical_lambda_s":0.0,"critical_eta_sync":-0.0625},{"point_a_id":"P23","point_b_id":"P22","regime_a":"uncorrelated_cacophony","regime_b":"imitative_polyphony","crossover_between":["P26","P27"],"critical_lambda_c":0.0,"critical_lambda_n":0.0,"critical_lambda_s":6.875,"critical_eta_sync":0.0},{"point_a_id":"P34","point_b_id":"P35","regime_a":"consonant_drone","regime_b":"uncorrelated_cacophony","crossover_between":["P34","P39"],"critical_lambda_c":0.0,"critical_lambda_n":0.0,"critical_lambda_s":2.9166,"critical_eta_sync":0.0}]};
+const SIMPLEX_DATA = {"points":[{"id":"P00","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.13,"lock_a":0.171,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"motif_ex":0.0,"regime":"uncorrelated_cacophony"},{"id":"P01","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.07,"lock_a":0.664,"lock_h":0.664,"pulse_ex":-0.014,"strat_F":44.0,"motif":0.0,"motif_ex":0.0,"regime":"consonant_drone"},{"id":"P02","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":1.0,"alpha":1.0,"kind":"markov","h_pitch":10.07,"lock_a":0.164,"lock_h":0.164,"pulse_ex":0.308,"strat_F":339.5,"motif":0.008,"motif_ex":0.002,"regime":"interlocking_hocket"},{"id":"P03","step":0,"tool":"probe_coupling_slice","lc":0.0,"ln":10.0,"ls":0.0,"eta":-0.5,"alpha":1.0,"kind":"markov","h_pitch":9.9,"lock_a":0.186,"lock_h":0.186,"pulse_ex":0.799,"strat_F":5503.3,"motif":0.055,"motif_ex":0.018,"regime":"interlocking_hocket"},{"id":"P04","step":0,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.89,"lock_a":0.25,"lock_h":0.25,"pulse_ex":0.77,"strat_F":3277.4,"motif":0.276,"motif_ex":0.152,"regime":"interlocking_hocket"},{"id":"P05","step":0,"tool":"probe_coupling_slice","lc":10.0,"ln":10.0,"ls":10.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.301,"lock_h":0.301,"pulse_ex":0.28,"strat_F":166.2,"motif":0.202,"motif_ex":-0.078,"regime":"interlocking_hocket"},{"id":"P06","step":1,"tool":"zoom_phase_boundary","lc":2.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.21,"lock_a":0.523,"lock_h":0.523,"pulse_ex":-0.011,"strat_F":7.2,"motif":0.077,"motif_ex":0.021,"regime":"consonant_drone"},{"id":"P07","step":1,"tool":"zoom_phase_boundary","lc":5.0,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.76,"lock_a":0.744,"lock_h":0.744,"pulse_ex":-0.008,"strat_F":20.9,"motif":0.14,"motif_ex":0.048,"regime":"consonant_drone"},{"id":"P08","step":1,"tool":"zoom_phase_boundary","lc":7.5,"ln":0.0,"ls":0.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":7.52,"lock_a":0.776,"lock_h":0.776,"pulse_ex":-0.007,"strat_F":76.6,"motif":0.25,"motif_ex":0.191,"regime":"consonant_drone"},{"id":"P09","step":2,"tool":"probe_coupling_slice","lc":5.0,"ln":5.0,"ls":0.0,"eta":0.5,"alpha":1.0,"kind":"markov","h_pitch":9.34,"lock_a":0.425,"lock_h":0.425,"pulse_ex":0.773,"strat_F":404.5,"motif":0.071,"motif_ex":0.007,"regime":"interlocking_hocket"},{"id":"P10","step":2,"tool":"probe_coupling_slice","lc":2.5,"ln":7.5,"ls":0.0,"eta":0.75,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.24,"lock_h":0.24,"pulse_ex":0.548,"strat_F":374.4,"motif":0.008,"motif_ex":0.002,"regime":"interlocking_hocket"},{"id":"P12","step":2,"tool":"probe_coupling_slice","lc":7.5,"ln":2.5,"ls":0.0,"eta":0.25,"alpha":1.0,"kind":"markov","h_pitch":8.68,"lock_a":0.533,"lock_h":0.533,"pulse_ex":0.362,"strat_F":210.2,"motif":0.204,"motif_ex":0.047,"regime":"interlocking_hocket"},{"id":"P13","step":3,"tool":"zoom_phase_boundary","lc":7.5,"ln":2.5,"ls":0.0,"eta":-0.125,"alpha":1.0,"kind":"markov","h_pitch":8.5,"lock_a":0.626,"lock_h":0.626,"pulse_ex":0.813,"strat_F":51.3,"motif":0.129,"motif_ex":-0.047,"regime":"interlocking_hocket"},{"id":"P14","step":3,"tool":"zoom_phase_boundary","lc":5.0,"ln":5.0,"ls":0.0,"eta":-0.25,"alpha":1.0,"kind":"markov","h_pitch":8.26,"lock_a":0.743,"lock_h":0.743,"pulse_ex":0.729,"strat_F":880.8,"motif":0.068,"motif_ex":-0.055,"regime":"frozen_stratification"},{"id":"P15","step":3,"tool":"zoom_phase_boundary","lc":2.5,"ln":7.5,"ls":0.0,"eta":-0.375,"alpha":1.0,"kind":"markov","h_pitch":9.36,"lock_a":0.415,"lock_h":0.415,"pulse_ex":0.762,"strat_F":1441.5,"motif":0.101,"motif_ex":-0.027,"regime":"interlocking_hocket"},{"id":"P16","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":9.98,"lock_a":0.179,"lock_h":0.224,"pulse_ex":0.79,"strat_F":2008.3,"motif":0.005,"motif_ex":-0.002,"regime":"interlocking_hocket"},{"id":"P17","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.0,"kind":"markov","h_pitch":10.08,"lock_a":0.187,"lock_h":0.187,"pulse_ex":0.841,"strat_F":1246.6,"motif":0.015,"motif_ex":0.005,"regime":"interlocking_hocket"},{"id":"P18","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.02,"lock_a":0.179,"lock_h":0.164,"pulse_ex":0.833,"strat_F":710.2,"motif":0.026,"motif_ex":0.017,"regime":"interlocking_hocket"},{"id":"P19","step":4,"tool":"test_alpha_counterfactual","lc":0.0,"ln":10.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.0,"lock_a":0.191,"lock_h":0.162,"pulse_ex":0.824,"strat_F":171.2,"motif":0.004,"motif_ex":-0.005,"regime":"interlocking_hocket"},{"id":"P21","step":5,"tool":"compare_agent_architectures","lc":5.0,"ln":5.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"neural","h_pitch":9.53,"lock_a":0.402,"lock_h":0.402,"pulse_ex":0.67,"strat_F":221.2,"motif":0.0,"motif_ex":0.0,"regime":"interlocking_hocket"},{"id":"P22","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.67,"lock_a":0.139,"lock_h":0.139,"pulse_ex":0.053,"strat_F":3.1,"motif":0.414,"motif_ex":0.157,"regime":"imitative_polyphony"},{"id":"P23","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":5.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.8,"lock_a":0.176,"lock_h":0.176,"pulse_ex":0.059,"strat_F":25.3,"motif":0.455,"motif_ex":0.261,"regime":"imitative_polyphony"},{"id":"P24","step":6,"tool":"probe_coupling_slice","lc":5.0,"ln":0.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.49,"lock_a":0.42,"lock_h":0.42,"pulse_ex":0.0,"strat_F":7.6,"motif":0.233,"motif_ex":0.066,"regime":"consonant_drone"},{"id":"P25","step":6,"tool":"probe_coupling_slice","lc":0.0,"ln":5.0,"ls":10.0,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.09,"lock_a":0.167,"lock_h":0.167,"pulse_ex":0.024,"strat_F":257.6,"motif":0.236,"motif_ex":0.049,"regime":"imitative_polyphony"},{"id":"P26","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":6.25,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.52,"lock_a":0.17,"lock_h":0.17,"pulse_ex":0.094,"strat_F":10.9,"motif":0.516,"motif_ex":0.139,"regime":"imitative_polyphony"},{"id":"P27","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":7.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.92,"lock_a":0.152,"lock_h":0.152,"pulse_ex":0.031,"strat_F":11.2,"motif":0.4,"motif_ex":0.098,"regime":"imitative_polyphony"},{"id":"P28","step":7,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":8.75,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.55,"lock_a":0.183,"lock_h":0.183,"pulse_ex":0.078,"strat_F":4.5,"motif":0.5,"motif_ex":0.165,"regime":"imitative_polyphony"},{"id":"P29","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":0.94,"kind":"markov","h_pitch":10.13,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"motif_ex":0.0,"regime":"uncorrelated_cacophony"},{"id":"P31","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.06,"kind":"markov","h_pitch":10.12,"lock_a":0.165,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"motif_ex":0.0,"regime":"uncorrelated_cacophony"},{"id":"P32","step":8,"tool":"test_alpha_counterfactual","lc":0.0,"ln":0.0,"ls":0.0,"eta":0.3,"alpha":1.12,"kind":"markov","h_pitch":10.14,"lock_a":0.16,"lock_h":0.171,"pulse_ex":-0.005,"strat_F":3.7,"motif":0.0,"motif_ex":0.0,"regime":"uncorrelated_cacophony"},{"id":"P34","step":9,"tool":"probe_coupling_slice","lc":0.0,"ln":0.0,"ls":2.5,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.88,"lock_a":0.182,"lock_h":0.182,"pulse_ex":-0.002,"strat_F":39.1,"motif":0.217,"motif_ex":0.052,"regime":"uncorrelated_cacophony"},{"id":"P39","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":3.3333,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":9.71,"lock_a":0.17,"lock_h":0.17,"pulse_ex":-0.009,"strat_F":21.1,"motif":0.307,"motif_ex":0.086,"regime":"imitative_polyphony"},{"id":"P40","step":10,"tool":"zoom_phase_boundary","lc":0.0,"ln":0.0,"ls":4.1667,"eta":0.0,"alpha":1.0,"kind":"markov","h_pitch":10.05,"lock_a":0.175,"lock_h":0.175,"pulse_ex":-0.008,"strat_F":1.1,"motif":0.19,"motif_ex":0.108,"regime":"uncorrelated_cacophony"}],"boundaries":[{"point_a_id":"P00","point_b_id":"P01","regime_a":"uncorrelated_cacophony","regime_b":"consonant_drone","crossover_between":["P00","P06"],"critical_lambda_c":1.25,"critical_lambda_n":0.0,"critical_lambda_s":0.0,"critical_eta_sync":0.0,"order_jump":"lock_alpha: 0.171 -> 0.523; H_pitch: 10.13 -> 9.21 bits"},{"point_a_id":"P01","point_b_id":"P03","regime_a":"consonant_drone","regime_b":"interlocking_hocket","crossover_between":["P01","P13"],"critical_lambda_c":8.75,"critical_lambda_n":1.25,"critical_lambda_s":0.0,"critical_eta_sync":-0.0625,"order_jump":"pulse_excess: -0.014 -> +0.813 (lock 0.626)"},{"point_a_id":"P34","point_b_id":"P22","regime_a":"uncorrelated_cacophony","regime_b":"imitative_polyphony","crossover_between":["P40","P23"],"critical_lambda_c":0.0,"critical_lambda_n":0.0,"critical_lambda_s":4.583,"critical_eta_sync":0.0,"order_jump":"motif_adoption: 0.190 -> 0.455 (+0.261 excess)"}]};
 
 const REGIME_COLORS = {
   consonant_drone: "#5aa9f5",
@@ -946,7 +1145,7 @@ function partialTable(K, alpha, rho, oddOnly = false) {
   const mult = new Float64Array(K);
   const pamp = new Float64Array(K);
   const sqk = new Float64Array(K);
-  const effRho = oddOnly ? 0.88 : rho;
+  const effRho = rho;
   for (let k = 0; k < K; k++) {
     const idx = oddOnly ? (2 * k + 1) : (k + 1);
     mult[k] = Math.pow(idx, alpha);
@@ -957,7 +1156,7 @@ function partialTable(K, alpha, rho, oddOnly = false) {
 }
 
 function computeDissonanceCurve(centsArr, alpha, f0 = 261.63, K = 8, rho = 0.75, oddOnly = false) {
-  const effK = oddOnly ? 10 : K;
+  const effK = K;
   const { mult, pamp } = partialTable(effK, alpha, rho, oddOnly);
   const out = new Float64Array(centsArr.length);
   let selfSingle = 0.0;
@@ -989,7 +1188,7 @@ function candidateRoughness(candL, candD, tNow, liveVoices, alpha, K, rho, M = 4
   const C = candL.length;
   const out = new Float64Array(C);
   if (liveVoices.length === 0) return out;
-  const effK = oddOnly ? 10 : K;
+  const effK = K;
   const { mult, pamp, sqk } = partialTable(effK, alpha, rho, oddOnly);
 
   const pf = [], pa = [], pr = [];
@@ -1052,7 +1251,7 @@ function spectralCrowding(candL, tNow, otherEvents, tauMem, sigmaErb, alpha, odd
 
   const mult = new Float64Array(K_CROWD);
   const pamp = new Float64Array(K_CROWD);
-  const effRho = oddOnly ? 0.88 : RHO;
+  const effRho = RHO;
   let norm = 0.0;
   for (let k = 0; k < K_CROWD; k++) {
     mult[k] = Math.pow(oddOnly ? (2 * k + 1) : (k + 1), alpha);
@@ -1128,7 +1327,7 @@ function onsetSync(candT, otherNextOnsets, sigmaT = 0.035) {
   return out;
 }
 
-function pulseEntrainment(candT, winTimes, tauPulse, sigmaPulse, etaSync, tNow) {
+function pulseEntrainment(candT, winTimes, tauPulse, sigmaPulse, etaSync, tNow, bankOnly = false) {
   const C = candT.length;
   const out = new Float64Array(C);
   const W = winTimes.length;
@@ -1212,7 +1411,8 @@ function pulseEntrainment(candT, winTimes, tauPulse, sigmaPulse, etaSync, tNow) 
     const c2 = 2.0 * c1 * c1 - 1.0;
     const vm1 = Math.exp(4.5 * (c1 - 1.0));
     const vm2 = Math.exp(4.5 * (c2 - 1.0));
-    const dom = etaSync > 0.0 ? coh * (0.65 * vm1 + 0.60 * vm2) : coh * (0.95 * vm1 + 0.30 * vm2);
+    const dom = bankOnly ? (coh * vm1) : (etaSync > 0.0 ? coh * (0.65 * vm1 + 0.60 * vm2) : coh * (0.95 * vm1 + 0.30 * vm2));
+    if (bankOnly) { out[c] = 2.0 * bank + 2.6 * dom; continue; }
 
     let ioiS = 0.0, ioiW = 1e-9;
     for (let p = 0; p < anc.length; p++) {
@@ -1472,8 +1672,8 @@ class MarkovAgent {
         else hi = mid;
       }
       const [dl, dr] = detokenize(lo);
-      const jitL = rng.next() < 0.5 ? 0.0 : rng.uniform(-0.35, 0.35);
-      const jitR = rng.next() < 0.45 ? 0.0 : rng.uniform(-0.30, 0.30);
+      const jitL = this.fullBinJitter ? rng.uniform(-0.5, 0.5) : (rng.next() < 0.5 ? 0.0 : rng.uniform(-0.35, 0.35));
+      const jitR = this.fullBinJitter ? rng.uniform(-0.5, 0.5) : (rng.next() < 0.45 ? 0.0 : rng.uniform(-0.30, 0.30));
       dlOut[k] = dl + jitL / PITCH_BINS_PER_OCT;
       drOut[k] = dr + jitR / RHYTHM_BINS_PER_OCT;
     }
@@ -1513,6 +1713,9 @@ class EnsembleSimulation {
     this.recentVoice = Array.from({ length: n }, () => []);
     this.scaleEMA = Array.from({ length: n }, () => [0.0, 0.0, 0.0]);
     this.history = [];
+    this.ghostLog = [];
+    this.humanVoice = { t0: -Infinity, l: 2.0, d: 0.9, a: 0.0, prevL: NaN, prevT: -Infinity, prevDt: 0.40 };
+    this.humanCtx = [];
     this.time = 0.0;
     this.lastStepMs = 0.08;
   }
@@ -1553,7 +1756,8 @@ class EnsembleSimulation {
     const cl = new Float64Array(nLoc);
     const cdt = new Float64Array(nLoc);
     const sigL = new Float64Array(nLoc);
-    const sigChoices = [0.0, 0.005, 0.04, 0.16, 0.35];
+    const stripped = !!cfg.prior_stripped;
+    const sigChoices = stripped ? [0.008, 0.03, 0.08, 0.18, 0.35] : [0.0, 0.005, 0.04, 0.16, 0.35];
     const dtChoices = [0.0, 0.02, 0.07, 0.20, 0.45];
 
     for (let k = 0; k < nLoc; k++) {
@@ -1562,7 +1766,7 @@ class EnsembleSimulation {
       cdt[k] = pick[1];
       sigL[k] = rng.choice(sigChoices);
     }
-    if (cfg.lambda_s > 0 && rec.length >= 2) {
+    if (!stripped && rec.length >= 2) {
       const distinct = rec.filter(r => Math.abs(r[0] - pl) > 0.035);
       if (distinct.length > 0) {
         const nAlt = Math.floor(nLoc / 2);
@@ -1572,26 +1776,30 @@ class EnsembleSimulation {
         }
       }
     }
-    const otherLive = [];
-    for (let v = 0; v < cfg.n_agents; v++) {
-      if (v !== i && Number.isFinite(this.voiceT0[v])) otherLive.push(v);
-    }
-    if (otherLive.length > 0 && nLoc >= 6) {
-      const nMatch = Math.max(2, Math.floor(nLoc / 5));
-      for (let k = nLoc - nMatch; k < nLoc; k++) {
-        cl[k] = this.voiceL[rng.choice(otherLive)];
+    if (!stripped) {
+      const otherLive = [];
+      for (let v = 0; v < cfg.n_agents; v++) {
+        if (v !== i && Number.isFinite(this.voiceT0[v])) otherLive.push(v);
+      }
+      if (otherLive.length > 0 && nLoc >= 6) {
+        const nMatch = Math.max(2, Math.floor(nLoc / 5));
+        for (let k = nLoc - nMatch; k < nLoc; k++) {
+          cl[k] = this.voiceL[rng.choice(otherLive)];
+        }
       }
     }
 
     const dtLoc = new Float64Array(nLoc);
     for (let k = 0; k < nLoc; k++) {
       l[nExp + k] = cl[k] + rng.normal(0, 1) * sigL[k];
-      dtLoc[k] = cdt[k] * Math.pow(2.0, rng.normal(0, 1) * rng.choice(dtChoices));
+      dtLoc[k] = stripped
+        ? cdt[k] * Math.pow(2.0, rng.uniform(-1.2, 1.2))
+        : cdt[k] * Math.pow(2.0, rng.normal(0, 1) * rng.choice(dtChoices));
     }
 
-    // Sensorimotor timing imitation over recent ensemble onsets
+    // Sensorimotor timing imitation over recent ensemble onsets (disabled in Prior-Stripped Mode)
     const nHist = this.history.length;
-    if (nHist >= 4 && nLoc >= 8 && cfg.lambda_n > 0) {
+    if (!stripped && nHist >= 4 && nLoc >= 8) {
       const nBeat = Math.max(6, Math.floor(nLoc / 2));
       const sliceStart = Math.max(0, nHist - 24);
       const ht = this.history.slice(sliceStart).map(e => e.t);
@@ -1645,6 +1853,7 @@ class EnsembleSimulation {
     agent.sStar = cfg.s_star;
     agent.mu = cfg.mu;
     agent.mode = cfg.curiosity;
+    agent.fullBinJitter = !!cfg.prior_stripped;
     agent.beginTurn();
 
     const { l, dt, d, a } = this._candidates(i, agent);
@@ -1664,6 +1873,12 @@ class EnsembleSimulation {
         const amp = wVoice * this.voiceA[v];
         if (amp * Math.exp(-(t - this.voiceT0[v]) / this.voiceD[v]) > AUDIBLE_THRESH) {
           live.push({ l: this.voiceL[v], amp, t0: this.voiceT0[v], d: this.voiceD[v] });
+        }
+      }
+      if (Number.isFinite(this.humanVoice.t0)) {
+        const hAmp = this.humanVoice.a;
+        if (hAmp * Math.exp(-(t - this.humanVoice.t0) / this.humanVoice.d) > AUDIBLE_THRESH) {
+          live.push({ l: this.humanVoice.l, amp: hAmp, t0: this.humanVoice.t0, d: this.humanVoice.d });
         }
       }
       if (live.length > 0) {
@@ -1692,13 +1907,18 @@ class EnsembleSimulation {
       const candT = new Float64Array(C);
       for (let c = 0; c < C; c++) candT[c] = t + dt[c];
       const otherNext = [];
-      for (let v = 0; v < cfg.n_agents; v++) if (v !== i) otherNext.push(this.nextOnset[v]);
+      for (let v = 0; v < cfg.n_agents; v++) {
+        if (v !== i && Number.isFinite(this.voiceT0[v])) otherNext.push(this.voiceT0[v] + this.prevDt[v]);
+      }
+      if (Number.isFinite(this.humanVoice.t0) && t - this.humanVoice.t0 < 2.5) {
+        otherNext.push(this.humanVoice.t0 + (this.humanVoice.prevDt || 0.40));
+      }
       const cSync = onsetSync(candT, otherNext, 0.035);
       const cHab = selfHabituation(l, t, selfWin, 6.0, 0.12);
-      const pRes = pulseEntrainment(candT, pulseTimes, 6.0, 0.025, cfg.eta_sync, t);
+      const pRes = pulseEntrainment(candT, pulseTimes, 6.0, 0.025, cfg.eta_sync, t, !!cfg.prior_stripped);
 
       for (let c = 0; c < C; c++) {
-        const cBound = 0.05 * Math.pow(l[c] - 2.0, 2) + 0.08 * Math.pow(Math.log2(dt[c] / 0.35), 2);
+        const cBound = 0.05 * Math.pow(l[c] - 2.0, 2) + (cfg.prior_stripped ? 0.0 : 0.08 * Math.pow(Math.log2(dt[c] / 0.35), 2));
         t1[c] = -(cSpec[c] + cfg.eta_sync * cSync[c] + cBound + 0.35 * cHab[c]) + cfg.pulse_weight * pRes[c];
       }
     }
@@ -1765,7 +1985,15 @@ class EnsembleSimulation {
       for (let v = 0; v < cfg.n_agents; v++) this.agents[v].observe(i, dlC, drC);
     }
 
-    const ev = { t, l: lC, d: dC, a: aC, agent: i, dt: dtC, s: sBits };
+    // Store top 5 rejected ghost candidates so Pitch Roll shows 'why this note won'
+    const ghosts = [];
+    for (let g = 0; g < C; g += Math.max(1, Math.floor(C / 7))) {
+      if (g !== pick) ghosts.push({ l: l[g], rough: -t0[g] });
+    }
+    this.ghostLog.push({ t, agent: i, winL: lC, ghosts });
+    if (this.ghostLog.length > 28) this.ghostLog.shift();
+
+    const ev = { t, l: lC, d: dC, a: aC, agent: i, dt: dtC, s: sBits, human: false, alpha: cfg.alpha, odd: !!cfg.odd_harmonics };
     this.history.push(ev);
     if (this.history.length > 2400) this.history.splice(0, 600);
 
@@ -1784,7 +2012,9 @@ class EnsembleSimulation {
    3. CLIENT-SIDE QUANTITATIVE EMERGENCE METRICS
    ============================================================================ */
 function computeLiveMetrics(events, simTime, alpha, oddOnly = false) {
-  const win = events.filter(e => e.t >= simTime - 28.0 && e.t <= simTime);
+  const allWin = events.filter(e => e.t >= simTime - 28.0 && e.t <= simTime && !e.replayOnly);
+  const win = allWin.filter(e => !e.human);
+  const humanNotes = allWin.filter(e => e.human);
   if (win.length < 14) return null;
 
   // 1. Circular KDE Pitch Entropy H_pitch (calibrated to 1200-bin bits scale)
@@ -1932,7 +2162,7 @@ function computeLiveMetrics(events, simTime, alpha, oddOnly = false) {
   const sValid = win.filter(e => Number.isFinite(e.s)).map(e => e.s);
   const meanS = sValid.length ? sValid.reduce((a, b) => a + b, 0) / sValid.length : null;
 
-  return { hPitch, lockAlpha, lockHarm, stratF, pulseR: bestR, pulseT0: bestT0, pulseNull: rNull, adoption, meanS, ivals };
+  return { hPitch, lockAlpha, lockHarm, stratF, pulseR: bestR, pulseT0: bestT0, pulseNull: rNull, adoption, meanS, ivals, humanCount: humanNotes.length };
 }
 
 /* ============================================================================
@@ -1953,42 +2183,110 @@ const defaultCfg = {
   n_agents: 4, n_cand: 48, seed: 42,
   alpha: 1.00, odd_harmonics: false, lambda_c: 2.8, lambda_n: 1.8, lambda_s: 2.2,
   eta_sync: 0.35, t_choice: 0.45, s_star: 3.5, mu: 0.50,
-  pulse_weight: 0.75, curiosity: "split"
+  pulse_weight: 0.75, curiosity: "split", prior_stripped: false
 };
 
 let sim = new EnsembleSimulation(defaultCfg);
-let audioCtx = null, masterGain = null, panners = [], voiceOscs = [];
+let audioCtx = null, masterGain = null, dryBus = null, wetSend = null, convolver = null, noiseBuf = null;
+let panners = [], voiceOscs = [];
 let running = false, paused = false;
 let simClock = 0.0, lastWall = performance.now(), audioOffset = null;
 let liveMetrics = null, lastMetricAt = 0.0;
 let dissCurveCache = { alpha: -1, cents: null, vals: null, minima: [] };
 let activeRamp = null;
+let audioRendererMode = "dry"; // "dry" | "modal"
+let frozenReplay = null; // { notes: [...], idx: 0, tStart: 0, span: 6.0 }
 
 const $ = id => document.getElementById(id);
+
+function buildProceduralRoomIR(ctx, dur = 1.25, decay = 2.9) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * dur);
+  const buf = ctx.createBuffer(2, len, sr);
+  let seed = 1337;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return (seed / 4294967296) * 2 - 1; };
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    // Discrete early chamber reflections + smooth exponentially damped tail
+    const taps = ch === 0 ? [0.011, 0.023, 0.039, 0.057] : [0.014, 0.027, 0.043, 0.062];
+    for (const tap of taps) {
+      const iTap = Math.floor(tap * sr);
+      if (iTap < len) d[iTap] += 0.28 * Math.exp(-tap * 8.0);
+    }
+    let lp = 0.0;
+    for (let i = Math.floor(0.008 * sr); i < len; i++) {
+      const t = i / sr;
+      lp = 0.72 * lp + 0.28 * rnd();
+      d[i] += 0.32 * lp * Math.exp(-t * decay);
+    }
+  }
+  return buf;
+}
+
+function buildExciterNoiseBuffer(ctx) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * 0.06);
+  const buf = ctx.createBuffer(1, len, sr);
+  const d = buf.getChannelData(0);
+  let s = 9001;
+  for (let i = 0; i < len; i++) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    d[i] = ((s / 4294967296) * 2 - 1) * Math.exp(-i / (sr * 0.012));
+  }
+  return buf;
+}
 
 function ensureAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const comp = audioCtx.createDynamicsCompressor();
-    comp.threshold.value = -16;
-    comp.ratio.value = 4;
+    comp.threshold.value = -15;
+    comp.knee.value = 10;
+    comp.ratio.value = 5;
     masterGain = audioCtx.createGain();
     masterGain.gain.value = parseFloat($("in-gain").value);
+
+    dryBus = audioCtx.createGain();
+    wetSend = audioCtx.createGain();
+    convolver = audioCtx.createConvolver();
+    convolver.buffer = buildProceduralRoomIR(audioCtx);
+    noiseBuf = buildExciterNoiseBuffer(audioCtx);
+
+    dryBus.connect(masterGain);
+    wetSend.connect(convolver);
+    convolver.connect(masterGain);
     masterGain.connect(comp);
     comp.connect(audioCtx.destination);
+    syncRendererMix();
+    audioCtx.onstatechange = () => updatePlayButtons();
   }
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().then(() => updatePlayButtons()).catch(() => updatePlayButtons());
+  }
+}
+
+function syncRendererMix() {
+  if (!dryBus || !wetSend) return;
+  if (audioRendererMode === "modal") {
+    dryBus.gain.value = 0.72;
+    wetSend.gain.value = 0.18;
+  } else {
+    dryBus.gain.value = 1.0;
+    wetSend.gain.value = 0.0;
+  }
 }
 
 function getPanner(v) {
-  if (!panners[v]) {
+  const key = v === 99 ? "human" : v;
+  if (!panners[key]) {
     const p = audioCtx.createStereoPanner();
     const n = Math.max(sim.cfg.n_agents, 2);
-    p.pan.value = -0.78 + (1.56 * v) / (n - 1);
-    p.connect(masterGain);
-    panners[v] = p;
+    p.pan.value = v === 99 ? 0.0 : (-0.78 + (1.56 * (v % n)) / (n - 1));
+    p.connect(dryBus);
+    p.connect(wetSend);
+    panners[key] = p;
   }
-  return panners[v];
+  return panners[key];
 }
 
 function scheduleAudioNote(ev, alpha, oddOnly = false) {
@@ -1998,11 +2296,12 @@ function scheduleAudioNote(ev, alpha, oddOnly = false) {
   if (audioOffset === null || Math.abs(audioOffset - idealOffset) > 0.35) {
     audioOffset = idealOffset;
   }
-  const t0 = Math.max(ev.t + audioOffset, audioCtx.currentTime + 0.005);
+  const t0 = ev.immediate ? (audioCtx.currentTime + 0.004) : Math.max(ev.t + audioOffset, audioCtx.currentTime + 0.005);
+  const vKey = ev.human ? 99 : ev.agent;
 
   // Monophonic release on same voice
-  if (voiceOscs[ev.agent]) {
-    for (const prev of voiceOscs[ev.agent]) {
+  if (voiceOscs[vKey]) {
+    for (const prev of voiceOscs[vKey]) {
       try {
         prev.g.gain.cancelScheduledValues(t0);
         prev.g.gain.setTargetAtTime(0, t0, 0.008);
@@ -2012,34 +2311,89 @@ function scheduleAudioNote(ev, alpha, oddOnly = false) {
   }
   const active = [];
   const f0 = F_REF * Math.pow(2.0, ev.l);
-  const dest = getPanner(ev.agent);
-  const effK = oddOnly ? 10 : K_PARTIALS;
-  const effRho = oddOnly ? 0.88 : RHO;
+  const dest = getPanner(vKey);
+  const effK = K_PARTIALS;
+  const effRho = RHO;
+  const isModal = audioRendererMode === "modal";
+
+  // Physical mallet/reed exciter burst in Modal Resonator mode (strictly bandpass-centered on f0 & 2^alpha*f0)
+  if (isModal && noiseBuf) {
+    const srcNode = audioCtx.createBufferSource();
+    srcNode.buffer = noiseBuf;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = Math.min(0.40 * audioCtx.sampleRate, f0 * (oddOnly ? 1.5 : 2.0));
+    bp.Q.value = oddOnly ? 3.5 : 5.0;
+    const ng = audioCtx.createGain();
+    const strikeAmp = ev.a * 0.14;
+    ng.gain.setValueAtTime(strikeAmp, t0);
+    ng.gain.exponentialRampToValueAtTime(0.0008, t0 + (oddOnly ? 0.045 : 0.024));
+    srcNode.connect(bp);
+    bp.connect(ng);
+    ng.connect(dest);
+    srcNode.start(t0);
+    srcNode.stop(t0 + 0.055);
+  }
+
+  const atk = isModal ? (oddOnly ? 0.016 : 0.0035) : 0.004;
   for (let k = 1; k <= effK; k++) {
     const idx = oddOnly ? (2 * k - 1) : k;
     const fk = f0 * Math.pow(idx, alpha);
     if (fk > 0.44 * audioCtx.sampleRate) break;
     const tau = ev.d / Math.sqrt(idx);
-    const amp = ev.a * Math.pow(effRho, k - 1);
+    const amp = ev.a * Math.pow(effRho, k - 1) * 0.90;
     const osc = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    osc.frequency.value = fk;
+    osc.frequency.setValueAtTime(fk, t0);
     g.gain.setValueAtTime(0.0, t0);
-    g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
-    g.gain.setTargetAtTime(0.0, t0 + 0.004, tau);
+    g.gain.linearRampToValueAtTime(amp, t0 + atk);
+    g.gain.setTargetAtTime(0.0, t0 + atk, tau);
     osc.connect(g);
     g.connect(dest);
     osc.start(t0);
-    osc.stop(t0 + 0.004 + 4.8 * tau);
+    osc.stop(t0 + atk + 4.8 * tau);
     active.push({ osc, g });
   }
-  voiceOscs[ev.agent] = active;
+  voiceOscs[vKey] = active;
+}
+
+// Inject a live 5th-Voice Human Ecological Perturbation into acoustics, pulse bank, and Markov context
+function triggerHumanNote(lPitch, dur = 0.95, amp = 0.86) {
+  startAudioAndSim();
+  frozenReplay = null;
+  clearABButtons();
+  const lClamped = clamp(lPitch, L_MIN, L_MAX);
+  const tNow = simClock;
+  const hv = sim.humanVoice;
+  if (Number.isFinite(hv.prevL) && tNow > hv.prevT + 0.04) {
+    const dl = lClamped - hv.prevL;
+    const dtH = clamp(tNow - hv.prevT, DT_MIN, DT_MAX);
+    const dr = hv.prevDt ? Math.log2(dtH / hv.prevDt) : 0.0;
+    const hTok = tokenize(dl, dr);
+    const hCtxSnap = sim.humanCtx.slice();
+    // Feed human's OWN within-voice transition context into each agent's ensemble model (zero cross-voice ctx[0] corruption)
+    for (let v = 0; v < sim.cfg.n_agents; v++) {
+      sim.agents[v].ensModel.update(hCtxSnap, hTok, 1.0);
+      sim.agents[v]._p = null;
+    }
+    sim.humanCtx.push(hTok);
+    if (sim.humanCtx.length > 4) sim.humanCtx.shift();
+    hv.prevDt = dtH;
+  }
+  hv.t0 = tNow; hv.l = lClamped; hv.d = dur; hv.a = amp;
+  hv.prevL = lClamped; hv.prevT = tNow;
+
+  const ev = { t: tNow, l: lClamped, d: dur, a: amp, agent: 99, dt: 0.4, s: NaN, human: true, immediate: true, alpha: sim.cfg.alpha, odd: !!sim.cfg.odd_harmonics };
+  sim.history.push(ev);
+  scheduleAudioNote(ev, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
+  const hz = Math.round(F_REF * Math.pow(2.0, lClamped));
+  $("status-line").textContent = `🎹 Human 5th Voice injected ${hz} Hz — autonomous metrics stay Agents-Only while voices adapt around you`;
 }
 
 function silenceAllVoices() {
   if (!audioCtx) return;
   const now = audioCtx.currentTime;
-  for (const list of voiceOscs) {
+  for (const list of Object.values(voiceOscs)) {
     if (!list) continue;
     for (const item of list) {
       try { item.g.gain.setTargetAtTime(0, now, 0.005); item.osc.stop(now + 0.03); } catch (_) {}
@@ -2120,7 +2474,7 @@ function syncSlidersFromCfg() {
   updateTimbreButtons();
   $("voice-legend").innerHTML = Array.from({ length: sim.cfg.n_agents }, (_, i) =>
     `<span style="--vc:${VOICE_COLORS[i % VOICE_COLORS.length]}">voice ${i + 1}</span>`
-  ).join("");
+  ).join("") + `<span style="--vc:#8be9fd">human (click/A–K)</span>`;
 }
 
 function updateTimbreButtons() {
@@ -2176,15 +2530,22 @@ function startAudioAndSim() {
 }
 
 function updatePlayButtons() {
-  const active = running && !paused;
-  $("btn-audio").textContent = active ? "♪ Audio Synthesizing" : "▶ Start Audio";
+  const ctxReady = Boolean(audioCtx && audioCtx.state === "running");
+  const active = running && !paused && ctxReady;
+  const blocked = running && !paused && !ctxReady;
+  $("btn-audio").textContent = active ? "♪ Playing Live" : (blocked ? "▶ Tap to Unmute Audio" : "▶ Start Audio");
   $("btn-audio").classList.toggle("active", active);
-  $("nav-play").textContent = active ? "♪ Ensemble Playing" : "▶ Start Live Ensemble";
+  $("nav-play").textContent = active ? "⏸ Pause Ensemble" : "▶ Start Live Ensemble";
   $("nav-play").classList.toggle("playing", active);
+  const heroBtn = $("hero-play");
+  if (heroBtn) {
+    heroBtn.textContent = active ? "⏸ Pause the Four Voices" : (blocked ? "▶ Tap Again to Enable Browser Sound" : "▶ Play the Four Voices (Starts Sound)");
+    heroBtn.classList.toggle("playing", active);
+  }
   $("btn-pause").textContent = paused ? "Resume" : "Pause";
   $("status-line").textContent = active
-    ? `Synthesizing ${sim.cfg.n_agents} tabula-rasa voices live in browser · α = ${sim.cfg.alpha.toFixed(3)}`
-    : (paused ? "Simulation paused" : "Ready · Click Start Audio to synthesize 8-partial additive voices");
+    ? `Playing ${sim.cfg.n_agents} voices live in your browser · overtone stretch α = ${sim.cfg.alpha.toFixed(3)}`
+    : (blocked ? "Browser held audio startup — tap Start Audio once more to unmute" : (paused ? "Ensemble paused · Click Resume or Start Audio" : "Ready · Click Start Audio, try the 3-step Bell Test below, or play keys A–K"));
 }
 
 /* ============================================================================
@@ -2317,9 +2678,9 @@ function drawGrooveRing(now) {
     if (age < 0) continue;
     if (age > 14) break;
     const ang = 2 * Math.PI * ((n.t % bar) / bar) - Math.PI / 2;
-    const rr = R * (0.34 + 0.66 * (n.agent + 1) / N);
+    const rr = n.human ? (R * 1.04) : (R * (0.34 + 0.66 * (n.agent + 1) / N));
     ctx.globalAlpha = 0.14 + 0.86 * Math.exp(-age / 4.5);
-    ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
+    ctx.fillStyle = n.human ? "#8be9fd" : VOICE_COLORS[n.agent % VOICE_COLORS.length];
     ctx.beginPath();
     ctx.arc(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang), 2.2 + 4.8 * n.a, 0, Math.PI * 2);
     ctx.fill();
@@ -2358,18 +2719,95 @@ function drawScoreRoll(now) {
   }
   ctx.setLineDash([]);
 
+  const showArcs = $("chk-show-arcs") ? $("chk-show-arcs").checked : true;
+
+  // Optional ghosted rejected candidate cloud ('why this note?')
+  if (showArcs && sim.ghostLog) {
+    for (const gEntry of sim.ghostLog) {
+      if (gEntry.t > now || now - gEntry.t > 9.0) continue;
+      const gx = xOf(gEntry.t);
+      const ageA = Math.exp(-(now - gEntry.t) / 4.5);
+      for (const gh of gEntry.ghosts) {
+        const gy = yOf(gh.l);
+        ctx.fillStyle = gh.rough > 0.18 ? "rgba(239, 111, 108, 0.32)" : "rgba(146, 156, 176, 0.25)";
+        ctx.globalAlpha = ageA * 0.55;
+        ctx.beginPath(); ctx.arc(gx, gy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1.0;
+  }
+
+  // Draw transient Roughness-Well Lock Arcs between near-simultaneous voices within +-25c of (p/q)^alpha minima
+  if (showArcs) {
+    const alpha = sim.cfg.alpha;
+    const odd = !!sim.cfg.odd_harmonics;
+    const per = 1200.0 * (odd ? alpha * Math.log2(3.0) : alpha);
+    const rats = odd ? [[3, 1], [5, 3], [7, 5], [9, 7]] : [[2, 1], [3, 2], [4, 3], [5, 4]];
+    const tgts = rats.map(([p, q]) => ((1200.0 * alpha * Math.log2(p / q)) % per + per) % per);
+    let arcCount = 0;
+    for (let idx = sim.history.length - 1; idx >= 1 && arcCount < 26; idx--) {
+      const a = sim.history[idx];
+      if (a.t > now) continue;
+      if (now - a.t > span) break;
+      for (let j = idx - 1; j >= 0; j--) {
+        const b = sim.history[j];
+        if (a.t - b.t > 0.38) break;
+        if (a.agent === b.agent) continue;
+        const cents = Math.abs(a.l - b.l) * 1200.0;
+        if (cents < 140.0) continue;
+        const f = cents % per;
+        let hit = false;
+        for (const tg of tgts) {
+          const d = Math.abs(f - tg);
+          if (Math.min(d, per - d) <= 25.0) { hit = true; break; }
+        }
+        if (hit) {
+          const x1 = xOf(b.t), y1 = yOf(b.l), x2 = xOf(a.t), y2 = yOf(a.l);
+          const xm = 0.5 * (x1 + x2) - 8, ym = 0.5 * (y1 + y2);
+          ctx.strokeStyle = (a.human || b.human) ? "rgba(139, 233, 253, 0.72)" : "rgba(242, 179, 74, 0.45)";
+          ctx.lineWidth = (a.human || b.human) ? 1.8 : 1.25;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(xm, ym, x2, y2); ctx.stroke();
+          if (now - a.t < 4.5 && arcCount < 5) {
+            ctx.fillStyle = "rgba(242, 179, 74, 0.88)";
+            ctx.font = "9.5px ui-monospace, Menlo, monospace";
+            ctx.fillText(`${Math.round(cents)}c`, xm - 10, ym + 3);
+          }
+          arcCount++;
+          break;
+        }
+      }
+    }
+  }
+
   for (let idx = sim.history.length - 1; idx >= 0; idx--) {
     const n = sim.history[idx];
     if (n.t > now) continue;
     if (now - n.t > span + 1.5) break;
     const xx = xOf(n.t);
     const yy = yOf(n.l);
-    const len = Math.max(3.5, (n.d * 1.35 / span) * (w - 58));
-    ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
-    ctx.globalAlpha = 0.35 + 0.65 * n.a;
-    ctx.fillRect(xx, yy - 2.2, len, 4.4);
+    const len = Math.max(4.0, (n.d * 1.35 / span) * (w - 58));
+    if (n.human) {
+      ctx.fillStyle = "#8be9fd";
+      ctx.globalAlpha = 0.95;
+      ctx.fillRect(xx, yy - 3.4, len, 6.8);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(xx, yy - 3.4, len, 6.8);
+    } else {
+      ctx.fillStyle = VOICE_COLORS[n.agent % VOICE_COLORS.length];
+      ctx.globalAlpha = 0.38 + 0.62 * n.a;
+      ctx.fillRect(xx, yy - 2.3, len, 4.6);
+    }
   }
   ctx.globalAlpha = 1.0;
+
+  if (frozenReplay) {
+    ctx.fillStyle = "rgba(217, 119, 6, 0.92)";
+    ctx.fillRect(10, 6, Math.min(w - 64, 490), 20);
+    ctx.fillStyle = "#140d02";
+    ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText(frozenReplay.isCaptured ? "FROZEN A/B: Replaying captured α=1.00 agent trace on α=1.08 Bell (hear beating!)" : "REFERENCE A/B: Playing illustrative Just 498/702/1200c phrase on α=1.08 Bell (click ⓪ first for live capture)", 18, 20);
+  }
 }
 
 function drawDissonancePanel() {
@@ -2414,6 +2852,24 @@ function drawDissonancePanel() {
       const bh = (bins[b] / bMax) * (bot - top) * 0.85;
       ctx.fillRect(padL + b * bw, bot - bh, Math.max(1, bw - 1), bh);
     }
+  }
+
+  // Fixed Western Just reference guides (498c, 702c, 1200c) so visitors see roughness wells shift away from 2:1 / 3:2
+  if ($("chk-fixed-cents") && $("chk-fixed-cents").checked) {
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "rgba(90, 169, 245, 0.42)";
+    ctx.fillStyle = "rgba(135, 194, 250, 0.78)";
+    ctx.font = "9px ui-monospace, Menlo, monospace";
+    ctx.textAlign = "center";
+    for (const [wc, wlbl] of [[498, "4:3 (498c)"], [702, "3:2 (702c)"], [1200, "2:1 (1200c)"]]) {
+      if (wc < maxCents - 20) {
+        const wx = xOf(wc);
+        ctx.beginPath(); ctx.moveTo(wx, top); ctx.lineTo(wx, bot); ctx.stroke();
+        ctx.fillText(wlbl, wx, top - 6);
+      }
+    }
+    ctx.restore();
   }
 
   // Dissonance curve
@@ -2466,7 +2922,7 @@ function renderMetricsPane() {
     ["Voice Stratification F", m && m.stratF != null ? (m.stratF > 999 ? m.stratF.toFixed(0) : f(m.stratF, 1)) : "—", "ANOVA between / within voice pitch var"],
     ["3-Interval Motif Echo", m ? `${(100 * m.adoption).toFixed(0)}%` : "—", "contours adopted by other voices (8s)"],
   ];
-  $("metrics-pane").innerHTML = `<div><h4>Live Emergence · 28s Window</h4>` +
+  $("metrics-pane").innerHTML = `<div><h4>Agents-Only Emergence · 28s</h4>` +
     rows.map(([k, v, sub]) => `<div class="m-item"><div class="k"><span>${k}</span></div><div class="v">${v}</div><div class="sub">${sub}</div></div>`).join("") +
     `</div>`;
 }
@@ -2642,12 +3098,34 @@ function mainLoop() {
       if (frac >= 1.0) activeRamp = null;
     }
 
-    // Step simulation 0.22s ahead of wall clock
-    let guard = 0;
-    while (sim.peekTime() < simClock + 0.22 && guard < 64) {
-      const ev = sim.step();
-      scheduleAudioNote(ev, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
-      guard++;
+    // Either replay frozen Western alpha=1.00 notes on current spectrum (Causal A/B Step 1) or step live adapting agents
+    if (frozenReplay) {
+      while (frozenReplay.nextT < simClock + 0.20) {
+        const srcNote = frozenReplay.notes[frozenReplay.idx % frozenReplay.notes.length];
+        const ev = {
+          t: frozenReplay.nextT,
+          l: srcNote.l,
+          d: srcNote.d,
+          a: srcNote.a,
+          agent: srcNote.agent,
+          dt: srcNote.dtWait,
+          s: NaN,
+          human: false,
+          replayOnly: true
+        };
+        sim.history.push(ev);
+        if (sim.history.length > 2400) sim.history.splice(0, 600);
+        scheduleAudioNote(ev, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
+        frozenReplay.nextT += Math.max(0.08, srcNote.dtWait);
+        frozenReplay.idx++;
+      }
+    } else {
+      let guard = 0;
+      while (sim.peekTime() < simClock + 0.22 && guard < 64) {
+        const ev = sim.step();
+        scheduleAudioNote(ev, sim.cfg.alpha, !!sim.cfg.odd_harmonics);
+        guard++;
+      }
     }
 
     if (simClock - lastMetricAt >= 1.2) {
@@ -2675,11 +3153,20 @@ applyPreset("polyphony");
 renderMetricsPane();
 selectSimplexPoint(SIMPLEX_DATA.points[4]);
 
-$("btn-audio").addEventListener("click", startAudioAndSim);
-$("nav-play").addEventListener("click", () => {
+function togglePlayOrStart(scrollToLab = false) {
+  if (running && !paused && audioCtx && audioCtx.state === "running") {
+    paused = true;
+    silenceAllVoices();
+    lastWall = performance.now();
+    updatePlayButtons();
+    return;
+  }
   startAudioAndSim();
-  $("sec-lab").scrollIntoView({ behavior: "smooth" });
-});
+  if (scrollToLab) $("sec-lab").scrollIntoView({ behavior: "smooth" });
+}
+$("btn-audio").addEventListener("click", startAudioAndSim);
+$("nav-play").addEventListener("click", () => togglePlayOrStart(!running));
+if ($("hero-play")) $("hero-play").addEventListener("click", () => togglePlayOrStart(false));
 $("btn-pause").addEventListener("click", () => {
   if (!running) return;
   paused = !paused;
@@ -2763,6 +3250,136 @@ $("btn-audition-point").addEventListener("click", () => {
   startAudioAndSim();
   updatePlayButtons();
   $("sec-lab").scrollIntoView({ behavior: "smooth" });
+});
+
+
+function clearABButtons() {
+  ["btn-ab-harm", "btn-ab-beating", "btn-ab-adapt"].forEach(id => $(id) && $(id).classList.remove("on"));
+}
+
+function captureOrSynthesizeHarmonicPhrase() {
+  // Only certify as a captured agent phrase if every event in the window was generated at alpha=1.00 (!odd, !human, !replayOnly)
+  const recent = sim.history.filter(e => !e.human && !e.replayOnly && e.t >= simClock - 6.5 && Math.abs((e.alpha ?? 1.0) - 1.0) < 0.01 && !e.odd);
+  if (recent.length >= 10) {
+    const out = [];
+    for (let i = 0; i < recent.length; i++) {
+      const dtW = i + 1 < recent.length ? clamp(recent[i + 1].t - recent[i].t, 0.11, 0.55) : 0.26;
+      out.push({ l: recent[i].l, d: recent[i].d, a: recent[i].a, agent: recent[i].agent, dtWait: dtW });
+    }
+    return { notes: out, isCaptured: true };
+  }
+  const pattern = [
+    [1.00, 0, 0.75, 0.82, 0.24],
+    [1.00 + Math.log2(1.5), 1, 0.70, 0.78, 0.24],
+    [2.00, 2, 0.65, 0.76, 0.24],
+    [2.00 + Math.log2(1.25), 3, 0.65, 0.74, 0.28],
+    [1.00, 0, 0.80, 0.84, 0.22],
+    [2.00, 2, 0.72, 0.78, 0.22],
+    [1.00 + Math.log2(4 / 3), 1, 0.68, 0.76, 0.24],
+    [2.00 + Math.log2(1.5), 3, 0.72, 0.76, 0.28],
+  ];
+  return { notes: pattern.map(([l, agent, d, a, dtWait]) => ({ l, agent, d, a, dtWait })), isCaptured: false };
+}
+
+let cachedHarmonicPhrase = null;
+
+$("btn-ab-harm").addEventListener("click", () => {
+  frozenReplay = null;
+  clearABButtons();
+  $("btn-ab-harm").classList.add("on");
+  applyPreset("strings");
+  startAudioAndSim();
+  $("status-line").textContent = "Causal A/B Step ⓪: Establishing α=1.00 Harmonic World (Just 498c / 702c / 1200c intervals)";
+});
+
+let abSavedNextOnsets = null;
+let abSavedTime = 0.0;
+
+$("btn-ab-beating").addEventListener("click", () => {
+  startAudioAndSim();
+  silenceAllVoices();
+  audioRendererMode = "dry";
+  $("sel-renderer").value = "dry";
+  syncRendererMix();
+  if (!frozenReplay) {
+    cachedHarmonicPhrase = captureOrSynthesizeHarmonicPhrase();
+    abSavedNextOnsets = Float64Array.from(sim.nextOnset);
+    abSavedTime = simClock;
+  }
+  activeRamp = null;
+  sim.cfg.odd_harmonics = false;
+  sim.cfg.alpha = 1.08;
+  syncSlidersFromCfg();
+  frozenReplay = { notes: cachedHarmonicPhrase.notes, isCaptured: cachedHarmonicPhrase.isCaptured, idx: 0, nextT: simClock + 0.04 };
+  clearABButtons();
+  $("btn-ab-beating").classList.add("on");
+  $("status-line").textContent = cachedHarmonicPhrase.isCaptured
+    ? "Causal A/B Step ① (Dry Control): Replaying captured α=1.00 agent trace on α=1.08 Bell — hear critical-band beating!"
+    : "Reference A/B Step ① (Dry Control): Playing illustrative Just 498/702/1200c phrase on α=1.08 Bell (click ⓪ first for live capture)";
+});
+
+$("btn-ab-adapt").addEventListener("click", () => {
+  startAudioAndSim();
+  silenceAllVoices();
+  const deltaFrozen = abSavedNextOnsets ? Math.max(0, simClock - abSavedTime) : 0.0;
+  if (abSavedNextOnsets) {
+    for (let v = 0; v < sim.cfg.n_agents; v++) sim.nextOnset[v] = Math.max(simClock + 0.04 + 0.07 * v, abSavedNextOnsets[v] + deltaFrozen);
+    abSavedNextOnsets = null;
+  }
+  sim.history = sim.history.filter(e => !e.replayOnly);
+  frozenReplay = null;
+  activeRamp = null;
+  sim.cfg.odd_harmonics = false;
+  sim.cfg.alpha = 1.08;
+  sim.cfg.lambda_c = Math.max(sim.cfg.lambda_c, 5.0);
+  syncSlidersFromCfg();
+  clearABButtons();
+  $("btn-ab-adapt").classList.add("on");
+  $("status-line").textContent = "Causal A/B Step ②: Preserved agent state released on α=1.08 — intervals retuning toward (p/q)^1.08 roughness wells";
+});
+
+$("sel-renderer").addEventListener("change", e => {
+  audioRendererMode = e.target.value;
+  ensureAudio();
+  syncRendererMix();
+});
+
+$("btn-toggle-circles").addEventListener("click", () => {
+  $("stage-secondary").classList.toggle("collapsed");
+  drawPitchCircle(simClock);
+  drawGrooveRing(simClock);
+});
+
+$("chk-prior-stripped").addEventListener("change", e => {
+  sim.cfg.prior_stripped = e.target.checked;
+  resetEnsemble(sim.cfg.seed);
+  if (running) startAudioAndSim();
+  $("status-line").textContent = e.target.checked
+    ? "Prior-Stripped Engine ON (state reset cleanly): 36-oscillator bank only, ratio-free proposals, zero pitch-matching/exact-spikes, ±0.50 jitter"
+    : "Standard Sensorimotor Proposals restored (state reset cleanly)";
+});
+
+// Click anywhere on Pitch-Time Score Roll to inject a 5th-Voice Human Ecological Perturbation
+$("cv-roll").addEventListener("pointerdown", ev => {
+  const rect = $("cv-roll").getBoundingClientRect();
+  const y = ev.clientY - rect.top;
+  const top = 32, bot = rect.height - 10;
+  const lClick = clamp(4.0 * (bot - y) / Math.max(20, bot - top), 0.05, 3.95);
+  triggerHumanNote(lClick, 1.05, 0.88);
+});
+
+// Computer Keyboard A..K mapped across current pseudo-octave consonance degrees for antiphonal jamming
+const KEY_DEGREE_RATIOS = { a: 1.0, s: 9 / 8, d: 5 / 4, f: 4 / 3, g: 3 / 2, h: 5 / 3, j: 15 / 8, k: 2.0 };
+window.addEventListener("keydown", ev => {
+  if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
+  const r = KEY_DEGREE_RATIOS[ev.key.toLowerCase()];
+  if (r) {
+    const baseOct = 1.65;
+    const stretch = sim.cfg.odd_harmonics ? (sim.cfg.alpha * Math.log2(3.0) / 1.0) : sim.cfg.alpha;
+    triggerHumanNote(baseOct + stretch * Math.log2(r), 0.95, 0.88);
+  }
 });
 
 window.addEventListener("resize", () => drawSimplexExplorer());
