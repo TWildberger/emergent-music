@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabula-Rasa Acoustic Ensembles — Interactive WebAudio Overtone & Groove Synthesizer</title>
+<script>(function(){try{var t=localStorage.getItem('em_study_theme_v2');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('em_study_theme_v2');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
 <style>
-  :root {
-    --bg: #faf9f6;
-    --surface: #ffffff;
-    --surface-muted: #f2efe8;
-    --nav-bg: rgba(250, 249, 246, 0.90);
-    --ink: #15181e;
-    --muted: #555c68;
-    --border: #dfdace;
-    --accent: #965e0e;
-    --accent-bright: #d49735;
-    --accent-soft: rgba(150, 94, 14, 0.085);
-    --indigo: #1d438a;
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b0e14;
+    --surface: #111620;
+    --surface-muted: #171e2b;
+    --nav-bg: rgba(11, 14, 20, 0.90);
+    --ink: #eaeef5;
+    --muted: #939fb3;
+    --border: #232c3d;
+    --accent: #f2b34a;
+    --accent-bright: #f2b34a;
+    --accent-soft: rgba(242, 179, 74, 0.11);
+    --indigo: #38bdf8;
     --lab-bg: #0b0e14;
     --lab-panel: #111620;
     --lab-card: #171e2b;
@@ -36,19 +37,19 @@
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
-  [data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #0b0e14;
-    --surface: #111620;
-    --surface-muted: #171e2b;
-    --nav-bg: rgba(11, 14, 20, 0.90);
-    --ink: #eaeef5;
-    --muted: #939fb3;
-    --border: #232c3d;
-    --accent: #f2b34a;
-    --accent-bright: #f2b34a;
-    --accent-soft: rgba(242, 179, 74, 0.11);
-    --indigo: #38bdf8;
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-muted: #f2efe8;
+    --nav-bg: rgba(250, 249, 246, 0.90);
+    --ink: #15181e;
+    --muted: #555c68;
+    --border: #dfdace;
+    --accent: #965e0e;
+    --accent-bright: #d49735;
+    --accent-soft: rgba(150, 94, 14, 0.085);
+    --indigo: #1d438a;
   }
   body::before {
     content: "";
@@ -629,6 +630,45 @@
     color: var(--accent);
     user-select: none;
   }
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 20px;
+  }
+  .hero-play-btn {
+    font: 600 14px/1 var(--sans);
+    background: var(--lab-gold);
+    color: #0b0e14;
+    border: 1px solid var(--lab-gold);
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+  }
+  .hero-play-btn.playing {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .hero-jump-link {
+    font: 500 13px/1 var(--sans);
+    color: #c7cfdd;
+    text-decoration: none;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid #2d384d;
+    background: rgba(17, 22, 32, 0.72);
+  }
+  .hero-jump-link:hover { border-color: var(--lab-blue); color: #ffffff; }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--lab-gold);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -638,12 +678,16 @@
     <div class="venue-badge">● Interactive Sound Lab · Runs Live in Your Browser</div>
     <h1>Music From Scratch: How Simple Sound Rules Create Scales and Groove</h1>
     <p class="subtitle">
-      What happens if four virtual musicians improvise together with <strong>no sheet music, no 12-note piano scale, and no metronome</strong>—guided only by how real sound waves clash or ring cleanly, leaving breathing room for one another, and avoiding boredom?
+      Four virtual voices improvise together with <strong>no sheet music, no 12-note piano grid, and no metronome</strong>—choosing each note by how sound waves blend, leaving room for one another, and avoiding repetition.
     </p>
+    <div class="hero-cta-row">
+      <button type="button" id="hero-play" class="hero-play-btn">▶ Play the Four Voices (Starts Sound)</button>
+      <a class="hero-jump-link" href="#sec-lab">Jump to 30-Sec Bell Test ↓</a>
+    </div>
     <div class="meta-bar">
       <div><strong>Created By</strong><a href="https://twildberger.ai" style="color:inherit;">Tyler Wildberger</a> · <a href="https://github.com/TWildberger/emergent-music" style="color:inherit;">GitHub</a></div>
       <div><strong>How It Runs</strong>100% live in your browser (WebAudio synthesis, zero servers)</div>
-      <div><strong>Built-In Music Theory</strong>None — continuous pitch &amp; continuous timing</div>
+      <div><strong>Pitch &amp; Timing</strong>Continuous (no fixed 12-note scale; optional pitch/rhythm hints toggleable)</div>
       <div><strong>Playable Map</strong>33 tested sound worlds you can click &amp; hear</div>
     </div>
   </div>
@@ -684,15 +728,15 @@
           </div>
         </div>
         <div class="lab-actions">
-          <select id="sel-renderer" title="Switch between strict dry 8-sine psychoacoustic A/B and modal struck/reed synthesis in a shared room">
+          <select id="sel-renderer" aria-label="Instrument sound model" title="Switch between strict dry 8-sine psychoacoustic A/B and modal struck/reed synthesis in a shared room">
             <option value="dry" selected>Sound: Pure Overtones (Cleanest Comparison)</option>
-            <option value="modal">Sound: Plucked & Struck + Room Reverb</option>
+            <option value="modal">Sound: Plucked &amp; Struck + Room Reverb</option>
           </select>
-          <button id="btn-toggle-circles" title="Show or hide Shepard Pitch Circle and Pulse Ring">◐ Phase Circles</button>
+          <button id="btn-toggle-circles" title="Show or hide Shepard Pitch Circle and Pulse Ring">◐ Show Pitch &amp; Pulse</button>
           <button id="btn-pause">Pause</button>
-          <button id="btn-reset">↻ Reset Untrained</button>
+          <button id="btn-reset">↻ Reset Voices</button>
           <label style="font-size:11.5px;color:var(--lab-dim);display:flex;align-items:center;gap:6px;margin-left:4px;">
-            Gain <input id="in-gain" type="range" min="0.02" max="0.45" step="0.01" value="0.22" style="width:68px;accent-color:var(--lab-gold);">
+            Volume <input id="in-gain" aria-label="Master volume" type="range" min="0.02" max="0.45" step="0.01" value="0.22" style="width:68px;accent-color:var(--lab-gold);">
           </label>
         </div>
       </div>
@@ -706,18 +750,18 @@
       </div>
 
       <div class="preset-strip">
-        <span class="lbl">1-Click Presets:</span>
-        <button class="preset-btn active" data-preset="polyphony">Balanced Polyphony</button>
-        <button class="preset-btn" data-preset="strings">Harmonic Strings (α=1.00)</button>
-        <button class="preset-btn" data-preset="bell">Stretched Metallophone (α=1.08)</button>
-        <button class="preset-btn" data-preset="clarinet">Odd-Harmonic Pipe (3:1 Tritave)</button>
-        <button class="preset-btn" data-preset="hocket">Interlocking Hocket</button>
-        <button class="preset-btn" data-preset="stabs">Chordal Stabs</button>
-        <button class="preset-btn" data-preset="drone">Consonance Drone</button>
-        <button class="preset-btn" data-preset="cacophony">Unconstrained Drift</button>
-        <span class="lbl" style="margin-left:8px;">Live Ramps:</span>
-        <button class="morph-btn" id="btn-morph-bell">Morph α → 1.08 (8s)</button>
-        <button class="morph-btn" id="btn-morph-harm">Morph α → 1.00 (8s)</button>
+        <span class="lbl">Sound Presets:</span>
+        <button class="preset-btn active" data-preset="polyphony">Balanced Four Voices</button>
+        <button class="preset-btn" data-preset="strings">Normal Strings (α=1.00)</button>
+        <button class="preset-btn" data-preset="bell">Stretched Bell (α=1.08)</button>
+        <button class="preset-btn" data-preset="clarinet">Clarinet-Like Odd Pipe (3:1 Tritave)</button>
+        <button class="preset-btn" data-preset="hocket">Call &amp; Response (Hocket)</button>
+        <button class="preset-btn" data-preset="stabs">Synchronized Chords</button>
+        <button class="preset-btn" data-preset="drone">Steady Harmony Drone</button>
+        <button class="preset-btn" data-preset="cacophony">Random Drift (Rules Off)</button>
+        <span class="lbl" style="margin-left:8px;">Tuning Glides:</span>
+        <button class="morph-btn" id="btn-morph-bell">Glide α → 1.08 (8s)</button>
+        <button class="morph-btn" id="btn-morph-harm">Glide α → 1.00 (8s)</button>
       </div>
 
       <div class="lab-grid">
@@ -738,20 +782,20 @@
           </div>
 
           <div class="ctrl-group">
-            <h4>Curiosity &amp; Memory Style</h4>
-            <select id="sel-curiosity" style="width:100%;margin-bottom:8px;">
-              <option value="split" selected>Split Wundt (Pitch + Rhythm Channels)</option>
-              <option value="wundt">Joint Token Wundt Curve</option>
-              <option value="cp">Compression Progress (Schmidhuber)</option>
+            <h4>Curiosity &amp; Memory Model</h4>
+            <select id="sel-curiosity" aria-label="Curiosity and memory model" style="width:100%;margin-bottom:8px;">
+              <option value="split" selected>Separate Pitch + Rhythm Surprise (Split Wundt)</option>
+              <option value="wundt">Combined Note Surprise (Joint Wundt)</option>
+              <option value="cp">Pattern-Learning Reward (Compression Progress)</option>
             </select>
             <div id="sliders-cur"></div>
           </div>
 
           <div class="ctrl-group">
-            <h4>Visual Guides &amp; Strict Mode</h4>
+            <h4>Visual Guides &amp; Hints</h4>
             <label class="chk-row" title="Disables IOI {0.5,1,2}x proposal projection, 20% cross-voice pitch matching, {3/2,2/3} pulse ratio bonuses (36-oscillator bank only), 0.35s tempo pull, and uses full +-0.50-bin continuous jitter">
               <input type="checkbox" id="chk-prior-stripped">
-              <span><b>Strict Zero-Shortcut Mode</b> (removes all rhythm &amp; pitch hints—pure sound physics only)</span>
+              <span><b>Disable Pitch &amp; Rhythm Hints</b> (turns off pitch-matching &amp; pulse-ratio bonuses)</span>
             </label>
             <label class="chk-row" title="Visualize roughness-well dyad arcs and ghosted rejected candidates on the Pitch Roll">
               <input type="checkbox" id="chk-show-arcs" checked>
@@ -2214,8 +2258,11 @@ function ensureAudio() {
     masterGain.connect(comp);
     comp.connect(audioCtx.destination);
     syncRendererMix();
+    audioCtx.onstatechange = () => updatePlayButtons();
   }
-  if (audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().then(() => updatePlayButtons()).catch(() => updatePlayButtons());
+  }
 }
 
 function syncRendererMix() {
@@ -2483,15 +2530,22 @@ function startAudioAndSim() {
 }
 
 function updatePlayButtons() {
-  const active = running && !paused;
-  $("btn-audio").textContent = active ? "♪ Audio Synthesizing" : "▶ Start Audio";
+  const ctxReady = Boolean(audioCtx && audioCtx.state === "running");
+  const active = running && !paused && ctxReady;
+  const blocked = running && !paused && !ctxReady;
+  $("btn-audio").textContent = active ? "♪ Playing Live" : (blocked ? "▶ Tap to Unmute Audio" : "▶ Start Audio");
   $("btn-audio").classList.toggle("active", active);
-  $("nav-play").textContent = active ? "♪ Ensemble Playing" : "▶ Start Live Ensemble";
+  $("nav-play").textContent = active ? "⏸ Pause Ensemble" : "▶ Start Live Ensemble";
   $("nav-play").classList.toggle("playing", active);
+  const heroBtn = $("hero-play");
+  if (heroBtn) {
+    heroBtn.textContent = active ? "⏸ Pause the Four Voices" : (blocked ? "▶ Tap Again to Enable Browser Sound" : "▶ Play the Four Voices (Starts Sound)");
+    heroBtn.classList.toggle("playing", active);
+  }
   $("btn-pause").textContent = paused ? "Resume" : "Pause";
   $("status-line").textContent = active
-    ? `Synthesizing ${sim.cfg.n_agents} tabula-rasa voices live in browser · α = ${sim.cfg.alpha.toFixed(3)}`
-    : (paused ? "Simulation paused" : "Ready · Click Start Audio to synthesize 8-partial additive voices");
+    ? `Playing ${sim.cfg.n_agents} voices live in your browser · overtone stretch α = ${sim.cfg.alpha.toFixed(3)}`
+    : (blocked ? "Browser held audio startup — tap Start Audio once more to unmute" : (paused ? "Ensemble paused · Click Resume or Start Audio" : "Ready · Click Start Audio, try the 3-step Bell Test below, or play keys A–K"));
 }
 
 /* ============================================================================
@@ -3099,11 +3153,20 @@ applyPreset("polyphony");
 renderMetricsPane();
 selectSimplexPoint(SIMPLEX_DATA.points[4]);
 
-$("btn-audio").addEventListener("click", startAudioAndSim);
-$("nav-play").addEventListener("click", () => {
+function togglePlayOrStart(scrollToLab = false) {
+  if (running && !paused && audioCtx && audioCtx.state === "running") {
+    paused = true;
+    silenceAllVoices();
+    lastWall = performance.now();
+    updatePlayButtons();
+    return;
+  }
   startAudioAndSim();
-  $("sec-lab").scrollIntoView({ behavior: "smooth" });
-});
+  if (scrollToLab) $("sec-lab").scrollIntoView({ behavior: "smooth" });
+}
+$("btn-audio").addEventListener("click", startAudioAndSim);
+$("nav-play").addEventListener("click", () => togglePlayOrStart(!running));
+if ($("hero-play")) $("hero-play").addEventListener("click", () => togglePlayOrStart(false));
 $("btn-pause").addEventListener("click", () => {
   if (!running) return;
   paused = !paused;
